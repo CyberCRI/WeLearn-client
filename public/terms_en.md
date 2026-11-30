@@ -4,7 +4,7 @@ WeLearn is a platform developed by the Learning Planet Institute (LPI), a non-pr
 Data Controller
 Learning Planet Institute (LPI)
 Data Protection Officer (DPO)
-Email: *lamis.chamas@learningplanetinstitute.org*
+Email: *christopher.leblanc@learningplanetinstitute.org*
 
 ---
 
@@ -142,6 +142,7 @@ Creating an account is optional. If you create one:
 - with your institution or a Google account, we receive your name and email address from that service;
 - this information is kept by our login service (Keycloak), which also sends the emails about your account (email confirmation, password setting) through an email delivery provider;
 - for an account opened with Google or an email address, access is limited in time, and its end date is stored with your account;
+- each time you log in or out, we record the date, how you logged in (Google, institution or email address) and whether your access is limited in time, linked to your random user ID, to produce usage statistics;
 - your bookmarks, your conversations and, where applicable, the institution and role you choose to give on your first visit are linked to your random user ID, not to your name or email address.
 
 Your name and email address are never sent to our usage measurement tool (Mixpanel), nor shared for commercial purposes.
@@ -179,35 +180,39 @@ Personal data is processed **by authorised staff of the data controller** (Learn
 It is not shared for commercial purposes. To run the platform, some data is sent to the following providers and services, each for its own part:
 
 - **Mistral AI** (France), provider of the language model: it receives the text of your chat messages, the text of the documents you upload for a syllabus and the relevant excerpts of resources, in order to generate the responses;
-- **LangSmith** (LangChain Inc., data hosted in the European Union), a technical monitoring tool for the calls to the language model, used to detect and fix errors. It receives the content of these calls (questions, answers, excerpts of resources and documents sent to the model) as well as technical information (durations, model used, errors);
+- **LangSmith** (LangChain Inc., data hosted in the European Union), a technical monitoring tool for the calls to the language model, used to detect and fix errors. It receives the content of these calls (questions, answers, excerpts of resources and documents sent to the model) as well as technical information (durations, model used, errors), which it keeps for 180 days;
 - **Vrije Universiteit Amsterdam**, which provides the Sustainable Development Goals classification service: it receives the text of your searches, sent by our servers, without your IP address or information about your browser;
 - **The Conversation**: on some resources from The Conversation, opening the excerpt loads a counter script from The Conversation, which lets it count the readings of its articles. Your browser then contacts its servers directly, which receive your IP address, information about your browser and the article's identifier;
 - our **login service (Keycloak)** and its **email delivery provider**, for accounts (see 5.6); the emails sent by WeLearn itself, for example a request to add a university, go through **Mailgun** (servers in the European Union);
+- **Microsoft Azure**, which hosts the platform: our servers, the database and the service that extracts the text of the documents you upload (Apache Tika), without keeping them;
+- **Calopsys**, the provider in charge of running the infrastructure, which can access the servers for that purpose;
 - **Mixpanel**, only with your consent (see below and section 11).
 
-If you consent to usage measurement, usage data is processed on our behalf by **Mixpanel Inc.**, acting as a processor under a data processing agreement (article 28 GDPR). This data is stored in Mixpanel's European Union data centres. Mixpanel Inc. is a United States company: any transfer outside the European Union is covered by the EU-US Data Privacy Framework and by the Standard Contractual Clauses of the European Commission included in Mixpanel's data processing agreement.
+If you consent to usage measurement, usage data is processed on our behalf by **Mixpanel Inc.**, a United States company. This data is stored in Mixpanel's European Union data centres.
 
 ---
 
 ### **8\. Security and hosting**
 
-Data is accessible only to authorized members of the internal WeLearn project teams.
+Data is accessible only to authorized members of the internal WeLearn project teams and to the provider in charge of running the infrastructure (see section 7). These teams look at usage statistics and technical logs through a monitoring tool (Grafana).
 
 Appropriate technical and organizational measures are implemented to ensure the confidentiality, integrity, and security of data, and to prevent any unauthorized access, loss, alteration, or disclosure.
 
-The infrastructure used is hosted within the European Union, mainly in France.
+The infrastructure used is hosted within the European Union, mainly in France. The login service (Keycloak) and the database server are shared with other services of the Learning Planet Institute.
 For one-off events, additional safeguards may be applied as described in the event-specific information notice (for example, stricter access control and shortened retention).
 
 ---
 
 ### **9\. Data retention periods**
 
-Data collected through the feedback form is retained for a maximum period of 24 months for the purposes of analysis and platform improvement, after which it is deleted or anonymized.
+The retention periods of the data kept on our servers (account and bookmarks, feedback, self-evaluation answers, login records, technical logs) are being defined with our DPO. For now, this data is not deleted automatically: you can ask for its deletion at any time (see section 10).
+The technical logs of our servers, which contain the IP address, are kept for about 6 months.
+LangSmith keeps the content of the calls to the language model for 180 days.
 
-Data processed on a temporary basis (searches, uploaded documents) is not retained, except during the one-off events described in 5.5.
+Data processed on a temporary basis (searches, uploaded documents) is not retained on our servers, except during the one-off events described in 5.5; the text of the documents sent to the language model is however kept by LangSmith (see above).
 On the server side, a session ends after 24 hours; a new session is then opened automatically.
 Usage measurement data (events and session recordings) is retained for a maximum of 25 months for events and 30 days for session recordings, and the identifiers stored on your device expire after at most 13 months. Your consent choice is asked again every 6 months.
-Data from the chat (inputs, responses and timestamps) is retained until the user deletes the conversation, after which it is permanently deleted.
+Data from the chat (inputs, responses and timestamps) is retained until the user deletes the conversation, after which it is deleted from our database; it may remain in backups and, for 180 days, in LangSmith.
 For one-off events where pseudonymous interaction logs are collected, the applicable retention period is specified in the event-specific information notice. This includes (as applicable) retention rules for registration/participation data and for platform interaction logs collected during the event.
 
 ---
@@ -232,7 +237,7 @@ You can withdraw your consent to usage measurement at any time, as easily as you
 
 To exercise your rights, you may contact the DPO of the Learning Planet Institute at the following address:
 
-[_lamis.chamas@learningplanetinstitute.org_](mailto:lamis.chamas@learningplanetinstitute.org)
+[_christopher.leblanc@learningplanetinstitute.org_](mailto:christopher.leblanc@learningplanetinstitute.org)
 
 If you participated in a one-off event, you may be asked to provide your random session/user ID (if available) so we can locate your data.
 

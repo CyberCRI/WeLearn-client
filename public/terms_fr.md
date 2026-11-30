@@ -6,9 +6,9 @@ WeLearn est une plateforme développée par le **Learning Planet Institute (LPI)
 
 - Learning Planet Institute (LPI)
 
-**Déléguée à la protection des données (DPO)**
+**Délégué à la protection des données (DPO)**
 
-- Email : *lamis.chamas@learningplanetinstitute.org*
+- Email : *christopher.leblanc@learningplanetinstitute.org*
 
 ---
 
@@ -150,6 +150,7 @@ La création d’un compte est facultative. Si vous en créez un :
 - avec votre établissement ou un compte Google, nous recevons de ce service votre nom et votre adresse e-mail ;
 - ces informations sont conservées par notre service de connexion (Keycloak), qui envoie aussi les e-mails liés à votre compte (confirmation de l’adresse, choix du mot de passe) par l’intermédiaire d’un prestataire d’envoi d’e-mails ;
 - pour un compte ouvert avec Google ou une adresse e-mail, l’accès est limité dans le temps, et sa date de fin est enregistrée avec votre compte ;
+- à chaque connexion et déconnexion, nous enregistrons la date, le mode de connexion (Google, établissement ou adresse e-mail) et le fait que votre accès soit limité dans le temps ou non, associés à votre identifiant utilisateur aléatoire, afin d’établir des statistiques d’utilisation ;
 - vos favoris, vos conversations et, le cas échéant, l’établissement et le rôle que vous choisissez d’indiquer à votre première visite sont associés à votre identifiant utilisateur aléatoire, et non à votre nom ou à votre adresse e-mail.
 
 Votre nom et votre adresse e-mail ne sont jamais transmis à notre outil de mesure d’utilisation (Mixpanel), ni partagés à des fins commerciales.
@@ -187,23 +188,25 @@ Les données personnelles sont traitées par les personnes habilitées du respon
 Elles ne font l’objet d’aucun partage à des fins commerciales. Pour faire fonctionner la plateforme, certaines données sont transmises aux prestataires et services suivants, chacun pour ce qui le concerne :
 
 - **Mistral AI** (France), fournisseur du modèle de langage : il reçoit le texte de vos messages dans le chat, le texte des documents que vous téléversez pour un syllabus et les extraits de ressources utiles, afin de générer les réponses ;
-- **LangSmith** (LangChain Inc., données hébergées dans l’Union européenne), outil de suivi technique des appels au modèle de langage, utilisé pour détecter et corriger les erreurs. Il reçoit le contenu de ces appels (questions, réponses, extraits de ressources et de documents envoyés au modèle) ainsi que des informations techniques (durées, modèle utilisé, erreurs) ;
+- **LangSmith** (LangChain Inc., données hébergées dans l’Union européenne), outil de suivi technique des appels au modèle de langage, utilisé pour détecter et corriger les erreurs. Il reçoit le contenu de ces appels (questions, réponses, extraits de ressources et de documents envoyés au modèle) ainsi que des informations techniques (durées, modèle utilisé, erreurs), qu’il conserve 180 jours ;
 - **Vrije Universiteit Amsterdam**, qui fournit le service de classification par Objectifs de développement durable : elle reçoit le texte de vos recherches, envoyé par nos serveurs, sans votre adresse IP ni les informations de votre navigateur ;
 - **The Conversation** : sur certaines ressources issues de The Conversation, l’ouverture de l’extrait charge un script de compteur de The Conversation, qui lui permet de compter les lectures de ses articles. Votre navigateur contacte alors directement ses serveurs, qui reçoivent votre adresse IP, les informations de votre navigateur et l’identifiant de l’article ;
 - notre **service de connexion (Keycloak)** et son **prestataire d’envoi d’e-mails**, pour les comptes (voir 5.6) ; les e-mails envoyés par WeLearn elle-même, par exemple une demande d’ajout d’université, passent par **Mailgun** (serveurs dans l’Union européenne) ;
+- **Microsoft Azure**, qui héberge la plateforme : nos serveurs, la base de données et le service qui extrait le texte des documents que vous téléversez (Apache Tika), sans les conserver ;
+- **Calopsys**, prestataire chargé de l’exploitation technique de l’infrastructure, qui peut à ce titre accéder aux serveurs ;
 - **Mixpanel**, uniquement avec votre consentement (voir ci-dessous et section 11).
 
-Si vous consentez à la mesure d’utilisation, les données d’usage sont traitées pour notre compte par **Mixpanel Inc.**, en qualité de sous-traitant, dans le cadre d’un accord de traitement des données (article 28 du RGPD). Ces données sont stockées dans les centres de données de Mixpanel situés dans l’Union européenne. Mixpanel Inc. étant une société américaine, tout transfert hors de l’Union européenne est encadré par le Data Privacy Framework UE–États-Unis et par les clauses contractuelles types de la Commission européenne prévues dans l’accord de traitement de Mixpanel.
+Si vous consentez à la mesure d’utilisation, les données d’usage sont traitées pour notre compte par **Mixpanel Inc.**, société américaine. Ces données sont stockées dans les centres de données de Mixpanel situés dans l’Union européenne.
 
 ---
 
 ### **8\. Sécurité et hébergement**
 
-Les données sont accessibles uniquement aux membres habilités des équipes internes du projet WeLearn.
+Les données sont accessibles uniquement aux membres habilités des équipes internes du projet WeLearn et au prestataire chargé de l’exploitation technique (voir section 7). Ces équipes consultent des statistiques d’utilisation et des journaux techniques au moyen d’un outil de supervision (Grafana).
 
 Des mesures techniques et organisationnelles appropriées sont mises en place afin de garantir la confidentialité, l’intégrité et la sécurité des données, et d’empêcher tout accès non autorisé, perte, altération ou divulgation.
 
-Les infrastructures utilisées sont hébergées au sein de l’Union européenne, principalement en France.
+Les infrastructures utilisées sont hébergées au sein de l’Union européenne, principalement en France. Le service de connexion (Keycloak) et le serveur de base de données sont partagés avec d’autres services du Learning Planet Institute.
 
 Pour les événements ponctuels, des garanties supplémentaires peuvent être appliquées comme décrit dans la notice d’information spécifique à l’événement (par exemple, un contrôle d’accès renforcé et une durée de conservation raccourcie).
 
@@ -211,11 +214,13 @@ Pour les événements ponctuels, des garanties supplémentaires peuvent être ap
 
 ### **9\. Durées de conservation**
 
-Les données issues du formulaire de retour d’expérience sont conservées pendant une durée maximale de 24 mois, à des fins d’analyse et d’amélioration de la plateforme, puis supprimées ou anonymisées.
-Les données traitées de manière transitoire (recherche, documents téléversés) ne sont pas conservées, sauf lors des événements ponctuels décrits en 5.5.
+Les durées de conservation des données gardées sur nos serveurs (compte et favoris, retours d’expérience, réponses aux auto-évaluations, enregistrements de connexion, journaux techniques) sont en cours de définition avec notre DPO. À ce jour, ces données ne sont pas supprimées automatiquement : vous pouvez demander leur suppression à tout moment (voir section 10).
+Les journaux techniques de nos serveurs, qui contiennent l’adresse IP, sont conservés environ 6 mois.
+LangSmith conserve le contenu des appels au modèle de langage pendant 180 jours.
+Les données traitées de manière transitoire (recherche, documents téléversés) ne sont pas conservées sur nos serveurs, sauf lors des événements ponctuels décrits en 5.5 ; le texte des documents envoyé au modèle de langage est toutefois conservé par LangSmith (voir ci-dessus).
 Côté serveur, une session prend fin au bout de 24 heures ; une nouvelle session est alors ouverte automatiquement.
 Les données de mesure d’utilisation sont conservées au maximum 25 mois pour les événements et 30 jours pour les enregistrements de session ; les identifiants déposés sur votre appareil expirent au plus tard après 13 mois. Votre choix de consentement vous est redemandé tous les 6 mois.
-Les données issues du chat (messages, réponses générées et horodatages) sont conservées jusqu'à la suppression de la conversation par l'utilisateur, puis définitivement effacées.
+Les données issues du chat (messages, réponses générées et horodatages) sont conservées jusqu'à la suppression de la conversation par l'utilisateur, puis effacées de notre base de données ; elles peuvent subsister dans les sauvegardes et, pendant 180 jours, dans LangSmith.
 Pour les événements ponctuels où des journaux d’interaction pseudonymisés sont collectés, la durée de conservation applicable est précisée dans la notice d’information spécifique à l’événement. Cela inclut (le cas échéant) les règles de conservation relatives aux données d’inscription/participation et aux journaux d’interaction de la plateforme collectés pendant l’événement.
 
 ---
@@ -233,13 +238,13 @@ Conformément aux dispositions de la Loi Informatique et Libertés n°78-17 du 6
 - droit d’introduire une réclamation auprès de la Commission Nationale de l’Informatique et Libertés (CNIL).
   Lorsque le traitement est fondé sur des intérêts légitimes, vous pouvez vous y opposer pour des motifs liés à votre situation particulière. Lorsque le traitement est fondé sur le consentement, vous pouvez retirer votre consentement à tout moment (le retrait n’affecte pas la licéité du traitement effectué avant ce retrait).
 
-S'agissant des données issues du chat, vous pouvez exercer votre droit à l'effacement directement depuis l'interface de la plateforme en supprimant votre conversation, sans avoir à contacter la DPO.
+S'agissant des données issues du chat, vous pouvez exercer votre droit à l'effacement directement depuis l'interface de la plateforme en supprimant votre conversation, sans avoir à contacter le DPO.
 
 Vous pouvez retirer votre consentement à la mesure d’utilisation à tout moment, aussi simplement que vous l’avez donné : via le lien **Gestion des cookies** en bas de page, ou depuis votre profil si vous êtes connecté·e (voir section 11).
 
-Pour exercer vos droits, vous pouvez contacter la DPO du Learning Planet Institute à l’adresse suivante :
+Pour exercer vos droits, vous pouvez contacter le DPO du Learning Planet Institute à l’adresse suivante :
 
-[_lamis.chamas@learningplanetinstitute.org_](mailto:lamis.chamas@learningplanetinstitute.org)
+[_christopher.leblanc@learningplanetinstitute.org_](mailto:christopher.leblanc@learningplanetinstitute.org)
 
 Si vous avez participé à un événement ponctuel, il pourra vous être demandé de fournir votre identifiant de session/utilisateur aléatoire (le cas échéant) afin que nous puissions localiser vos données.
 
