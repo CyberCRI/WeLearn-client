@@ -9,12 +9,18 @@ import { useAuth } from '@/composables/useAuth';
 import { useAccountAccessStore } from '@/stores/accountAccess';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 import { useUserStore } from '@/stores/user';
+import { isValidEmail } from '@/utils/validation';
 
 const { isAuthenticated, user, userName, login, logout } = useAuth();
 const userStore = useUserStore();
 const isAnalyticsEnabled = useFeatureFlipStore().isFeatureEnabled('analytics');
 
-const email = computed(() => user.value?.email);
+// the email row shows the keycloak username when it is an email address (a university login can
+// send an identifier like "jdoe" instead), and the email claim otherwise
+const email = computed(() => {
+  const username = user.value?.username;
+  return username && isValidEmail(username) ? username : user.value?.email;
+});
 
 // only for a Google or email login, limited in time
 const { isLimited, accessUntilLabel, daysLeft } = storeToRefs(useAccountAccessStore());

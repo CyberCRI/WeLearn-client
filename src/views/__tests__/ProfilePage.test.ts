@@ -11,7 +11,7 @@ import type { Environment } from '@/types';
 const login = vi.fn();
 const logout = vi.fn();
 const isAuthenticated = ref(true);
-const user = ref<{ email?: string } | null>({ email: 'jane.doe@example.org' });
+const user = ref<{ username?: string; email?: string } | null>(null);
 const userName = ref('Jane Doe');
 
 vi.mock('@/composables/useAuth', () => ({
@@ -34,12 +34,24 @@ describe('ProfilePage', () => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
     isAuthenticated.value = true;
-    user.value = { email: 'jane.doe@example.org' };
+    user.value = { username: 'jane.doe@univ.example', email: 'jane.doe@example.org' };
   });
 
-  it('shows the user name and email', () => {
+  it('shows the user name, and the username in the email row', () => {
     const wrapper = mount(ProfilePage, { global: { plugins: [i18n] } });
     expect(wrapper.get('[data-testid="profile-name"]').text()).toBe('Jane Doe');
+    expect(wrapper.get('[data-testid="profile-email"]').text()).toBe('jane.doe@univ.example');
+  });
+
+  it('shows the email when there is no username', () => {
+    user.value = { email: 'jane.doe@example.org' };
+    const wrapper = mount(ProfilePage, { global: { plugins: [i18n] } });
+    expect(wrapper.get('[data-testid="profile-email"]').text()).toBe('jane.doe@example.org');
+  });
+
+  it('shows the email when the username is not an email address', () => {
+    user.value = { username: 'jdoe', email: 'jane.doe@example.org' };
+    const wrapper = mount(ProfilePage, { global: { plugins: [i18n] } });
     expect(wrapper.get('[data-testid="profile-email"]').text()).toBe('jane.doe@example.org');
   });
 
@@ -87,7 +99,7 @@ describe('ProfilePage', () => {
     expect(wrapper.find('[data-testid="profile-access"]').exists()).toBe(false);
   });
 
-  it('falls back when the email is missing', () => {
+  it('falls back when the username and email are missing', () => {
     user.value = null;
     const wrapper = mount(ProfilePage, { global: { plugins: [i18n] } });
     expect(wrapper.get('[data-testid="profile-email"]').text()).toBe('profile.notAvailable');
