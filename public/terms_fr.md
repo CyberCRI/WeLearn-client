@@ -239,7 +239,7 @@ Vous pouvez retirer votre consentement à la mesure d’utilisation à tout mome
 
 Pour exercer vos droits, vous pouvez contacter la DPO du Learning Planet Institute à l’adresse suivante :
 
-[_lamis.chamas@learningplanetinstitute.org_](mailto:lamis.chamas@learningplanetinstitute.org)
+[_christopher.leblanc@learningplanetinstitute.org_](mailto:christopher.leblanc@learningplanetinstitute.org)
 
 Si vous avez participé à un événement ponctuel, il pourra vous être demandé de fournir votre identifiant de session/utilisateur aléatoire (le cas échéant) afin que nous puissions localiser vos données.
 
