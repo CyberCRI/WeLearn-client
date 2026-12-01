@@ -5,6 +5,7 @@ import {
   apiRetryAfter,
   isAborted,
   isAccountRequired,
+  isRateLimited,
   isUnreachable
 } from '../apiErrors';
 import { StreamResponseError } from '../fetch';
@@ -62,5 +63,14 @@ describe('apiErrors', () => {
     expect(isAborted(new Error('x'), controller.signal)).toBe(false);
     controller.abort();
     expect(isAborted(new Error('x'), controller.signal)).toBe(true);
+  });
+});
+
+describe('isRateLimited', () => {
+  it('is a 429, or no response at all (a 429 without cors header)', () => {
+    expect(isRateLimited({ response: { status: 429 } })).toBe(true);
+    expect(isRateLimited(new Error('Network Error'))).toBe(true);
+    expect(isRateLimited({ response: { status: 500 } })).toBe(false);
+    expect(isRateLimited({ response: { status: 401 } })).toBe(false);
   });
 });

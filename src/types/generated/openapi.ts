@@ -11,7 +11,12 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Get Api Version */
+    /**
+     * Get Api Version
+     * @description ## API and database versions
+     *     `db_version` differs from `db_version_expected` when a migration is missing on the
+     *     database, or when the image is older than the database.
+     */
     get: operations['root-get_api_version'];
     put?: never;
     post?: never;
@@ -203,6 +208,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/qna/chat/threads': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Chat Threads
+     * @description The caller's chats, most recently used first. Empty without a session. A chat from before this list appears in it at its next message.
+     */
+    get: operations['qna-get_chat_threads'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/qna/chat/threads/latest': {
     parameters: {
       query?: never;
@@ -235,7 +260,7 @@ export interface paths {
     post?: never;
     /**
      * Delete Chat Thread
-     * @description Delete a thread owned by the caller: its LangGraph checkpoints, blobs and writes. 404 when the thread does not exist, has no recorded owner or belongs to another user.
+     * @description Delete a thread owned by the caller: its LangGraph checkpoints, blobs and writes, and its entry in the list of chats. 404 when the thread does not exist, has no recorded owner or belongs to another user.
      */
     delete: operations['qna-delete_chat_thread'];
     options?: never;
@@ -1182,6 +1207,19 @@ export interface components {
       /** Thread Id */
       thread_id?: string | null;
     };
+    /** ApiVersion */
+    ApiVersion: {
+      /** Api Version */
+      api_version: string;
+      /** Db Version */
+      db_version: string | null;
+      /** Db Version Expected */
+      db_version_expected: string | null;
+      /** Semver */
+      semver: string;
+      /** Title */
+      title: string;
+    };
     /** Body_tutor-extract_files_content */
     'Body_tutor-extract_files_content': {
       /** Files */
@@ -1271,6 +1309,42 @@ export interface components {
        * @example 6fca8d02-0bc2-48a5-9c95-4942ca57e651
        */
       thread_id: string;
+    };
+    /** ChatThreadRead */
+    ChatThreadRead: {
+      /**
+       * Created At
+       * Format: date-time
+       * @description When the chat started.
+       */
+      created_at: string;
+      /**
+       * Thread Id
+       * Format: uuid
+       * @description Id of the thread, to reopen it with /chat/history or delete it.
+       * @example 6fca8d02-0bc2-48a5-9c95-4942ca57e651
+       */
+      thread_id: string;
+      /**
+       * Title
+       * @description The first question of the chat, on one line and cut to 80 characters.
+       * @example How can communities improve clean water access?
+       */
+      title?: string | null;
+      /**
+       * Updated At
+       * Format: date-time
+       * @description When its last message was sent.
+       */
+      updated_at: string;
+    };
+    /** ChatThreadsResponse */
+    ChatThreadsResponse: {
+      /**
+       * Threads
+       * @description The caller's chats, most recently used first.
+       */
+      threads: components['schemas']['ChatThreadRead'][];
     };
     /** ChosenConnection */
     ChosenConnection: {
@@ -2425,9 +2499,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
+          'application/json': components['schemas']['ApiVersion'];
         };
       };
     };
@@ -2872,6 +2944,38 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'qna-get_chat_threads': {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChatThreadsResponse'];
         };
       };
       /** @description Error */

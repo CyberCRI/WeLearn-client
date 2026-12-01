@@ -9,7 +9,11 @@ import {
 } from '@/utils/fetch';
 import { track } from '@/utils/analytics';
 import { useAuthStore } from '@/stores/auth';
-import { apiErrorCode, isAccountRequired } from '@/utils/apiErrors';
+import { apiErrorCode, apiRetryAfter, isAccountRequired, isRateLimited } from '@/utils/apiErrors';
+
+// a rate limited load waits this long before its one retry, unless the api says how long
+const RATE_LIMIT_WAIT_S = 1;
+const RATE_LIMIT_MAX_WAIT_S = 5;
 
 export const useBookmarksStore = defineStore('bookmarks', () => {
   const sourcesBookmarked: Ref<Document[]> = ref([]);
@@ -89,11 +93,24 @@ export const useBookmarksStore = defineStore('bookmarks', () => {
     }
   };
 
+  // the bookmarks load with the rest of the boot, and right after a login that burst goes over the
+  // api's rate limit: the load is refused for about a second, so it is tried once more
+  const fetchBookmarks = async () => {
+    try {
+      return await getAllBookmarks();
+    } catch (error) {
+      if (!isRateLimited(error)) throw error;
+      const seconds = Math.min(apiRetryAfter(error) ?? RATE_LIMIT_WAIT_S, RATE_LIMIT_MAX_WAIT_S);
+      await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+      return getAllBookmarks();
+    }
+  };
+
   const getBookmarks = async () => {
     if (!hasChanged.value && sourcesBookmarked.value.length) return;
 
     try {
-      const bookmarks = await getAllBookmarks();
+      const bookmarks = await fetchBookmarks();
       sourcesBookmarked.value = bookmarks.data as Document[];
       idsBookmarked.value = sourcesBookmarked.value.map((bookmark) => bookmark.payload.document_id);
       hasChanged.value = false;
