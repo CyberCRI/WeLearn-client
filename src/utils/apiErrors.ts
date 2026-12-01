@@ -42,3 +42,9 @@ export const apiRetryAfter = (error: unknown): number | null => {
 // 401 for a guest calling an account-only route (bookmarks, bibliography export, download)
 export const isAccountRequired = (error: unknown): boolean =>
   apiErrorCode(error) === 'ACCOUNT_REQUIRED';
+
+// 404 THREAD_NOT_FOUND: the chat thread is gone or belongs to someone else, for example a guest
+// whose session expired. it can't be continued, and there is nothing left to delete
+export const isThreadNotFound = (error: unknown): boolean =>
+  (error as { response?: { status?: number } })?.response?.status === 404 &&
+  apiErrorCode(error) === 'THREAD_NOT_FOUND';

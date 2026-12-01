@@ -12,3 +12,8 @@ export const secondsToMinAndHours = (seconds: number): string => {
 // day before
 export const formatDay = (day: string, locale: string): string =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, { dateStyle: 'long', timeZone: 'UTC' });
+
+// a date and time from the api. the api writes its timestamps without a timezone, in utc (the
+// server's clock): read as local time, they would be off by the user's offset
+export const parseApiDate = (value: string): Date =>
+  new Date(/(z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : `${value}Z`);

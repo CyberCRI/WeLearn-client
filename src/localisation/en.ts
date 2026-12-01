@@ -40,6 +40,27 @@ export const en = {
   cancel: 'Cancel',
   cannotBeUndone: "This can't be undone.",
   confirmClearChat: 'Delete this whole conversation?',
+  chatHistory: {
+    title: 'Conversations',
+    panelTitle: 'My conversations',
+    newChat: 'New conversation',
+    open: 'Show my conversations',
+    close: 'Hide my conversations',
+    untitled: 'Untitled',
+    empty: 'No conversations yet',
+    emptyHint: 'Your conversations will show up here after your first question.',
+    loadError: "Your conversations couldn't be loaded.",
+    retry: 'Try again',
+    deleteChat: 'Delete conversation',
+    confirmDelete: 'Delete this conversation?',
+    deleteError: "The conversation couldn't be deleted. Try again.",
+    groups: {
+      today: 'Today',
+      week: 'Last 7 days',
+      month: 'Last 30 days',
+      older: 'Older'
+    }
+  },
   confirmClearBookmarks: 'Delete all your bookmarks?',
   goToBottom: 'Scroll to latest message',
   clearSearch: 'Clear search',

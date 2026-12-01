@@ -54,9 +54,9 @@ src/
   App.vue            # layout + boot calls: sources, corpus info, user/session (then latest chat thread, guest quota), bookmarks, account access
   router/index.ts    # routes + auth guard + query-param carry-over
   views/             # one per route
-  components/        # shared UI; feature subfolders: tutor/ (draft/, review/, updated/, development/), learn/ (steps/, discipline/), MAS_tutor/, nav/, dropdowns/, icons/, modals/
+  components/        # shared UI; feature subfolders: chat/ (history panel), tutor/ (draft/, review/, updated/, development/), learn/ (steps/, discipline/), MAS_tutor/, nav/, dropdowns/, icons/, modals/
   learn/             # Learn hub: modules list (moduleList.ts), progress, per-module structure (modules/<id>.ts)
-  stores/            # one Pinia store per feature: chat, search, tutor (from-scratch syllabus), course, connections, courseDraft,
+  stores/            # one Pinia store per feature: chat, chatHistory, search, tutor (from-scratch syllabus), course, connections, courseDraft,
                      # syllabusEval (syllabus v2), bookmarks, sources, filters, user, auth, accountAccess, guestQuota, metrics,
                      # featureFlip, mas_tutor (/tutor_test)
   composables/       # useAuth, useDisciplineModule (screen state machine), useEvalForms, useGoTo, useOpenAll, useSyllabusExport

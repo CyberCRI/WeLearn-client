@@ -69,5 +69,10 @@
     "environments": ["dev", "staging"],
     "page": "/tutor",
     "description": "Syllabus v2: path choice, the \"I have a course\" path, drafts and the before/after self-evaluation. Every change of the rework sits behind it, so prod stays as it is"
+  },
+  "chatHistory": {
+    "environments": ["dev", "staging"],
+    "page": "/q-and-a",
+    "description": "Chat history: a panel listing the user's chats, to start a new one, reopen or delete one"
   }
 }

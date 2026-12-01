@@ -13,8 +13,22 @@ import DeleteButton from '@/components/DeleteButton.vue';
 import ModalComponent from '@/components/ModalComponent.vue';
 import GuestQuotaNotice from '@/components/GuestQuotaNotice.vue';
 import { track } from '@/utils/analytics';
+import ChatHistoryPanel from '@/components/chat/ChatHistoryPanel.vue';
+import ClockIcon from '@/components/icons/ClockIcon.vue';
+import EditIcon from '@/components/icons/EditIcon.vue';
+import { useChatHistoryStore } from '@/stores/chatHistory';
+import { useFeatureFlipStore } from '@/stores/featureFlip';
 
 const store = useChatStore();
+const historyStore = useChatHistoryStore();
+// with the history, "new conversation" replaces "clear chat": the chat stays in the list, and is
+// deleted from there
+const hasHistory = useFeatureFlipStore().isFeatureEnabled('chatHistory');
+const isHistoryOpen = ref(false);
+const handleNewChat = () => {
+  store.startNewChat();
+  track('Chat New', {});
+};
 
 onMounted(() => store.getRandomQuestionNumber());
 
@@ -33,7 +47,32 @@ const clearChat = () => {
 </script>
 <template>
   <div class="chat-template">
-    <div class="chat-toolbar" v-if="computedStatus !== CHAT_STATUS.EMPTY">
+    <div v-if="hasHistory" class="chat-toolbar has-history">
+      <button
+        class="button is-small toolbar-button"
+        :aria-label="$t('chatHistory.open')"
+        :aria-expanded="isHistoryOpen"
+        data-testid="chat-history-toggle"
+        @click="isHistoryOpen = !isHistoryOpen"
+      >
+        <ClockIcon class="toolbar-icon" />
+        <span>{{ $t('chatHistory.title') }}</span>
+        <span v-if="historyStore.threads.length" class="toolbar-count">
+          {{ historyStore.threads.length }}
+        </span>
+      </button>
+      <button
+        class="button is-small toolbar-button"
+        :disabled="store.isAnswering || computedStatus === CHAT_STATUS.EMPTY"
+        data-testid="chat-new"
+        @click="handleNewChat"
+      >
+        <EditIcon class="toolbar-icon" />
+        <span>{{ $t('chatHistory.newChat') }}</span>
+      </button>
+    </div>
+    <ChatHistoryPanel v-if="hasHistory" :isOpen="isHistoryOpen" @close="isHistoryOpen = false" />
+    <div class="chat-toolbar" v-else-if="computedStatus !== CHAT_STATUS.EMPTY">
       <!-- disabled while an answer streams: one answer at a time, cleared once it is there -->
       <DeleteButton
         :action="() => (confirmClear = true)"
@@ -138,6 +177,30 @@ const clearChat = () => {
   justify-content: flex-end;
   padding: 0.5rem 0;
   margin-bottom: 0.5rem;
+}
+
+.chat-toolbar.has-history {
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.toolbar-button {
+  gap: 0.375rem;
+  color: var(--neutral-80);
+}
+
+.toolbar-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.toolbar-count {
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background-color: var(--primary-lighter);
+  color: var(--primary-dark);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .trash-icon {

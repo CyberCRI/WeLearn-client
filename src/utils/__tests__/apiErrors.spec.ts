@@ -5,6 +5,7 @@ import {
   apiRetryAfter,
   isAborted,
   isAccountRequired,
+  isThreadNotFound,
   isUnreachable
 } from '../apiErrors';
 import { StreamResponseError } from '../fetch';
@@ -62,5 +63,18 @@ describe('apiErrors', () => {
     expect(isAborted(new Error('x'), controller.signal)).toBe(false);
     controller.abort();
     expect(isAborted(new Error('x'), controller.signal)).toBe(true);
+  });
+});
+
+describe('isThreadNotFound', () => {
+  const error = (status: number, code: string) => ({
+    response: { status, data: { detail: { message: 'nope', code } } }
+  });
+
+  it('is a 404 THREAD_NOT_FOUND only', () => {
+    expect(isThreadNotFound(error(404, 'THREAD_NOT_FOUND'))).toBe(true);
+    expect(isThreadNotFound(error(404, 'OTHER'))).toBe(false);
+    expect(isThreadNotFound(error(500, 'THREAD_NOT_FOUND'))).toBe(false);
+    expect(isThreadNotFound(new Error('network'))).toBe(false);
   });
 });

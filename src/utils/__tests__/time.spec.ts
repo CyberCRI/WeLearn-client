@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatDay, secondsToMinAndHours } from '../time';
+import { formatDay, parseApiDate, secondsToMinAndHours } from '../time';
 
 describe('secondsToMinAndHours', () => {
   it('should return only seconds when seconds are < 60', () => {
@@ -22,5 +22,21 @@ describe('formatDay', () => {
   it('writes the day in words in the given language', () => {
     expect(formatDay('2026-11-26', 'en')).toBe('November 26, 2026');
     expect(formatDay('2026-11-26', 'fr')).toBe('26 novembre 2026');
+  });
+});
+
+describe('parseApiDate', () => {
+  it('reads a time without a timezone as utc', () => {
+    expect(parseApiDate('2026-12-01T09:00:00').toISOString()).toBe('2026-12-01T09:00:00.000Z');
+    expect(parseApiDate('2026-12-01T09:00:00.123456').toISOString()).toBe(
+      '2026-12-01T09:00:00.123Z'
+    );
+  });
+
+  it('keeps a given timezone', () => {
+    expect(parseApiDate('2026-12-01T09:00:00Z').toISOString()).toBe('2026-12-01T09:00:00.000Z');
+    expect(parseApiDate('2026-12-01T10:00:00+01:00').toISOString()).toBe(
+      '2026-12-01T09:00:00.000Z'
+    );
   });
 });

@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { CHAT_STATUS, useChatStore } from '../chat';
 import { useFiltersStore } from '../filters';
 import { useGuestQuotaStore } from '../guestQuota';
+import { useChatHistoryStore } from '../chatHistory';
 import { baseGetAxios, deleteChatThread, fetchStream, getGuestQuota } from '@/utils/fetch';
 import i18n from '@/localisation/i18n';
 import { track } from '@/utils/analytics';
@@ -1339,6 +1340,42 @@ describe('chat store', () => {
         { role: 'assistant', content: 'New answer' }
       ]);
       expect(localStorage.getItem('chatThreadId')).toBe('thread-2');
+    });
+  });
+
+  describe('history list', () => {
+    it('lists a new chat once its answer is in, titled with the first question', async () => {
+      mockStream([sse({ content: 'Hi', thread_id: 'thread-1' })]);
+      const store = useChatStore();
+
+      await store.onSendMessage('  a   first question ');
+
+      expect(useChatHistoryStore().threads).toEqual([
+        expect.objectContaining({ thread_id: 'thread-1', title: 'a first question' })
+      ]);
+      expect(store.currentThreadId).toBe('thread-1');
+    });
+
+    it('keeps the first question as the title of a follow-up', async () => {
+      mockStream([sse({ content: 'Hi', thread_id: 'thread-1' })]);
+      const store = useChatStore();
+      await store.onSendMessage('first');
+      mockStream([sse({ content: 'Again', thread_id: 'thread-1' })]);
+
+      await store.onSendMessage('second');
+
+      expect(useChatHistoryStore().threads.map(({ title }) => title)).toEqual(['first']);
+    });
+
+    it('takes the deleted chat off the list', async () => {
+      vi.mocked(deleteChatThread).mockResolvedValue({} as never);
+      mockStream([sse({ content: 'Hi', thread_id: 'thread-1' })]);
+      const store = useChatStore();
+      await store.onSendMessage('a question');
+
+      await store.deleteCurrentChat();
+
+      expect(useChatHistoryStore().threads).toEqual([]);
     });
   });
 
