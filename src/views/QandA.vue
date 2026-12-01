@@ -7,12 +7,16 @@ import SourcesListComponentVue from '@/components/SourcesListComponent.vue';
 import ReformulatedQuery from '@/components/ReformulatedQuery.vue';
 import FiltersComponent from '@/components/FiltersComponent.vue';
 import ChevronDownIcon from '@/components/icons/ChevronDown.vue';
+import { useChatHistoryStore } from '@/stores/chatHistory';
+import { useFeatureFlipStore } from '@/stores/featureFlip';
 
 const chatstore = useChatStore();
+const historyStore = useChatHistoryStore();
 const computedStatus = computed(() => chatstore.chatStatus);
 
 onBeforeMount(() => {
   chatstore.initializeChat();
+  if (useFeatureFlipStore().isFeatureEnabled('chatHistory')) historyStore.fetchThreads();
 });
 </script>
 <template>

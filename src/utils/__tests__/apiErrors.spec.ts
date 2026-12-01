@@ -6,6 +6,7 @@ import {
   isAborted,
   isAccountRequired,
   isRateLimited,
+  isThreadNotFound,
   isUnreachable
 } from '../apiErrors';
 import { StreamResponseError } from '../fetch';
@@ -72,5 +73,18 @@ describe('isRateLimited', () => {
     expect(isRateLimited(new Error('Network Error'))).toBe(true);
     expect(isRateLimited({ response: { status: 500 } })).toBe(false);
     expect(isRateLimited({ response: { status: 401 } })).toBe(false);
+  });
+});
+
+describe('isThreadNotFound', () => {
+  const error = (status: number, code: string) => ({
+    response: { status, data: { detail: { message: 'nope', code } } }
+  });
+
+  it('is a 404 THREAD_NOT_FOUND only', () => {
+    expect(isThreadNotFound(error(404, 'THREAD_NOT_FOUND'))).toBe(true);
+    expect(isThreadNotFound(error(404, 'OTHER'))).toBe(false);
+    expect(isThreadNotFound(error(500, 'THREAD_NOT_FOUND'))).toBe(false);
+    expect(isThreadNotFound(new Error('network'))).toBe(false);
   });
 });
