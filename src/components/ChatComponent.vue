@@ -13,22 +13,21 @@ import DeleteButton from '@/components/DeleteButton.vue';
 import ModalComponent from '@/components/ModalComponent.vue';
 import GuestQuotaNotice from '@/components/GuestQuotaNotice.vue';
 import { track } from '@/utils/analytics';
+import ButtonComponent from '@/components/ButtonComponent.vue';
 import ChatHistoryPanel from '@/components/chat/ChatHistoryPanel.vue';
 import ClockIcon from '@/components/icons/ClockIcon.vue';
 import EditIcon from '@/components/icons/EditIcon.vue';
 import { useChatHistoryStore } from '@/stores/chatHistory';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
+import { useChatHistory } from '@/composables/useChatHistory';
 
 const store = useChatStore();
 const historyStore = useChatHistoryStore();
 // with the history, "new conversation" replaces "clear chat": the chat stays in the list, and is
 // deleted from there
 const hasHistory = useFeatureFlipStore().isFeatureEnabled('chatHistory');
+const history = useChatHistory();
 const isHistoryOpen = ref(false);
-const handleNewChat = () => {
-  store.startNewChat();
-  track('Chat New', {});
-};
 
 onMounted(() => store.getRandomQuestionNumber());
 
@@ -48,28 +47,28 @@ const clearChat = () => {
 <template>
   <div class="chat-template">
     <div v-if="hasHistory" class="chat-toolbar has-history">
-      <button
-        class="button is-small toolbar-button"
+      <ButtonComponent
+        class="is-small"
         :aria-label="$t('chatHistory.open')"
         :aria-expanded="isHistoryOpen"
         data-testid="chat-history-toggle"
         @click="isHistoryOpen = !isHistoryOpen"
       >
-        <ClockIcon class="toolbar-icon" />
+        <span class="icon is-small"><ClockIcon /></span>
         <span>{{ $t('chatHistory.title') }}</span>
-        <span v-if="historyStore.threads.length" class="toolbar-count">
+        <span v-if="historyStore.threads.length" class="tag is-rounded" data-testid="chat-count">
           {{ historyStore.threads.length }}
         </span>
-      </button>
-      <button
-        class="button is-small toolbar-button"
-        :disabled="store.isAnswering || computedStatus === CHAT_STATUS.EMPTY"
+      </ButtonComponent>
+      <ButtonComponent
+        class="is-small"
+        :disabled="history.isLocked.value || computedStatus === CHAT_STATUS.EMPTY"
         data-testid="chat-new"
-        @click="handleNewChat"
+        @click="history.startNewChat"
       >
-        <EditIcon class="toolbar-icon" />
+        <span class="icon is-small"><EditIcon /></span>
         <span>{{ $t('chatHistory.newChat') }}</span>
-      </button>
+      </ButtonComponent>
     </div>
     <ChatHistoryPanel v-if="hasHistory" :isOpen="isHistoryOpen" @close="isHistoryOpen = false" />
     <div class="chat-toolbar" v-else-if="computedStatus !== CHAT_STATUS.EMPTY">
@@ -90,8 +89,12 @@ const clearChat = () => {
       :onClose="() => (confirmClear = false)"
     >
       <template #actions>
-        <button class="button" @click="confirmClear = false">{{ $t('cancel') }}</button>
-        <button class="button is-danger is-light" @click="clearChat">{{ $t('clearChat') }}</button>
+        <ButtonComponent isDiscreet @click="confirmClear = false">{{
+          $t('cancel')
+        }}</ButtonComponent>
+        <ButtonComponent class="is-danger is-light" @click="clearChat">
+          {{ $t('clearChat') }}
+        </ButtonComponent>
       </template>
     </ModalComponent>
     <ChatArea :isEmpty="computedStatus === CHAT_STATUS.EMPTY">
@@ -182,25 +185,6 @@ const clearChat = () => {
 .chat-toolbar.has-history {
   justify-content: space-between;
   gap: 0.5rem;
-}
-
-.toolbar-button {
-  gap: 0.375rem;
-  color: var(--neutral-80);
-}
-
-.toolbar-icon {
-  width: 1rem;
-  height: 1rem;
-}
-
-.toolbar-count {
-  padding: 0 0.4rem;
-  border-radius: 999px;
-  background-color: var(--primary-lighter);
-  color: var(--primary-dark);
-  font-size: 0.75rem;
-  font-weight: 600;
 }
 
 .trash-icon {

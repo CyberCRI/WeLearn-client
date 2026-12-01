@@ -1,93 +1,41 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
-import i18n from '@/localisation/i18n';
-import { useChatStore } from '@/stores/chat';
+import { nextTick, ref, watch } from 'vue';
 import { useChatHistoryStore } from '@/stores/chatHistory';
+import { useChatHistory } from '@/composables/useChatHistory';
 import type { ChatThread } from '@/types';
-import { track } from '@/utils/analytics';
-import { parseApiDate } from '@/utils/time';
-import ModalComponent from '@/components/ModalComponent.vue';
-import LoadingComponent from '@/components/LoadingComponent.vue';
+import ButtonComponent from '@/components/ButtonComponent.vue';
+import CloseButton from '@/components/CloseButton.vue';
 import DeleteButton from '@/components/DeleteButton.vue';
-import CloseIcon from '@/components/icons/CloseIcon.vue';
+import LoadingComponent from '@/components/LoadingComponent.vue';
+import ModalComponent from '@/components/ModalComponent.vue';
+import ToasterComponent from '@/components/ToasterComponent.vue';
 import EditIcon from '@/components/icons/EditIcon.vue';
 
 const props = defineProps<{ isOpen: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 
-const chatStore = useChatStore();
 const historyStore = useChatHistoryStore();
+const history = useChatHistory();
 
-const closeButton = ref<HTMLButtonElement | null>(null);
+// the focus moves into the panel when it opens
+const closeButton = ref<InstanceType<typeof CloseButton> | null>(null);
 watch(
   () => props.isOpen,
   async (isOpen) => {
     if (!isOpen) return;
     await nextTick();
-    closeButton.value?.focus();
+    (closeButton.value?.$el as HTMLElement | undefined)?.focus();
   }
 );
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const GROUPS = ['today', 'week', 'month', 'older'] as const;
-type Group = (typeof GROUPS)[number];
-
-const groupOf = (date: Date, now: number): Group => {
-  const age = now - date.getTime();
-  if (age < DAY_MS && new Date(now).toDateString() === date.toDateString()) return 'today';
-  if (age < 7 * DAY_MS) return 'week';
-  if (age < 30 * DAY_MS) return 'month';
-  return 'older';
-};
-
-const groupedThreads = computed(() => {
-  const now = Date.now();
-  const groups = new Map<Group, ChatThread[]>();
-  for (const thread of historyStore.threads) {
-    const group = groupOf(parseApiDate(thread.updated_at), now);
-    groups.set(group, [...(groups.get(group) ?? []), thread]);
-  }
-  return GROUPS.filter((group) => groups.has(group)).map((group) => ({
-    group,
-    threads: groups.get(group) as ChatThread[]
-  }));
-});
-
-const formatDate = (value: string) => {
-  const date = parseApiDate(value);
-  const minutes = Math.round((Date.now() - date.getTime()) / 60000);
-  const locale = i18n.global.locale.value;
-  const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
-  if (minutes < 60) return relative.format(-Math.max(minutes, 0), 'minute');
-  if (minutes < 24 * 60) return relative.format(-Math.round(minutes / 60), 'hour');
-  return date.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
-};
-
 const handleNewChat = () => {
-  chatStore.startNewChat();
-  track('Chat New', {});
+  history.startNewChat();
   emit('close');
 };
 
-const handleOpen = (threadId: string) => {
-  if (chatStore.isAnswering) return;
+const handleOpen = (thread: ChatThread) => {
   emit('close');
-  if (threadId === chatStore.currentThreadId) return;
-  track('Chat Opened', { threadsCount: historyStore.threads.length });
-  chatStore.openThread(threadId);
-};
-
-const threadToDelete = ref<ChatThread | null>(null);
-const handleDelete = async () => {
-  const thread = threadToDelete.value;
-  threadToDelete.value = null;
-  if (!thread) return;
-  const isCurrent = thread.thread_id === chatStore.currentThreadId;
-  const isDeleted = await historyStore.removeThread(thread.thread_id);
-  if (!isDeleted) return;
-  track('Chat Deleted', { isCurrent });
-  // the open chat is gone: start on a blank one, as after "new conversation"
-  if (isCurrent) chatStore.startNewChat();
+  history.openThread(thread);
 };
 </script>
 
@@ -104,49 +52,53 @@ const handleDelete = async () => {
   >
     <div class="history-header">
       <h2 id="chat-history-title" class="history-title">{{ $t('chatHistory.panelTitle') }}</h2>
-      <button
+      <CloseButton
         ref="closeButton"
-        class="icon-button"
-        :aria-label="$t('chatHistory.close')"
+        :label="$t('chatHistory.close')"
+        data-testid="chat-history-close"
         @click="emit('close')"
-      >
-        <CloseIcon />
-      </button>
+      />
     </div>
 
     <div class="history-new">
-      <button
-        class="button is-primary is-fullwidth"
-        :disabled="chatStore.isAnswering"
+      <ButtonComponent
+        color="primary"
+        class="is-fullwidth"
+        :disabled="history.isLocked.value"
         data-testid="chat-history-new"
         @click="handleNewChat"
       >
-        <EditIcon class="button-icon" />
+        <span class="icon is-small"><EditIcon /></span>
         <span>{{ $t('chatHistory.newChat') }}</span>
-      </button>
+      </ButtonComponent>
     </div>
 
-    <p v-if="historyStore.hasDeleteError" class="history-error" role="alert">
-      {{ $t('chatHistory.deleteError') }}
-    </p>
+    <div v-if="historyStore.hasDeleteError" class="history-notice" role="alert">
+      <ToasterComponent level="error" headingTag="h3" :title="$t('chatHistory.deleteError')" />
+    </div>
 
     <div class="history-list">
       <LoadingComponent v-if="historyStore.isLoading && !historyStore.threads.length" />
 
-      <div v-else-if="historyStore.hasLoadError" class="history-state">
-        <p>{{ $t('chatHistory.loadError') }}</p>
-        <button class="button is-small" @click="historyStore.fetchThreads()">
-          {{ $t('chatHistory.retry') }}
-        </button>
+      <div v-else-if="historyStore.hasLoadError" class="history-notice" role="alert">
+        <ToasterComponent level="error" headingTag="h3" :title="$t('chatHistory.loadError')">
+          <ButtonComponent
+            class="is-small"
+            data-testid="chat-history-retry"
+            @click="historyStore.fetchThreads()"
+          >
+            {{ $t('chatHistory.retry') }}
+          </ButtonComponent>
+        </ToasterComponent>
       </div>
 
-      <div v-else-if="!historyStore.threads.length" class="history-state">
-        <p class="history-state-title">{{ $t('chatHistory.empty') }}</p>
+      <div v-else-if="!historyStore.threads.length" class="history-empty">
+        <p class="history-empty-title">{{ $t('chatHistory.empty') }}</p>
         <p>{{ $t('chatHistory.emptyHint') }}</p>
       </div>
 
       <template v-else>
-        <section v-for="{ group, threads } in groupedThreads" :key="group">
+        <section v-for="{ group, threads } in history.groupedThreads.value" :key="group">
           <h3 class="history-group">{{ $t(`chatHistory.groups.${group}`) }}</h3>
           <ul>
             <li
@@ -154,28 +106,33 @@ const handleDelete = async () => {
               :key="thread.thread_id"
               class="history-row"
               :class="{
-                'is-current': thread.thread_id === chatStore.currentThreadId,
-                'is-disabled': chatStore.isAnswering
+                'is-current': history.isCurrent(thread),
+                'is-disabled': history.isLocked.value
               }"
               data-testid="chat-history-row"
             >
+              <!-- ponytail: a plain button, the whole row (title and date) is what is clicked -->
               <button
+                type="button"
                 class="history-row-main"
-                :disabled="chatStore.isAnswering"
-                :aria-current="thread.thread_id === chatStore.currentThreadId || undefined"
-                @click="handleOpen(thread.thread_id)"
+                :disabled="history.isLocked.value"
+                :aria-current="history.isCurrent(thread) || undefined"
+                @click="handleOpen(thread)"
               >
-                <span class="history-row-title" :class="{ 'is-untitled': !thread.title }">
+                <span
+                  class="history-row-title mp-sensitive"
+                  :class="{ 'is-untitled': !thread.title }"
+                >
                   {{ thread.title || $t('chatHistory.untitled') }}
                 </span>
-                <span class="history-row-date">{{ formatDate(thread.updated_at) }}</span>
+                <span class="history-row-date">{{ history.dateLabel(thread) }}</span>
               </button>
               <DeleteButton
                 class="history-row-delete"
                 toLeft
                 :delText="$t('chatHistory.deleteChat')"
-                :disabled="chatStore.isAnswering"
-                :action="() => (threadToDelete = thread)"
+                :disabled="history.isLocked.value"
+                :action="() => history.askToDelete(thread)"
               />
             </li>
           </ul>
@@ -185,25 +142,33 @@ const handleDelete = async () => {
   </aside>
   <!-- outside the panel: its transform would trap a fixed modal. v-if: ModalComponent only reads isOpen on mount -->
   <ModalComponent
-    v-if="threadToDelete"
+    v-if="history.threadToDelete.value"
     isOpen
     size="small"
     :title="$t('chatHistory.confirmDelete')"
     :message="$t('cannotBeUndone')"
-    :onClose="() => (threadToDelete = null)"
+    :onClose="history.cancelDelete"
   >
     <template #extraInfo>
-      <p class="delete-quote">{{ threadToDelete.title || $t('chatHistory.untitled') }}</p>
+      <p class="delete-quote mp-sensitive">
+        {{ history.threadToDelete.value.title || $t('chatHistory.untitled') }}
+      </p>
     </template>
     <template #actions>
-      <button class="button" @click="threadToDelete = null">{{ $t('cancel') }}</button>
-      <button
-        class="button is-danger is-light"
+      <ButtonComponent
+        isDiscreet
+        data-testid="chat-history-cancel-delete"
+        @click="history.cancelDelete"
+      >
+        {{ $t('cancel') }}
+      </ButtonComponent>
+      <ButtonComponent
+        class="is-danger is-light"
         data-testid="chat-history-confirm-delete"
-        @click="handleDelete"
+        @click="history.confirmDelete"
       >
         {{ $t('chatHistory.deleteChat') }}
-      </button>
+      </ButtonComponent>
     </template>
   </ModalComponent>
 </template>
@@ -256,40 +221,13 @@ const handleDelete = async () => {
   color: var(--neutral-90);
 }
 
-.icon-button {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: none;
-  border-radius: 0.25rem;
-  background: none;
-  color: var(--neutral-70);
-  cursor: pointer;
-  &:hover {
-    background-color: var(--neutral-10);
-    color: var(--neutral-90);
-  }
-}
-
 .history-new {
   padding: 0 1rem 0.75rem;
   border-bottom: 1px solid var(--neutral-15);
 }
 
-.button-icon {
-  width: 1rem;
-  height: 1rem;
-  margin-right: 0.5rem;
-}
-
-.history-error {
+.history-notice {
   margin: 0.5rem 1rem 0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.25rem;
-  background-color: var(--error-10);
-  color: var(--error-100);
-  font-size: 0.875rem;
 }
 
 .history-list {
@@ -298,18 +236,14 @@ const handleDelete = async () => {
   padding: 0.25rem 0.5rem 1rem;
 }
 
-.history-state {
+.history-empty {
   padding: 2.5rem 1rem;
   text-align: center;
   color: var(--neutral-70);
   font-size: 0.875rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
 }
 
-.history-state-title {
+.history-empty-title {
   color: var(--neutral-90);
   font-weight: 600;
 }
@@ -346,6 +280,9 @@ const handleDelete = async () => {
     border-radius: 2px;
     background-color: var(--primary-dark);
   }
+  &.is-disabled {
+    opacity: 0.6;
+  }
 }
 
 .history-row-main {
@@ -367,10 +304,6 @@ const handleDelete = async () => {
     outline-offset: -2px;
     border-radius: 0.375rem;
   }
-}
-
-.history-row.is-disabled {
-  opacity: 0.6;
 }
 
 .history-row-title {
@@ -395,14 +328,6 @@ const handleDelete = async () => {
 /* the bin shows on hover and on the open chat; always there on touch screens */
 .history-row-delete {
   opacity: 0;
-  padding: 0.25rem;
-  border: none;
-  background: none;
-  cursor: pointer;
-  :deep(.trash-icon) {
-    width: 1.1rem;
-    height: 1.1rem;
-  }
 }
 .history-row:hover .history-row-delete,
 .history-row:focus-within .history-row-delete,

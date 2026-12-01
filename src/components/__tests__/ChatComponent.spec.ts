@@ -164,7 +164,7 @@ describe('ChatComponent', () => {
       useChatHistoryStore().touchThread('thread-1', 'q');
       const wrapper = mountChat();
 
-      expect(wrapper.get('.toolbar-count').text()).toBe('1');
+      expect(wrapper.get('[data-testid="chat-count"]').text()).toBe('1');
     });
 
     it('starts a new chat without asking: the old one stays in the list', async () => {

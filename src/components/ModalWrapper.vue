@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue';
-import CloseIcon from '@/components/icons/CloseIcon.vue';
+import CloseButton from '@/components/CloseButton.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -45,15 +45,7 @@ const handleDismiss = () => props.isDismissable && handleModalClose();
       aria-modal="true"
       tabindex="-1"
     >
-      <button
-        v-if="onClose"
-        data-testid="close"
-        class="modal-x"
-        :aria-label="$t('close')"
-        @click="handleModalClose"
-      >
-        <CloseIcon />
-      </button>
+      <CloseButton v-if="onClose" data-testid="close" class="modal-x" @click="handleModalClose" />
       <div class="modal-body">
         <slot></slot>
       </div>
@@ -100,20 +92,6 @@ const handleDismiss = () => props.isDismissable && handleModalClose();
   top: 0.75rem;
   right: 0.75rem;
   z-index: 1;
-  display: flex;
-  padding: 0.25rem;
-  border: none;
-  border-radius: 0.375rem;
-  background: none;
-  color: var(--neutral-70);
-  cursor: pointer;
-  &:hover {
-    background-color: var(--neutral-10);
-    color: var(--neutral-100);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--primary-dark);
-  }
 }
 
 @media (max-width: 576px) {

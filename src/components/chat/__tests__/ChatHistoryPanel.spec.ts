@@ -183,7 +183,7 @@ describe('ChatHistoryPanel', () => {
       historyStore.hasDeleteError = true;
       const wrapper = mountPanel();
 
-      expect(wrapper.get('[role="alert"]').text()).toBe('chatHistory.deleteError');
+      expect(wrapper.get('[role="alert"]').text()).toContain('chatHistory.deleteError');
     });
   });
 
@@ -203,7 +203,7 @@ describe('ChatHistoryPanel', () => {
       const wrapper = mountPanel();
 
       expect(wrapper.text()).toContain('chatHistory.loadError');
-      await wrapper.get('.history-state .button').trigger('click');
+      await wrapper.get('[data-testid="chat-history-retry"]').trigger('click');
       expect(fetchThreads).toHaveBeenCalledTimes(1);
     });
 
@@ -220,7 +220,7 @@ describe('ChatHistoryPanel', () => {
     const wrapper = mountPanel();
 
     await wrapper.get('[data-testid="chat-history-panel"]').trigger('keydown', { key: 'Escape' });
-    await wrapper.get('.icon-button').trigger('click');
+    await wrapper.get('[data-testid="chat-history-close"]').trigger('click');
 
     expect(wrapper.emitted('close')).toHaveLength(2);
   });

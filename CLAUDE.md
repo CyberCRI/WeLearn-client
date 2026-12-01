@@ -59,7 +59,7 @@ src/
   stores/            # one Pinia store per feature: chat, chatHistory, search, tutor (from-scratch syllabus), course, connections, courseDraft,
                      # syllabusEval (syllabus v2), bookmarks, sources, filters, user, auth, accountAccess, guestQuota, metrics,
                      # featureFlip, mas_tutor (/tutor_test)
-  composables/       # useAuth, useDisciplineModule (screen state machine), useEvalForms, useGoTo, useOpenAll, useSyllabusExport
+  composables/       # useAuth, useChatHistory (the chat history panel), useDisciplineModule (screen state machine), useEvalForms, useGoTo, useOpenAll, useSyllabusExport
   utils/             # api.ts (axios instance), fetch.ts (API helpers), storage.ts, md-to-docx/, ...
   localisation/      # en.ts / fr.ts (+ authentication/, learn/ sub-namespaces); learn/content/ holds the learn module text, outside vue-i18n
   types/             # shared types; learn/ has the learn modules' (discipline.ts, modules.ts)
@@ -104,7 +104,7 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
 - **Reuse existing components:**
   - Before you write any UI, check `src/components/` (including the `icons/`, `dropdowns/`, `modals/` and `nav/` subfolders) for an existing component. Use it rather than creating a new one or writing raw HTML for it in a view.
   - Common ones to reach for:
-    - Buttons: `ButtonComponent`, `DeleteButton`
+    - Buttons: `ButtonComponent`, `DeleteButton`, `CloseButton` (the × of modals and panels)
     - Modals: `ModalWrapper`, `ModalComponent`
     - Pills and tags: `PillComponent`, `GenericPillComponent`
     - Form inputs: `CheckboxCompnent`, `TextInputComponent`, `TextAreaComponent`
