@@ -12,6 +12,7 @@ import {
 import i18n from '@/localisation/i18n';
 import { basePostAxios } from '@/utils/fetch';
 import { useChatStore } from '@/stores/chat';
+import { useBookmarksStore } from '@/stores/bookmarks';
 import { useChatHistoryStore } from '@/stores/chatHistory';
 import { useSearchStore } from '@/stores/search';
 import { PENDING_SYLLABUS_KEY } from '@/utils/syllabusDownload';
@@ -110,6 +111,7 @@ export const useUserStore = defineStore('user', () => {
     useChatStore().$reset();
     useChatHistoryStore().$reset();
     useSearchStore().$reset();
+    useBookmarksStore().$reset();
     // a guest's syllabus waiting for a login must not download for someone else
     clearFromStorage(PENDING_SYLLABUS_KEY);
     // the draft of a syllabus holds its whole text: it belongs to the account

@@ -9,7 +9,11 @@ import {
 } from '@/utils/fetch';
 import { track } from '@/utils/analytics';
 import { useAuthStore } from '@/stores/auth';
-import { apiErrorCode, isAccountRequired } from '@/utils/apiErrors';
+import { apiErrorCode, apiRetryAfter, isAccountRequired, isRateLimited } from '@/utils/apiErrors';
+
+// a rate limited load waits this long before its one retry, unless the api says how long
+const RATE_LIMIT_WAIT_S = 1;
+const RATE_LIMIT_MAX_WAIT_S = 5;
 
 export const useBookmarksStore = defineStore('bookmarks', () => {
   const sourcesBookmarked: Ref<Document[]> = ref([]);
@@ -89,17 +93,59 @@ export const useBookmarksStore = defineStore('bookmarks', () => {
     }
   };
 
+  // the bookmarks load with the rest of the boot, and right after a login that burst goes over the
+  // api's rate limit: the load is refused for about a second, so it is tried once more
+  // the load in progress: a newer load or a reset cancels it, its wait before the retry included
+  let loadController: AbortController | null = null;
+
+  const waitBeforeRetry = (seconds: number, signal: AbortSignal) =>
+    new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(resolve, seconds * 1000);
+      signal.addEventListener(
+        'abort',
+        () => {
+          clearTimeout(timer);
+          reject(signal.reason);
+        },
+        { once: true }
+      );
+    });
+
+  const fetchBookmarks = async (signal: AbortSignal) => {
+    try {
+      return await getAllBookmarks();
+    } catch (error) {
+      if (!isRateLimited(error)) throw error;
+      const seconds = Math.min(apiRetryAfter(error) ?? RATE_LIMIT_WAIT_S, RATE_LIMIT_MAX_WAIT_S);
+      await waitBeforeRetry(seconds, signal);
+      return getAllBookmarks();
+    }
+  };
+
+  const cancelLoad = () => {
+    loadController?.abort();
+    loadController = null;
+  };
+
   const getBookmarks = async () => {
     if (!hasChanged.value && sourcesBookmarked.value.length) return;
+    cancelLoad();
+    const controller = new AbortController();
+    loadController = controller;
 
     try {
-      const bookmarks = await getAllBookmarks();
+      const bookmarks = await fetchBookmarks(controller.signal);
+      // cancelled meanwhile: the answer belongs to an older load, or to the previous user
+      if (controller.signal.aborted) return;
       sourcesBookmarked.value = bookmarks.data as Document[];
       idsBookmarked.value = sourcesBookmarked.value.map((bookmark) => bookmark.payload.document_id);
       hasChanged.value = false;
     } catch (error) {
+      if (controller.signal.aborted) return;
       // a guest has no bookmarks to load: nothing to tell them
       if (!isAccountRequired(error)) showError('Failed to fetch bookmarks:', error);
+    } finally {
+      if (loadController === controller) loadController = null;
     }
   };
 
@@ -139,6 +185,16 @@ export const useBookmarksStore = defineStore('bookmarks', () => {
 
   const bookmarkedLength = computed(() => sourcesBookmarked.value.length);
 
+  // a user change: the previous user's bookmarks go, and a load still waiting is cancelled
+  function $reset() {
+    cancelLoad();
+    sourcesBookmarked.value = [];
+    idsBookmarked.value = [];
+    hasChanged.value = false;
+    pendingIds.clear();
+    clearBookmarkError();
+  }
+
   return {
     sourcesBookmarked,
     hasBookmarkError,
@@ -150,6 +206,7 @@ export const useBookmarksStore = defineStore('bookmarks', () => {
     toggleBookmark,
     isBookmarked,
     bookmarkedLength,
-    clearBookmarkError
+    clearBookmarkError,
+    $reset
   };
 });

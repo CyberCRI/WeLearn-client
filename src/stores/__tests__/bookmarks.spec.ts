@@ -83,13 +83,149 @@ describe('bookmarks store', () => {
     expect(getBookmarks).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps the bookmarks when loading them fails', async () => {
+  // what axios throws for the api ingress's 429, which has no cors header: no response
+  const rateLimited = () => new Error('Network Error');
+
+  // getBookmarks, with its wait before the retry run out
+  const loadWithRetry = async (store: ReturnType<typeof useBookmarksStore>) => {
+    vi.useFakeTimers();
+    try {
+      const loading = store.getBookmarks();
+      await vi.runAllTimersAsync();
+      await loading;
+    } finally {
+      vi.useRealTimers();
+    }
+  };
+
+  it('tries once more after a rate limited load, then loads the bookmarks', async () => {
+    mockGetBookmarks([doc('doc-1')]);
+    vi.mocked(getBookmarks).mockRejectedValueOnce(rateLimited());
+    const store = useBookmarksStore();
+
+    await loadWithRetry(store);
+
+    expect(getBookmarks).toHaveBeenCalledTimes(2);
+    expect(store.sourcesBookmarked).toEqual([doc('doc-1')]);
+    expect(store.hasBookmarkError).toBe(false);
+  });
+
+  it('waits for the Retry-After of a readable 429 before trying again', async () => {
+    vi.useFakeTimers();
+    try {
+      mockGetBookmarks([doc('doc-1')]);
+      vi.mocked(getBookmarks).mockRejectedValueOnce({
+        response: { status: 429, headers: { 'retry-after': '3' } }
+      });
+      const store = useBookmarksStore();
+
+      const loading = store.getBookmarks();
+      await vi.advanceTimersByTimeAsync(2900);
+      expect(getBookmarks).toHaveBeenCalledOnce();
+      await vi.advanceTimersByTimeAsync(100);
+      await loading;
+
+      expect(getBookmarks).toHaveBeenCalledTimes(2);
+      expect(store.sourcesBookmarked).toEqual([doc('doc-1')]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not retry an error the api answered', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.mocked(getBookmarks).mockRejectedValue(new Error('Network Error'));
+    vi.mocked(getBookmarks).mockRejectedValue({ response: { status: 500, data: {} } });
     const store = useBookmarksStore();
 
     await store.getBookmarks();
 
+    expect(getBookmarks).toHaveBeenCalledOnce();
+    expect(store.hasBookmarkError).toBe(true);
+  });
+
+  describe('a load waiting for its retry', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('is cancelled by a reset: its timer is cleared and nothing is loaded', async () => {
+      mockGetBookmarks([doc('doc-1')]);
+      vi.mocked(getBookmarks).mockRejectedValueOnce(rateLimited());
+      const store = useBookmarksStore();
+
+      const loading = store.getBookmarks();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(vi.getTimerCount()).toBe(1);
+      store.$reset();
+      await loading;
+
+      expect(vi.getTimerCount()).toBe(0);
+      await vi.runAllTimersAsync();
+      expect(getBookmarks).toHaveBeenCalledOnce();
+      expect(store.sourcesBookmarked).toEqual([]);
+      expect(store.hasBookmarkError).toBe(false);
+    });
+
+    it('is replaced by a newer load: one retry only', async () => {
+      mockGetBookmarks([doc('doc-1')]);
+      vi.mocked(getBookmarks).mockRejectedValueOnce(rateLimited());
+      const store = useBookmarksStore();
+
+      const first = store.getBookmarks();
+      await vi.advanceTimersByTimeAsync(0);
+      const second = store.getBookmarks();
+      await vi.runAllTimersAsync();
+      await Promise.all([first, second]);
+
+      expect(vi.getTimerCount()).toBe(0);
+      expect(getBookmarks).toHaveBeenCalledTimes(2);
+      expect(store.sourcesBookmarked).toEqual([doc('doc-1')]);
+    });
+
+    it('drops an answer that comes after a reset', async () => {
+      let answer!: (value: unknown) => void;
+      vi.mocked(getBookmarks)
+        .mockRejectedValueOnce(rateLimited())
+        .mockReturnValueOnce(new Promise((resolve) => (answer = resolve)) as never);
+      const store = useBookmarksStore();
+
+      const loading = store.getBookmarks();
+      await vi.runAllTimersAsync();
+      store.$reset();
+      answer({ data: [doc('previous-user')] });
+      await loading;
+
+      expect(store.sourcesBookmarked).toEqual([]);
+    });
+  });
+
+  it('$reset empties the bookmarks and the error', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockGetBookmarks([doc('doc-1')]);
+    vi.mocked(postBookmark).mockRejectedValue(new Error('Network Error'));
+    const store = useBookmarksStore();
+    await store.getBookmarks();
+    await store.addBookmark(doc('doc-2'));
+
+    store.$reset();
+
+    expect(store.sourcesBookmarked).toEqual([]);
+    expect(store.isBookmarked('doc-1')).toBe(false);
+    expect(store.hasBookmarkError).toBe(false);
+  });
+
+  it('keeps the bookmarks when loading them fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(getBookmarks).mockRejectedValue(rateLimited());
+    const store = useBookmarksStore();
+
+    await loadWithRetry(store);
+
+    expect(getBookmarks).toHaveBeenCalledTimes(2);
     expect(store.sourcesBookmarked).toEqual([]);
     expect(console.error).toHaveBeenCalled();
     expect(store.hasBookmarkError).toBe(true);

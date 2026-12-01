@@ -43,6 +43,13 @@ export const apiRetryAfter = (error: unknown): number | null => {
 export const isAccountRequired = (error: unknown): boolean =>
   apiErrorCode(error) === 'ACCOUNT_REQUIRED';
 
+// the api ingress refuses a burst of requests (a page load right after a login) with a 429 that has
+// no cors header: the browser then reports a network error, with no response to read
+export const isRateLimited = (error: unknown): boolean => {
+  const response = (error as { response?: { status?: number } })?.response;
+  return !response || response.status === 429;
+};
+
 // 404 THREAD_NOT_FOUND: the chat thread is gone or belongs to someone else, for example a guest
 // whose session expired. it can't be continued, and there is nothing left to delete
 export const isThreadNotFound = (error: unknown): boolean =>

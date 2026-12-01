@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useUserStore } from '../user';
 import { useChatStore } from '../chat';
+import { useBookmarksStore } from '../bookmarks';
 import { basePostAxios } from '@/utils/fetch';
 import {
   grantAnalyticsConsent,
@@ -231,6 +232,14 @@ describe('user store', () => {
       expect(localStorage.getItem('language')).toBe('fr');
       expect(localStorage.getItem('onboardingState')).not.toBeNull();
       expect(resetAnalytics).toHaveBeenCalled();
+    });
+
+    it("empties the previous user's bookmarks", () => {
+      const reset = vi.spyOn(useBookmarksStore(), '$reset');
+
+      useUserStore().forgetUser();
+
+      expect(reset).toHaveBeenCalledTimes(1);
     });
   });
 
