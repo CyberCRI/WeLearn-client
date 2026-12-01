@@ -182,9 +182,17 @@ const clearChat = () => {
   margin-bottom: 0.5rem;
 }
 
+/* a bar across the chat, its buttons lined up with the messages (80% wide): the messages scroll
+   under its border instead of running into the buttons */
 .chat-toolbar.has-history {
+  flex-shrink: 0;
+  width: 100%;
   justify-content: space-between;
   gap: 0.5rem;
+  margin-bottom: 0;
+  padding: 0.5rem 10%;
+  border-bottom: 1px solid var(--neutral-15);
+  background-color: var(--neutral-0);
 }
 
 .trash-icon {
@@ -244,7 +252,8 @@ const clearChat = () => {
 }
 
 @media (max-width: 950px) {
-  .chat-toolbar {
+  .chat-toolbar,
+  .chat-toolbar.has-history {
     width: 100%;
     padding-inline: 0.5rem;
   }
