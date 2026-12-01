@@ -17,6 +17,8 @@ import { useFiltersStore } from '@/stores/filters';
 import { track } from '@/utils/analytics';
 import { useGuestQuotaStore } from '@/stores/guestQuota';
 import { useAuthStore } from '@/stores/auth';
+import { useChatHistoryStore } from '@/stores/chatHistory';
+import { isThreadNotFound } from '@/utils/apiErrors';
 import type { ApiResponse } from '@/types/api';
 
 // CHAT STATUSES
@@ -34,13 +36,6 @@ export const CHAT_STATUS = {
 };
 
 type CHAT_STATUSES_TYPE = keyof typeof CHAT_STATUS;
-
-// the api answers 404 THREAD_NOT_FOUND for a thread that is gone or belongs to someone else,
-// for example a guest whose session expired: the stored thread can't be continued
-const isThreadNotFound = (error: unknown): boolean => {
-  const response = (error as { response?: { status?: number; data?: any } })?.response;
-  return response?.status === 404 && response.data?.detail?.code === 'THREAD_NOT_FOUND';
-};
 
 // every other status means an answer is on its way (SEARCHED and FORMULATED_ANSWER included)
 const SETTLED_STATUSES = [
@@ -566,6 +561,11 @@ export const useChatStore = defineStore('chat', () => {
     }
 
     chatStatus.value = CHAT_STATUS.DONE;
+    // the api sends the thread id with the answer: a new chat is listed from here on
+    if (storedThreadId.value) {
+      const firstQuestion = chatMessagesList.value.find(({ role }) => role === 'user');
+      useChatHistoryStore().touchThread(storedThreadId.value, firstQuestion?.content ?? message);
+    }
     track('Chat Answer Received', {
       durationMs: Date.now() - startedAt,
       sourcesCount: sourcesList.value.length
@@ -633,6 +633,7 @@ export const useChatStore = defineStore('chat', () => {
       return;
     }
 
+    useChatHistoryStore().forgetThread(threadId);
     try {
       await deleteChatThread(threadId);
     } catch (error) {
@@ -691,6 +692,8 @@ export const useChatStore = defineStore('chat', () => {
   // kept for the stores that reset every user's data (user.ts)
   const $reset = startNewChat;
 
+  const currentThreadId = computed(() => storedThreadId.value);
+
   return {
     getRandomQuestionNumber,
     questionNumbers,
@@ -714,6 +717,7 @@ export const useChatStore = defineStore('chat', () => {
     clearSubject,
     shouldDisplaySubjects,
     hasChatAnswerError,
+    currentThreadId,
     startNewChat,
     openThread,
     restoreLatestThread,

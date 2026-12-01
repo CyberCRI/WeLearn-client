@@ -22,8 +22,13 @@ type Fixtures = ProjectOptions & {
   hasDoneSyllabusEval: boolean;
 };
 
-// the conversation the mocked chat API holds, one per test
-const chatThread = { id: 'e2e-thread', question: '', answer: 'An answer from the API' };
+// the conversations the mocked chat API holds, emptied for each test: the first new chat is
+// 'e2e-thread', the next ones 'e2e-thread-2', 'e2e-thread-3'... each keeps its first question
+const CHAT_ANSWER = 'An answer from the API';
+const chatThreads = new Map<string, { question: string; updatedAt: string }>();
+let chatThreadsCreated = 0;
+// the api's timestamps: utc, without a timezone
+const apiNow = () => new Date().toISOString().replace('Z', '');
 
 export const test = base.extend<Fixtures>({
   isDevEnvironment: [false, { option: true }],
@@ -46,7 +51,8 @@ export const test = base.extend<Fixtures>({
         localStorage.setItem('evalForm:syllabus_v2_post', 'true');
       });
     }
-    chatThread.question = '';
+    chatThreads.clear();
+    chatThreadsCreated = 0;
     // Mock auth/session calls from App.vue
     await page.route('**/**/user/**', async (route) => {
       const url = route.request().url();
@@ -68,6 +74,8 @@ export const test = base.extend<Fixtures>({
         // an institution account: no time limit
         await route.fulfill({ json: { limited: false } });
       } else if (url.includes('user/logout')) {
+        // the caller is a new guest from here on, who has no chats yet
+        chatThreads.clear();
         await route.fulfill({ status: 200, json: { message: 'logged out' } });
       } else if (url.includes('user/user')) {
         await route.fulfill({
@@ -117,6 +125,7 @@ export const test = base.extend<Fixtures>({
       const request = route.request();
       if (request.method() === 'DELETE') {
         const threadId = decodeURIComponent(new URL(request.url()).pathname.split('/').pop()!);
+        chatThreads.delete(threadId);
         await route.fulfill({ json: { thread_id: threadId } });
       } else if (request.url().includes('/threads/latest')) {
         await route.fulfill({ json: { thread_id: null } });
@@ -125,15 +134,35 @@ export const test = base.extend<Fixtures>({
       }
     });
 
-    // a question is answered with the two docs on thread chatThread.id; the history of that thread
-    // is the question and its answer, as the API keeps them (without their sources)
+    // the list of chats, latest used first
+    await page.route(/\/qna\/chat\/threads(\?.*)?$/, async (route) => {
+      const threads = [...chatThreads]
+        .map(([id, { question, updatedAt }]) => ({
+          thread_id: id,
+          title: question,
+          created_at: updatedAt,
+          updated_at: updatedAt
+        }))
+        .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+      await route.fulfill({ json: { threads } });
+    });
+
+    // a question is answered with the two docs, on its thread or a new one; the history of a
+    // thread is its first question and the answer, as the API keeps them (without their sources)
     await page.route('**/qna/chat/agent_stream', async (route) => {
-      const { query } = route.request().postDataJSON();
-      chatThread.question = query;
+      const { query, thread_id: askedThreadId } = route.request().postDataJSON();
+      chatThreadsCreated += askedThreadId ? 0 : 1;
+      const threadId =
+        askedThreadId ??
+        (chatThreadsCreated === 1 ? 'e2e-thread' : `e2e-thread-${chatThreadsCreated}`);
+      chatThreads.set(threadId, {
+        question: chatThreads.get(threadId)?.question ?? query,
+        updatedAt: apiNow()
+      });
       const events = [
         { docs },
-        { content: chatThread.answer },
-        { thread_id: chatThread.id, message_id: 'e2e-message' }
+        { content: CHAT_ANSWER },
+        { thread_id: threadId, message_id: 'e2e-message' }
       ];
       await route.fulfill({
         contentType: 'text/event-stream',
@@ -142,14 +171,14 @@ export const test = base.extend<Fixtures>({
     });
     await page.route('**/qna/chat/history**', async (route) => {
       const threadId = new URL(route.request().url()).searchParams.get('thread_id');
+      const thread = threadId ? chatThreads.get(threadId) : undefined;
       await route.fulfill({
-        json:
-          threadId === chatThread.id && chatThread.question
-            ? [
-                { role: 'user', content: chatThread.question },
-                { role: 'assistant', content: chatThread.answer }
-              ]
-            : []
+        json: thread
+          ? [
+              { role: 'user', content: thread.question },
+              { role: 'assistant', content: CHAT_ANSWER }
+            ]
+          : []
       });
     });
 

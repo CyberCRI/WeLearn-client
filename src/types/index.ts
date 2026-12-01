@@ -29,6 +29,9 @@ export interface ErrorDetails {
   };
 }
 
+// one of the user's chats, as the api lists them
+export type ChatThread = ApiSchema<'ChatThreadRead'>;
+
 export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
@@ -226,6 +229,9 @@ export type AnalyticsEvents = {
   'Chat Answer Received': { durationMs: number; sourcesCount: number };
   'Chat Answer Failed': { durationMs: number };
   'Chat Reset': Record<string, never>;
+  'Chat New': Record<string, never>;
+  'Chat Opened': { threadsCount: number };
+  'Chat Deleted': { isCurrent: boolean };
   'Source Opened': { origin: SourceOrigin };
   'Search Performed': {
     queryLength: number;

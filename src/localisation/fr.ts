@@ -41,6 +41,27 @@ export const fr = {
   cancel: 'Annuler',
   cannotBeUndone: 'Cette action est irréversible.',
   confirmClearChat: 'Supprimer toute cette conversation\u00a0?',
+  chatHistory: {
+    title: 'Conversations',
+    panelTitle: 'Mes conversations',
+    newChat: 'Nouvelle conversation',
+    open: 'Afficher mes conversations',
+    close: 'Masquer mes conversations',
+    untitled: 'Sans titre',
+    empty: 'Aucune conversation pour l’instant',
+    emptyHint: 'Vos conversations apparaîtront ici après votre première question.',
+    loadError: 'Impossible de charger vos conversations.',
+    retry: 'Réessayer',
+    deleteChat: 'Supprimer la conversation',
+    confirmDelete: 'Supprimer cette conversation\u00a0?',
+    deleteError: 'La conversation n’a pas pu être supprimée. Réessayez.',
+    groups: {
+      today: 'Aujourd’hui',
+      week: '7 derniers jours',
+      month: '30 derniers jours',
+      older: 'Plus ancien'
+    }
+  },
   confirmClearBookmarks: 'Supprimer tous vos favoris\u00a0?',
   goToBottom: 'Aller au dernier message',
   clearSearch: 'Effacer la recherche',

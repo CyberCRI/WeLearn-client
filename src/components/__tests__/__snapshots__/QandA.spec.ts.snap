@@ -17,6 +17,7 @@ exports[`QandA > renders properly 1`] = `
       data-v-dbbc9003=""
     >
       <!--v-if-->
+      <!--v-if-->
       <!-- v-if: ModalComponent only reads isOpen on mount -->
       <!--v-if-->
       <div

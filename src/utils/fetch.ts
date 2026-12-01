@@ -176,6 +176,10 @@ export const getBookmarks = async () => {
   return docsPayloads;
 };
 
+// the caller's chats, most recently used first (the api's first 50)
+export const getChatThreads = async () =>
+  baseGetAxios<ApiResponse<'/qna/chat/threads'>>('/qna/chat/threads');
+
 // 404 THREAD_NOT_FOUND when the thread is already gone or not the caller's
 export const deleteChatThread = async (threadId: string) =>
   baseDeleteAxios<ApiResponse<'/qna/chat/threads/{thread_id}', 'delete'>>(

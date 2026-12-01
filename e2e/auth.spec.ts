@@ -210,6 +210,23 @@ test.describe('auth', () => {
             ]
           })
         );
+        // the dev build lists the account's chats, until this one is deleted
+        let accountChats = [
+          {
+            thread_id: 'account-thread',
+            title: 'A question asked on another device',
+            created_at: '2026-12-01T09:00:00',
+            updated_at: '2026-12-01T09:00:00'
+          }
+        ];
+        await page.route(/\/qna\/chat\/threads(\?.*)?$/, (route) =>
+          route.fulfill({ json: { threads: accountChats } })
+        );
+        page.on('request', (request) => {
+          if (request.method() === 'DELETE' && request.url().endsWith('/account-thread')) {
+            accountChats = [];
+          }
+        });
         // the first boot of the fixture already looked up the latest chat (none) for this login:
         // forget it, as on a device this account never logged in on
         await page.evaluate(() => localStorage.removeItem('chatRestoredFor'));
@@ -217,21 +234,30 @@ test.describe('auth', () => {
       });
 
       test('gets it back', async ({ page }) => {
-        await expect(page.getByText('A question asked on another device')).toBeVisible();
-        await expect(page.getByText('Its answer')).toBeVisible();
+        await expect(
+          page.locator('.bubbles-wrapper').getByText('A question asked on another device')
+        ).toBeVisible();
+        await expect(page.locator('.bubbles-wrapper').getByText('Its answer')).toBeVisible();
       });
 
       test('erases it in the api too', async ({ page }) => {
-        await page.locator('.chat-toolbar button').click();
+        // the dev build has the chat history: a chat is deleted from its list
+        await page.getByTestId('chat-history-toggle').click();
+        await page
+          .getByTestId('chat-history-row')
+          .getByRole('button', { name: 'Supprimer la conversation' })
+          .click();
         const deletion = page.waitForRequest(
           (request) =>
             request.method() === 'DELETE' &&
             request.url().endsWith('/qna/chat/threads/account-thread')
         );
-        await page.locator('.modal .is-danger').click();
+        await page.getByTestId('chat-history-confirm-delete').click();
 
         await deletion;
-        await expect(page.getByText('A question asked on another device')).toHaveCount(0);
+        await expect(
+          page.locator('.bubbles-wrapper').getByText('A question asked on another device')
+        ).toHaveCount(0);
 
         // restored once per login: a reload does not look the latest chat up again
         const latestCalls: string[] = [];
@@ -241,7 +267,9 @@ test.describe('auth', () => {
         await page.reload();
         await page.waitForLoadState('networkidle');
         expect(latestCalls).toHaveLength(0);
-        await expect(page.getByText('A question asked on another device')).toHaveCount(0);
+        await expect(
+          page.locator('.bubbles-wrapper').getByText('A question asked on another device')
+        ).toHaveCount(0);
       });
     });
 
