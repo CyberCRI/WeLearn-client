@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
+import { useRouter } from 'vue-router';
 import ButtonComponent from '@/components/ButtonComponent.vue';
 import LogoutIcon from '@/components/icons/LogoutIcon.vue';
 import UserIcon from '@/components/icons/UserIcon.vue';
@@ -8,11 +9,10 @@ import LanguageSelector from '@/components/nav/LanguageSelector.vue';
 import { useAuth } from '@/composables/useAuth';
 import { useAccountAccessStore } from '@/stores/accountAccess';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
-import { useUserStore } from '@/stores/user';
 import { isValidEmail } from '@/utils/validation';
 
 const { isAuthenticated, user, userName, login, logout } = useAuth();
-const userStore = useUserStore();
+const router = useRouter();
 const isAnalyticsEnabled = useFeatureFlipStore().isFeatureEnabled('analytics');
 
 // the email row shows the keycloak username when it is an email address (a university login can
@@ -60,7 +60,7 @@ const { isLimited, accessUntilLabel, daysLeft } = storeToRefs(useAccountAccessSt
             <ButtonComponent
               is-discreet
               data-testid="profile-consent-settings"
-              @click="userStore.reviewAnalyticsConsent"
+              @click="router.push({ name: 'privacyChoices' })"
             >
               {{ $t('consent.settings') }}
             </ButtonComponent>

@@ -70,6 +70,20 @@ export const test = base.extend<Fixtures>({
             syllabus: { limit: 1, remaining: 1, resets_in: 0 }
           }
         });
+      } else if (url.includes('user/consents')) {
+        // nothing recorded yet; a recorded choice is answered with the same state
+        await route.fulfill({
+          json: {
+            research_collection_active: false,
+            purposes: {
+              audience: null,
+              replay: null,
+              third_party_content: null,
+              research: null,
+              profile: null
+            }
+          }
+        });
       } else if (url.includes('user/access')) {
         // an institution account: no time limit
         await route.fulfill({ json: { limited: false } });

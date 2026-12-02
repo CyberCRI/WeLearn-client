@@ -57,7 +57,7 @@ src/
   components/        # shared UI; feature subfolders: chat/ (history panel), tutor/ (draft/, review/, updated/, development/), learn/ (steps/, discipline/), MAS_tutor/, nav/, dropdowns/, icons/, modals/
   learn/             # Learn hub: modules list (moduleList.ts), progress, per-module structure (modules/<id>.ts)
   stores/            # one Pinia store per feature: chat, chatHistory, search, tutor (from-scratch syllabus), course, connections, courseDraft,
-                     # syllabusEval (syllabus v2), bookmarks, sources, filters, user, auth, accountAccess, guestQuota, metrics,
+                     # syllabusEval (syllabus v2), bookmarks, sources, filters, user, auth, accountAccess, guestQuota, consent, metrics,
                      # featureFlip, mas_tutor (/tutor_test)
   composables/       # useAuth, useChatHistory (the chat history panel), useDisciplineModule (screen state machine), useEvalForms, useGoTo, useOpenAll, useSyllabusExport
   utils/             # api.ts (axios instance), fetch.ts (API helpers), storage.ts, md-to-docx/, ...
@@ -87,7 +87,7 @@ tests/unit.setup.ts  # global $t mock → returns the key
 6. **`/search`:** document similarity search (the query needs >5 words or >50 chars) plus SDG detection (`/search/sdg_classify`: the API calls an external classifier, VU Amsterdam's Aurora, so the browser never does).
 7. **`/bookmarks`:** the saved documents, with a bibliography export.
 8. `/tutor_test` (TestMAS) is a hidden experimental page. Don't remove it or `SecondStep.vue`, which it depends on.
-9. Other routes: `/profile` (accounts only), `/about`, `/terms`, `/register` and `/request-university` (reached from the Keycloak login, no header or nav: `meta.hideTemplate`), `/login` (back from the account set-up email) and the hidden `/features`.
+9. Other routes: `/profile` (accounts only), `/mes-choix` (privacy choices, where `analytics` is on), `/about`, `/terms`, `/register` and `/request-university` (reached from the Keycloak login, no header or nav: `meta.hideTemplate`), `/login` (back from the account set-up email) and the hidden `/features`.
 
 The nav entries and routes are gated by `featureFlip` store flags (see Conventions).
 
@@ -151,4 +151,4 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
 ## Gotchas
 
 - Sign-up (`RegisterPage.vue` → `authStore.register` → `/user/signup`): the API answers the same whether or not the email already has an account (no user enumeration), so a success only means "check your email".
-- Mixpanel is behind the `analytics` feature flip (`analytics` in `src/featureEnvironments.json`: on in `dev`, `staging` and `prod`, off in the `test` build): elsewhere there is no consent banner, no cookie settings link and Mixpanel never starts. When on, it only starts after the user accepts the consent banner (`ConsentBanner.vue`, `user` store `analyticsConsent`). In `test` mode or without a token it never starts. E2E specs that need it run in the `chromium-auth` (dev) project.
+- Mixpanel is behind the `analytics` feature flip (`analytics` in `src/featureEnvironments.json`: on in `dev`, `staging` and `prod`, off in the `test` build): elsewhere there is no consent banner, no cookie settings link and Mixpanel never starts. When on, it only starts after the user accepts the consent banner (`ConsentBanner.vue`, `consent` store). The banner asks two purposes, audience and replay (replay needs audience, and only starts once Keycloak has cleaned the URL); each choice, a refusal too, is posted to `/user/consents` as proof and kept on the device with the policy version (`PRIVACY_POLICY_VERSION`): a new version asks again. `/mes-choix` (`PrivacyChoicesPage.vue`) changes them, and shows the purposes the API keeps alone (research, profile). In `test` mode or without a token it never starts. E2E specs that need it run in the `chromium-auth` (dev) project.

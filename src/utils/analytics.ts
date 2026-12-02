@@ -47,6 +47,25 @@ let isConfigured = false;
 let hasStarted = false;
 let hasConsent = false;
 let userId: string | null = null;
+let isReplayGranted = false;
+let isRecording = false;
+// the replay sends the page url: it waits until keycloak has taken its login callback out of it
+let isUrlClean = false;
+// drawn once per page load, so asking again does not raise the share of replays
+let isReplaySampled: boolean | undefined;
+
+const startReplayIfAllowed = () => {
+  if (!hasConsent || !isReplayGranted || !isUrlClean || isRecording) return;
+  isReplaySampled ??= Math.random() * 100 < ANALYTICS_REPLAY_PERCENT;
+  if (!isReplaySampled) return;
+  mixpanel.start_session_recording();
+  isRecording = true;
+};
+
+const stopReplay = () => {
+  if (isRecording) mixpanel.stop_session_recording();
+  isRecording = false;
+};
 
 // read at call time: docker builds keep the $DOCKER_INJECT_ placeholder until nginx starts
 const getToken = () => (import.meta.env.VITE_MIXPANEL_TOKEN || '').trim();
@@ -92,7 +111,8 @@ const startMixpanel = () => {
     record_sessions_percent: 0,
     record_mask_all_text: true,
     record_mask_all_inputs: true,
-    record_block_selector: 'img, video, audio, input[type="file"]',
+    // mp-sensitive elements hold the user's own text in their label or title: blocked too
+    record_block_selector: 'img, video, audio, input[type="file"], .mp-sensitive',
     record_console: false,
     // clicks keep the aria-label and title of the element: give the class mp-sensitive to an
     // element whose label holds the user's own text (name, file name, course content)
@@ -107,23 +127,36 @@ export const initAnalytics = () => {
   isConfigured = !!token && !token.startsWith('$') && getEnvironment() !== 'test';
 };
 
-export const grantAnalyticsConsent = (superProperties: Record<string, string | boolean> = {}) =>
+export const grantAnalyticsConsent = (
+  superProperties: Record<string, string | boolean> = {},
+  { replay = false }: { replay?: boolean } = {}
+) =>
   safely(() => {
     startMixpanel();
     // clears an opt-out stored by a previous refusal
     mixpanel.opt_in_tracking();
     hasConsent = true;
+    isReplayGranted = replay;
     mixpanel.register({ environment: getEnvironment(), ...superProperties });
     if (userId) mixpanel.identify(userId);
-    if (Math.random() * 100 < ANALYTICS_REPLAY_PERCENT) mixpanel.start_session_recording();
+    if (replay) startReplayIfAllowed();
+    else stopReplay();
+  });
+
+// called once keycloak is ready: its login callback is gone from the url by then
+export const allowReplayStart = () =>
+  safely(() => {
+    isUrlClean = true;
+    startReplayIfAllowed();
   });
 
 // also wipes what an earlier acceptance left on the device
 export const revokeAnalyticsConsent = () =>
   safely(() => {
     hasConsent = false;
+    isReplayGranted = false;
     if (hasStarted) {
-      mixpanel.stop_session_recording();
+      stopReplay();
       mixpanel.opt_out_tracking();
     }
     clearMixpanelStorage();

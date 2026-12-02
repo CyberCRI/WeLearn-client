@@ -1,18 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mount, RouterLinkStub } from '@vue/test-utils';
+import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import ConsentBanner from '../ConsentBanner.vue';
-import FooterComponent from '../FooterComponent.vue';
-import { useUserStore } from '@/stores/user';
+import { useConsentStore } from '@/stores/consent';
 import { grantAnalyticsConsent, revokeAnalyticsConsent } from '@/utils/analytics';
+import { postConsents } from '@/utils/fetch';
+import { PRIVACY_POLICY_VERSION } from '@/utils/privacyPolicy';
 import type { Environment } from '@/types';
 
 vi.mock('@/utils/analytics', () => ({
   grantAnalyticsConsent: vi.fn(),
-  identifyUser: vi.fn(),
-  resetAnalytics: vi.fn(),
-  revokeAnalyticsConsent: vi.fn(),
-  track: vi.fn()
+  revokeAnalyticsConsent: vi.fn()
+}));
+
+vi.mock('@/utils/fetch', () => ({
+  getConsents: vi.fn(),
+  postConsents: vi.fn()
 }));
 
 const env = vi.hoisted(() => ({ name: 'dev' as Environment }));
@@ -25,74 +28,131 @@ vi.mock('@/utils/env', () => ({
   }
 }));
 
-const mountWithRouter = (component: typeof ConsentBanner) =>
-  mount(component, { global: { stubs: { RouterLink: RouterLinkStub } } });
+const mountBanner = () =>
+  mount(ConsentBanner, { global: { stubs: { RouterLink: RouterLinkStub } } });
+
+const tick = (wrapper: ReturnType<typeof mountBanner>, purpose: string) =>
+  wrapper.get(`[data-testid="consent-purpose-${purpose}"] input`).setValue(true);
 
 describe('ConsentBanner', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('sessionId', JSON.stringify('session-1'));
     env.name = 'dev';
     setActivePinia(createPinia());
+    vi.mocked(postConsents).mockResolvedValue({ data: {} } as never);
   });
 
   afterEach(() => {
     vi.resetAllMocks();
   });
 
-  it('shows accept and refuse side by side until a choice is made', () => {
-    const wrapper = mountWithRouter(ConsentBanner);
+  it('shows refuse all, discreet, next to accept all until a choice is made', () => {
+    const wrapper = mountBanner();
 
     expect(wrapper.find('[data-testid="consent-banner"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="consent-accept"]').classes()).not.toEqual(
-      wrapper.find('[data-testid="consent-refuse"]').classes()
-    );
+    expect(wrapper.get('[data-testid="consent-refuse"]').classes()).toContain('is-outlined');
+    expect(wrapper.get('[data-testid="consent-accept"]').classes()).not.toContain('is-outlined');
     expect(wrapper.findComponent(RouterLinkStub).props('to')).toBe('/terms');
   });
 
   it('never shows when the analytics feature is off', () => {
     env.name = 'test';
-    const wrapper = mountWithRouter(ConsentBanner);
 
-    expect(wrapper.find('[data-testid="consent-banner"]').exists()).toBe(false);
+    expect(mountBanner().find('[data-testid="consent-banner"]').exists()).toBe(false);
   });
 
-  it('is hidden when a choice is stored', () => {
+  it('is hidden when a current choice is stored', () => {
     localStorage.setItem(
-      'analyticsConsent',
-      JSON.stringify({ status: 'denied', date: new Date().toISOString() })
+      'consents',
+      JSON.stringify({
+        purposes: { audience: false, replay: false },
+        policyVersion: PRIVACY_POLICY_VERSION,
+        date: new Date().toISOString(),
+        source: 'banner',
+        isPending: false
+      })
     );
 
-    expect(mountWithRouter(ConsentBanner).find('[data-testid="consent-banner"]').exists()).toBe(
-      false
-    );
+    expect(mountBanner().find('[data-testid="consent-banner"]').exists()).toBe(false);
   });
 
-  it('opts in and hides on accept', async () => {
-    const wrapper = mountWithRouter(ConsentBanner);
+  it('grants both purposes and records them on accept all', async () => {
+    const wrapper = mountBanner();
 
-    await wrapper.find('[data-testid="consent-accept"]').trigger('click');
+    await wrapper.get('[data-testid="consent-accept"]').trigger('click');
 
-    expect(grantAnalyticsConsent).toHaveBeenCalled();
+    expect(grantAnalyticsConsent).toHaveBeenCalledWith(expect.any(Object), { replay: true });
+    expect(postConsents).toHaveBeenCalledWith(
+      expect.objectContaining({
+        choices: [
+          { purpose: 'audience', granted: true },
+          { purpose: 'replay', granted: true }
+        ],
+        source: 'banner'
+      })
+    );
     expect(wrapper.find('[data-testid="consent-banner"]').exists()).toBe(false);
   });
 
-  it('opts out and hides on refuse', async () => {
-    const wrapper = mountWithRouter(ConsentBanner);
+  it('opts out and records the refusal on refuse all', async () => {
+    const wrapper = mountBanner();
 
-    await wrapper.find('[data-testid="consent-refuse"]').trigger('click');
+    await wrapper.get('[data-testid="consent-refuse"]').trigger('click');
 
     expect(revokeAnalyticsConsent).toHaveBeenCalled();
-    expect(useUserStore().analyticsConsent?.status).toBe('denied');
+    expect(useConsentStore().consents?.purposes).toEqual({ audience: false, replay: false });
+    expect(postConsents).toHaveBeenCalled();
     expect(wrapper.find('[data-testid="consent-banner"]').exists()).toBe(false);
   });
 
-  it('reopens from the footer link', async () => {
-    const store = useUserStore();
-    store.setAnalyticsConsent(false);
-    const footer = mountWithRouter(FooterComponent);
+  describe('customize', () => {
+    it('lists the purposes unticked, replay waiting for audience', async () => {
+      const wrapper = mountBanner();
+      expect(wrapper.find('[data-testid="consent-purpose-audience"]').exists()).toBe(false);
 
-    await footer.find('[data-testid="consent-settings"]').trigger('click');
+      await wrapper.get('[data-testid="consent-customize"]').trigger('click');
 
-    expect(store.shouldAskAnalyticsConsent).toBe(true);
+      const audience = wrapper.get('[data-testid="consent-purpose-audience"] input');
+      const replay = wrapper.get('[data-testid="consent-purpose-replay"] input');
+      expect((audience.element as HTMLInputElement).checked).toBe(false);
+      expect((replay.element as HTMLInputElement).checked).toBe(false);
+      expect(replay.attributes()).toHaveProperty('disabled');
+    });
+
+    it('saves audience without replay', async () => {
+      const wrapper = mountBanner();
+      await wrapper.get('[data-testid="consent-customize"]').trigger('click');
+
+      await tick(wrapper, 'audience');
+      await wrapper.get('[data-testid="consent-save"]').trigger('click');
+
+      expect(grantAnalyticsConsent).toHaveBeenCalledWith(expect.any(Object), { replay: false });
+      expect(useConsentStore().consents?.purposes).toEqual({ audience: true, replay: false });
+    });
+
+    it('drops replay when audience is unticked', async () => {
+      const wrapper = mountBanner();
+      await wrapper.get('[data-testid="consent-customize"]').trigger('click');
+      await tick(wrapper, 'audience');
+      await tick(wrapper, 'replay');
+
+      await wrapper.get('[data-testid="consent-purpose-audience"] input').setValue(false);
+      await wrapper.get('[data-testid="consent-save"]').trigger('click');
+      await flushPromises();
+
+      expect(useConsentStore().consents?.purposes).toEqual({ audience: false, replay: false });
+      expect(revokeAnalyticsConsent).toHaveBeenCalled();
+    });
+
+    it('saves nothing ticked as a refusal', async () => {
+      const wrapper = mountBanner();
+      await wrapper.get('[data-testid="consent-customize"]').trigger('click');
+
+      await wrapper.get('[data-testid="consent-save"]').trigger('click');
+
+      expect(useConsentStore().consents?.purposes).toEqual({ audience: false, replay: false });
+      expect(wrapper.find('[data-testid="consent-banner"]').exists()).toBe(false);
+    });
   });
 });

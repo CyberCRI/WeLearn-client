@@ -4,7 +4,6 @@ import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import i18n from '@/localisation/i18n';
 import ProfilePage from '../ProfilePage.vue';
-import { useUserStore } from '@/stores/user';
 import { useAccountAccessStore } from '@/stores/accountAccess';
 import type { Environment } from '@/types';
 
@@ -13,6 +12,12 @@ const logout = vi.fn();
 const isAuthenticated = ref(true);
 const user = ref<{ username?: string; email?: string } | null>(null);
 const userName = ref('Jane Doe');
+
+const push = vi.fn();
+vi.mock('vue-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('vue-router')>()),
+  useRouter: () => ({ push })
+}));
 
 vi.mock('@/composables/useAuth', () => ({
   useAuth: () => ({ isAuthenticated, user, userName, login, logout })
@@ -111,15 +116,13 @@ describe('ProfilePage', () => {
     expect(logout).toHaveBeenCalledOnce();
   });
 
-  it('reopens the cookie consent banner', async () => {
-    const userStore = useUserStore();
-    userStore.analyticsConsent = { status: 'denied', date: '2026-01-01' };
+  it('opens the privacy choices', async () => {
     const wrapper = mount(ProfilePage, { global: { plugins: [i18n] } });
     await wrapper.get('[data-testid="profile-consent-settings"]').trigger('click');
-    expect(userStore.analyticsConsent).toBeNull();
+    expect(push).toHaveBeenCalledWith({ name: 'privacyChoices' });
   });
 
-  it('hides the cookie settings when the analytics feature is off', () => {
+  it('hides the privacy choices when the analytics feature is off', () => {
     env.name = 'test';
     const wrapper = mount(ProfilePage, { global: { plugins: [i18n] } });
     expect(wrapper.find('[data-testid="profile-consent-settings"]').exists()).toBe(false);
