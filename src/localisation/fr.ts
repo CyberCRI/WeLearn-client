@@ -390,7 +390,7 @@ export const fr = {
     name: 'Nom',
     email: 'E-mail',
     language: 'Langue',
-    cookies: 'Cookies',
+    cookies: 'Confidentialité',
     notAvailable: 'Non disponible',
     notAuthenticated: "Vous n'êtes pas connecté·e.",
     access: 'Accès',
@@ -458,11 +458,50 @@ export const fr = {
   },
   consent: {
     title: 'Aidez-nous à améliorer WeLearn',
-    text: "Avec votre accord, nous mesurons l'utilisation de WeLearn (pages visitées, fonctionnalités utilisées, enregistrements de session masqués) avec Mixpanel, hébergé dans l'UE. Nous n'enregistrons jamais vos questions, vos documents ni vos syllabus. Vous pouvez modifier votre choix à tout moment depuis le pied de page, ou depuis votre profil si vous êtes connecté·e.",
+    text: "Avec votre accord, nous mesurons l'utilisation de WeLearn avec Mixpanel, hébergé dans l'UE : les pages et fonctionnalités utilisées, jamais le texte que vous saisissez, vos documents ni vos syllabus. Votre choix est enregistré sur nos serveurs pour en garder la preuve. Vous pouvez le modifier à tout moment dans « Mes choix », en bas de page ou dans votre profil.",
     policyLink: 'En savoir plus',
-    accept: 'Accepter',
-    refuse: 'Refuser',
-    settings: 'Gestion des cookies'
+    acceptAll: 'Tout accepter',
+    refuseAll: 'Tout refuser',
+    customize: 'Personnaliser',
+    save: 'Enregistrer mes choix',
+    settings: 'Mes choix',
+    purposes: {
+      audience: {
+        label: "Mesure d'utilisation",
+        description:
+          'Les pages visitées et les fonctionnalités utilisées, avec un identifiant aléatoire.'
+      },
+      replay: {
+        label: 'Enregistrements de session',
+        description:
+          "Une petite partie des sessions est enregistrée pour comprendre l'usage de l'interface, tous les textes et champs masqués. Nécessite la mesure d'utilisation."
+      },
+      research: {
+        label: 'Recherche',
+        description:
+          "Pendant un atelier de recherche, vos questions, les réponses, vos syllabus et les documents que vous ouvrez sont conservés pour l'équipe de recherche."
+      },
+      profile: {
+        label: 'Établissement et rôle',
+        description:
+          "L'établissement et le rôle que vous indiquez dans la fenêtre d'accueil, utilisés pour les statistiques d'usage."
+      }
+    },
+    choices: {
+      title: 'Mes choix',
+      intro:
+        'Ce que vous autorisez WeLearn à faire de vos données. Chaque choix, un refus aussi, est enregistré sur nos serveurs pour en garder la preuve, et vous pouvez le modifier à tout moment.',
+      analytics: "Mesure d'utilisation (Mixpanel)",
+      chosenOn: 'Choisi le {date}',
+      grantedOn: 'Autorisé le {date}',
+      refusedOn: 'Refusé le {date}',
+      notChosen: 'Pas encore choisi',
+      saved: 'Vos choix sont enregistrés.',
+      allow: 'Autoriser',
+      withdraw: 'Retirer',
+      loadError: "Vos autres choix n'ont pas pu être chargés. Réessayez plus tard.",
+      recordError: "Votre choix n'a pas pu être enregistré. Réessayez plus tard."
+    }
   },
   subjects: {
     Anthropology: 'Anthropologie',

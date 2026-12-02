@@ -383,7 +383,7 @@ export const en = {
     name: 'Name',
     email: 'Email',
     language: 'Language',
-    cookies: 'Cookies',
+    cookies: 'Privacy',
     notAvailable: 'Not available',
     notAuthenticated: 'You are not logged in.',
     access: 'Access',
@@ -450,11 +450,49 @@ export const en = {
   },
   consent: {
     title: 'Help us improve WeLearn',
-    text: 'With your consent, we measure how WeLearn is used (pages visited, features used, masked session recordings) with Mixpanel, hosted in the EU. We never record your questions, your documents or your syllabi. You can change your choice at any time from the footer, or from your profile when you are logged in.',
+    text: 'With your consent, we measure how WeLearn is used with Mixpanel, hosted in the EU: the pages and features used, never the text you type, your documents or your syllabi. Your choice is recorded on our servers as proof. You can change it at any time in "My choices", at the bottom of the page or in your profile.',
     policyLink: 'Learn more',
-    accept: 'Accept',
-    refuse: 'Refuse',
-    settings: 'Cookie settings'
+    acceptAll: 'Accept all',
+    refuseAll: 'Refuse all',
+    customize: 'Customize',
+    save: 'Save my choices',
+    settings: 'My choices',
+    purposes: {
+      audience: {
+        label: 'Usage measurement',
+        description: 'The pages visited and the features used, with a random identifier.'
+      },
+      replay: {
+        label: 'Session recordings',
+        description:
+          'A small share of sessions is recorded to understand how the interface is used, with every text and field masked. Needs usage measurement.'
+      },
+      research: {
+        label: 'Research',
+        description:
+          'During a research workshop, your questions, the answers, your syllabi and the documents you open are kept for the research team.'
+      },
+      profile: {
+        label: 'Institution and role',
+        description:
+          'The institution and role you share in the welcome window, used for usage statistics.'
+      }
+    },
+    choices: {
+      title: 'My choices',
+      intro:
+        'What you allow WeLearn to do with your data. Each choice, a refusal too, is recorded on our servers as proof, and you can change it at any time.',
+      analytics: 'Usage measurement (Mixpanel)',
+      chosenOn: 'Chosen on {date}',
+      grantedOn: 'Allowed on {date}',
+      refusedOn: 'Refused on {date}',
+      notChosen: 'Not chosen yet',
+      saved: 'Your choices are saved.',
+      allow: 'Allow',
+      withdraw: 'Withdraw',
+      loadError: 'Your other choices could not be loaded. Please try again later.',
+      recordError: 'Your choice could not be recorded. Please try again later.'
+    }
   },
   subjects: {
     Anthropology: 'Anthropology',

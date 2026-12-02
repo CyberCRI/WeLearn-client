@@ -31,12 +31,13 @@ test.describe('profile', () => {
       await expect(page.getByRole('heading', { name: 'My profile' })).toBeVisible();
     });
 
-    test('manages cookies from the profile, not the footer', async ({ page }) => {
+    test('opens the privacy choices from the profile, not the footer', async ({ page }) => {
       await page.goto('/profile');
 
       await expect(page.getByTestId('consent-settings')).toHaveCount(0);
       await page.getByTestId('profile-consent-settings').click();
-      await expect(page.getByTestId('consent-banner')).toBeVisible();
+      await expect(page).toHaveURL(/\/mes-choix/);
+      await expect(page.getByTestId('choices-analytics')).toBeVisible();
     });
 
     test('tells a Google or email account once that its access is limited', async ({ page }) => {

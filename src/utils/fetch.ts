@@ -166,6 +166,13 @@ export const getGuestQuota = () =>
 
 export const getAccountAccess = () => baseGetAxios<ApiResponse<'/user/access'>>('/user/access');
 
+// the user's privacy choices in force, and whether this site collects research data now
+export const getConsents = () => baseGetAxios<ApiResponse<'/user/consents'>>('/user/consents');
+
+// each choice is recorded as proof, a refusal too
+export const postConsents = (body: ApiRequestBody<'/user/consents'>) =>
+  basePostAxios<ApiResponse<'/user/consents', 'post'>>('/user/consents', body);
+
 export const getBookmarks = async () => {
   const bookmarksIds = await baseGetAxios<ApiResponse<'/user/bookmarks'>>(`/user/bookmarks`);
   const ids = bookmarksIds.bookmarks.map((bookmark) => bookmark.document_id);

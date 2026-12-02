@@ -90,6 +90,17 @@ describe('analytics', () => {
     );
   });
 
+  // their aria-label or title holds the user's own text
+  it('blocks the mp-sensitive elements in replays', async () => {
+    const analytics = await loadAnalytics();
+    analytics.initAnalytics();
+
+    analytics.grantAnalyticsConsent();
+
+    const config = vi.mocked(mixpanel.init).mock.calls[0][1];
+    expect(config?.record_block_selector).toContain('.mp-sensitive');
+  });
+
   it('sends no url, referrer or campaign data, and keeps none on the device', async () => {
     const analytics = await loadAnalytics();
     analytics.initAnalytics();
@@ -125,17 +136,87 @@ describe('analytics', () => {
     expect(mixpanel.identify).toHaveBeenCalledWith('user-1');
   });
 
-  it('starts a replay for the sampled sessions only', async () => {
-    const analytics = await loadAnalytics();
-    analytics.initAnalytics();
+  describe('replay', () => {
+    // consent given and keycloak ready: only the dice decide
+    const loadReady = async () => {
+      const analytics = await loadAnalytics();
+      analytics.initAnalytics();
+      analytics.allowReplayStart();
+      return analytics;
+    };
 
-    vi.spyOn(Math, 'random').mockReturnValue(0.99);
-    analytics.grantAnalyticsConsent();
-    expect(mixpanel.start_session_recording).not.toHaveBeenCalled();
+    it('starts for a sampled session that allows it', async () => {
+      const analytics = await loadReady();
+      vi.spyOn(Math, 'random').mockReturnValue(0);
 
-    vi.spyOn(Math, 'random').mockReturnValue(0);
-    analytics.grantAnalyticsConsent();
-    expect(mixpanel.start_session_recording).toHaveBeenCalledTimes(1);
+      analytics.grantAnalyticsConsent({}, { replay: true });
+
+      expect(mixpanel.start_session_recording).toHaveBeenCalledOnce();
+    });
+
+    it('stays off for a session out of the sample, even when asked again', async () => {
+      const analytics = await loadReady();
+      vi.spyOn(Math, 'random').mockReturnValue(0.99);
+      analytics.grantAnalyticsConsent({}, { replay: true });
+
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+      analytics.grantAnalyticsConsent({}, { replay: true });
+
+      expect(mixpanel.start_session_recording).not.toHaveBeenCalled();
+    });
+
+    it('records nothing without the replay choice', async () => {
+      const analytics = await loadReady();
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+
+      analytics.grantAnalyticsConsent();
+
+      expect(mixpanel.start_session_recording).not.toHaveBeenCalled();
+    });
+
+    // the first batch would carry the login callback left in the url
+    it('waits for keycloak before recording', async () => {
+      const analytics = await loadAnalytics();
+      analytics.initAnalytics();
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+
+      analytics.grantAnalyticsConsent({}, { replay: true });
+      expect(mixpanel.start_session_recording).not.toHaveBeenCalled();
+
+      analytics.allowReplayStart();
+      expect(mixpanel.start_session_recording).toHaveBeenCalledOnce();
+    });
+
+    it('starts only once', async () => {
+      const analytics = await loadReady();
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+
+      analytics.grantAnalyticsConsent({}, { replay: true });
+      analytics.grantAnalyticsConsent({}, { replay: true });
+      analytics.allowReplayStart();
+
+      expect(mixpanel.start_session_recording).toHaveBeenCalledOnce();
+    });
+
+    it('stops when the replay choice is withdrawn, audience kept', async () => {
+      const analytics = await loadReady();
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+      analytics.grantAnalyticsConsent({}, { replay: true });
+
+      analytics.grantAnalyticsConsent();
+
+      expect(mixpanel.stop_session_recording).toHaveBeenCalledOnce();
+      expect(mixpanel.opt_out_tracking).not.toHaveBeenCalled();
+    });
+
+    it('does not ask the sdk to stop a replay it never started', async () => {
+      const analytics = await loadReady();
+
+      analytics.grantAnalyticsConsent();
+      analytics.revokeAnalyticsConsent();
+
+      expect(mixpanel.stop_session_recording).not.toHaveBeenCalled();
+    });
   });
 
   it('tracks, identifies and resets once consent is given', async () => {
@@ -159,7 +240,9 @@ describe('analytics', () => {
   it('stops the replay, opts out and wipes the mixpanel storage when consent is revoked', async () => {
     const analytics = await loadAnalytics();
     analytics.initAnalytics();
-    analytics.grantAnalyticsConsent();
+    analytics.allowReplayStart();
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    analytics.grantAnalyticsConsent({}, { replay: true });
     localStorage.setItem('mp_token_mixpanel', '{}');
     localStorage.setItem('__mpq_token_ev', '[]');
     sessionStorage.setItem('mp_tab_id_token', 'tab');

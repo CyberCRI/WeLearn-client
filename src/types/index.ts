@@ -190,10 +190,23 @@ export type ApprovedChange = AdaptationProposal & {
   session?: string | null;
 };
 
-// device-level choice, stored with the date so it can be asked again
-export type AnalyticsConsent = {
-  status: 'granted' | 'denied';
+// what the API knows of a user's privacy choices
+export type ConsentPurpose = ApiSchema<'ConsentPurpose'>;
+export type ConsentSource = ApiSchema<'ConsentSource'>;
+export type DeviceConsentPurpose = Extract<ConsentPurpose, 'audience' | 'replay'>;
+// asked elsewhere (a workshop, the welcome form) and kept by the API only
+export type RecordedConsentPurpose = Extract<ConsentPurpose, 'research' | 'profile'>;
+
+// the banner choices kept on this device, with what they were given against, so they can be
+// asked again (new policy version, or after about 6 months)
+export type DeviceConsents = {
+  purposes: Record<DeviceConsentPurpose, boolean>;
+  policyVersion: string;
   date: string;
+  // where the choice was made, sent again with it when the API missed it
+  source: ConsentSource;
+  // the API has not recorded them yet (offline, API down): sent again at the next start
+  isPending: boolean;
 };
 
 export type SourceOrigin = 'chat' | 'search' | 'tutor' | 'bookmarks' | 'learn' | 'other';
@@ -218,7 +231,6 @@ export type GuestQuotaFeature = 'chat' | 'syllabus' | 'feedback' | 'files' | 'ad
 // event name -> props. Only counts, lengths, enums and ids: never free text or document content
 export type AnalyticsEvents = {
   'Page Viewed': { routeName: string };
-  'Analytics Consent': { granted: true };
   'Chat Question Sent': {
     queryLength: number;
     isFollowUp: boolean;

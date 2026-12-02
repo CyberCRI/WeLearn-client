@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { useAuth } from '@/composables/useAuth';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
-import { useUserStore } from '@/stores/user';
 
-const user = useUserStore();
 const { isAuthenticated } = useAuth();
 const isAnalyticsEnabled = useFeatureFlipStore().isFeatureEnabled('analytics');
 </script>
@@ -18,15 +16,11 @@ const isAnalyticsEnabled = useFeatureFlipStore().isFeatureEnabled('analytics');
         <span class="item-name">{{ $t('terms') }}</span>
       </router-link>
     </div>
-    <!-- logged-in users manage cookies from their profile -->
+    <!-- logged-in users find their choices in their profile -->
     <div v-if="isAnalyticsEnabled && !isAuthenticated">
-      <a
-        class="consent-settings"
-        href="#"
-        data-testid="consent-settings"
-        @click.prevent="user.reviewAnalyticsConsent"
-        >{{ $t('consent.settings') }}</a
-      >
+      <router-link class="consent-settings" to="/mes-choix" data-testid="consent-settings">
+        {{ $t('consent.settings') }}
+      </router-link>
     </div>
   </div>
 </template>
