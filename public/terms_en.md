@@ -205,13 +205,13 @@ For one-off events, additional safeguards may be applied as described in the eve
 
 ### **9\. Data retention periods**
 
-The retention periods of the data kept on our servers (account and bookmarks, feedback, self-evaluation answers, login records, technical logs) are being defined with our DPO. For now, this data is not deleted automatically: you can ask for its deletion at any time (see section 10).
+The retention periods of the data kept on our servers (account and bookmarks, feedback, self-evaluation answers, login records, records of your consent choices, technical logs) are being defined with our DPO. For now, this data is not deleted automatically: you can ask for its deletion at any time (see section 10).
 The technical logs of our servers, which contain the IP address, are kept for about 6 months.
 LangSmith keeps the content of the calls to the language model for 180 days.
 
 Data processed on a temporary basis (searches, uploaded documents) is not retained on our servers, except during the one-off events described in 5.5; the text of the documents sent to the language model is however kept by LangSmith (see above).
 On the server side, a session ends after 24 hours; a new session is then opened automatically.
-Usage measurement data (events and session recordings) is retained for a maximum of 25 months for events and 30 days for session recordings, and the identifiers stored on your device expire after at most 13 months. Your consent choice is asked again every 6 months.
+Usage measurement data (events and session recordings) is retained for a maximum of 25 months for events and 30 days for session recordings, and the identifiers stored on your device expire after at most 13 months. Your consent choice is asked again every 6 months, and with each new version of this policy.
 Data from the chat (inputs, responses and timestamps) is retained until the user deletes the conversation, after which it is deleted from our database; it may remain in backups and, for 180 days, in LangSmith.
 For one-off events where pseudonymous interaction logs are collected, the applicable retention period is specified in the event-specific information notice. This includes (as applicable) retention rules for registration/participation data and for platform interaction logs collected during the event.
 
@@ -257,15 +257,15 @@ The WeLearn platform uses trackers (mainly your browser's local storage) that ar
 
 The text of your conversations and searches is not kept from one tab to another. Our login service (Keycloak) also sets, on its own domain, the cookies needed for your login.
 
-**Usage measurement (Mixpanel), only with your consent.** When you first visit WeLearn, a banner lets you accept or refuse usage measurement, with equal ease. Nothing is sent to Mixpanel and no measurement identifier is stored before you accept. If you accept:
+**Usage measurement (Mixpanel), only with your consent.** When you first visit WeLearn, a banner lets you accept or refuse usage measurement, with equal ease, or choose usage measurement and session recordings separately. Nothing is sent to Mixpanel and no measurement identifier is stored before you accept. If you accept:
 
-- we record which pages you visit and which features you use (for example: a question was sent, a syllabus step was completed, a resource was bookmarked). Mixpanel receives the name of the page and of the action, counts, lengths and durations, choices from fixed lists (for example a file type, a module, the language), the 1 to 5 confidence rating you choose in the Learn modules, technical identifiers, and the type of browser, operating system and screen size. When you click, it receives the label of the interface element you clicked. **Mixpanel does not receive the text you type (questions, searches, feedback), your uploaded documents, your syllabi, your name or email address, nor the address of the pages you visit or the site you came from**;
+- we record which pages you visit and which features you use (for example: a question was sent, a syllabus step was completed, a resource was bookmarked). Mixpanel receives the name of the page and of the action, counts, lengths and durations, choices from fixed lists (for example a file type, a module, the language), the 1 to 5 confidence rating you choose in the Learn modules, technical identifiers, and the type of browser, operating system and screen size. When you click, it receives the label of the interface element you clicked. **Mixpanel does not receive the text you type (questions, searches, feedback), your uploaded documents, your syllabi, your name or email address, nor the site you came from**. Events do not include the address of the pages you visit;
 - if you are logged in, these events are linked to your random WeLearn user identifier, never to your name or email address;
 - your IP address is not used to locate you;
-- a small share of sessions may be recorded to understand how the interface is used (session replay and heatmaps). In these recordings **all text and every input field are masked**, and images and uploaded files are hidden;
+- **only if you also accept session recordings**, a small share of your sessions is recorded to understand how the interface is used (session replay and heatmaps). In these recordings **all text and every input field are masked**, images and uploaded files are hidden, and so are the elements that show your name, a file name or a course title. A recording includes the address of the recorded page, which never contains the text you type;
 - Mixpanel stores identifiers and the events not sent yet in your browser's local storage (keys starting with `mp_`, `__mp_opt_in_out_` and `__mpq_`), and the session recordings not sent yet in an IndexedDB database (`mixpanelBrowserDb`). They are all erased when you withdraw your consent.
 
-You can change your choice at any time with the **Cookie settings** link at the bottom of the page, or from your profile if you are logged in. Refusing has no impact on your access to the platform.
+You can change your choices at any time on the **My choices** page, linked at the bottom of the page, or from your profile if you are logged in. Each choice, a refusal too, is recorded on our servers with the date and the version of this policy, linked to your random WeLearn user identifier, as proof of your choice. Refusing has no impact on your access to the platform.
 No advertising cookies are used.
 
 ---

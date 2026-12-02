@@ -140,6 +140,14 @@ const router = createRouter({
       // no accounts outside dev
       beforeEnter: () => (useAuthStore().shouldAuthenticate ? true : '/')
     },
+    // the privacy choices of guests and accounts alike; the purposes asked there need analytics.
+    // reached from the footer or the profile, never where a disabled page sends the user
+    {
+      path: '/mes-choix',
+      name: 'privacyChoices',
+      component: () => import('@/views/PrivacyChoicesPage.vue'),
+      meta: { feature: 'analytics', isHidden: true }
+    },
     {
       path: '/about',
       name: 'about',

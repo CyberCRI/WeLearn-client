@@ -45,6 +45,7 @@ export const isOlderThan = (savedAt: unknown, maxAgeMs: number, now = Date.now()
 // written by older versions and no longer used: the chat and search text now stays in memory or
 // in the tab, the TestMAS form and the welcome form answers are not kept at all
 const LEGACY_KEYS = [
+  'analyticsConsent',
   'chat',
   'chatSources',
   'reformulatedQuery',
