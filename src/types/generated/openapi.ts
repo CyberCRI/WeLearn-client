@@ -834,6 +834,32 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/user/consents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The user's privacy choices in force
+     * @description The latest choice of each purpose, null when the user (guest or account)
+     *     has never chosen, and whether this origin collects research data now.
+     */
+    get: operations['user-get_user_consents'];
+    put?: never;
+    /**
+     * Record the user's privacy choices
+     * @description Record each choice as a new row, kept as proof; a refusal too. Answers the
+     *     choices in force afterwards, as GET /consents does.
+     */
+    post: operations['user-add_user_consents'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/user/guest_quota': {
     parameters: {
       query?: never;
@@ -1520,6 +1546,67 @@ export interface components {
        * @description Why no connection is proposed, for the teacher; set only when ideas is empty
        */
       none_reason: string | null;
+    };
+    /** ConsentChoice */
+    ConsentChoice: {
+      /** Granted */
+      granted: boolean;
+      purpose: components['schemas']['ConsentPurpose'];
+    };
+    /**
+     * ConsentPurpose
+     * @enum {string}
+     */
+    ConsentPurpose: 'audience' | 'replay' | 'third_party_content' | 'research' | 'profile';
+    /**
+     * ConsentPurposes
+     * @description One field per ConsentPurpose; null when the user has never chosen.
+     */
+    ConsentPurposes: {
+      audience?: components['schemas']['ConsentState'] | null;
+      profile?: components['schemas']['ConsentState'] | null;
+      replay?: components['schemas']['ConsentState'] | null;
+      research?: components['schemas']['ConsentState'] | null;
+      third_party_content?: components['schemas']['ConsentState'] | null;
+    };
+    /**
+     * ConsentSource
+     * @enum {string}
+     */
+    ConsentSource: 'banner' | 'preferences' | 'welcome' | 'workshop' | 'content';
+    /**
+     * ConsentState
+     * @description The choice in force for a purpose: the latest one recorded.
+     */
+    ConsentState: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Granted */
+      granted: boolean;
+      /** Policy Version */
+      policy_version: string;
+      source: components['schemas']['ConsentSource'];
+    };
+    /**
+     * ConsentsRequest
+     * @description The user's choices, each recorded as a new row: a refusal too. Only the
+     *     purposes sent are recorded; the others keep their latest choice.
+     */
+    ConsentsRequest: {
+      /** Choices */
+      choices: components['schemas']['ConsentChoice'][];
+      /** Policy Version */
+      policy_version: string;
+      source: components['schemas']['ConsentSource'];
+    };
+    /** ConsentsResponse */
+    ConsentsResponse: {
+      purposes: components['schemas']['ConsentPurposes'];
+      /** Research Collection Active */
+      research_collection_active: boolean;
     };
     /** CorpusRead */
     CorpusRead: {
@@ -4780,6 +4867,122 @@ export interface operations {
       };
     };
   };
+  'user-get_user_consents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConsentsResponse'];
+        };
+      };
+      /** @description No session cookie or bearer token, or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'user-add_user_consents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConsentsRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConsentsResponse'];
+        };
+      };
+      /** @description No session cookie or bearer token, or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   'user-get_guest_quota': {
     parameters: {
       query?: never;
@@ -4856,6 +5059,15 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['InstitutionDataResponse'];
+        };
+      };
+      /** @description No yes to the `profile` purpose while consent checks are on (code CONSENT_REQUIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
