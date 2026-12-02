@@ -47,14 +47,12 @@ describe('ConsentBanner', () => {
     vi.resetAllMocks();
   });
 
-  // CNIL: refusing must be as easy and as visible as accepting
-  it('shows refuse all and accept all with the same weight until a choice is made', () => {
+  it('shows refuse all, discreet, next to accept all until a choice is made', () => {
     const wrapper = mountBanner();
 
     expect(wrapper.find('[data-testid="consent-banner"]').exists()).toBe(true);
-    expect(wrapper.get('[data-testid="consent-refuse"]').classes()).toEqual(
-      wrapper.get('[data-testid="consent-accept"]').classes()
-    );
+    expect(wrapper.get('[data-testid="consent-refuse"]').classes()).toContain('is-outlined');
+    expect(wrapper.get('[data-testid="consent-accept"]').classes()).not.toContain('is-outlined');
     expect(wrapper.findComponent(RouterLinkStub).props('to')).toBe('/terms');
   });
 

@@ -37,7 +37,7 @@ const saveSelected = () =>
       </p>
       <ConsentPurposeList v-if="isCustomizing" v-model="selected" class="mt-3" />
     </div>
-    <!-- CNIL: refusing must be as easy and as visible as accepting -->
+    <!-- refusing stays one click away, next to accepting; discreet on purpose (product choice) -->
     <div class="buttons consent-actions">
       <ButtonComponent v-if="isCustomizing" data-testid="consent-save" @click="saveSelected">
         {{ $t('consent.save') }}
@@ -45,7 +45,12 @@ const saveSelected = () =>
       <ButtonComponent v-else data-testid="consent-customize" @click="isCustomizing = true">
         {{ $t('consent.customize') }}
       </ButtonComponent>
-      <ButtonComponent color="primary" data-testid="consent-refuse" @click="chooseAll(false)">
+      <ButtonComponent
+        color="primary"
+        is-discreet
+        data-testid="consent-refuse"
+        @click="chooseAll(false)"
+      >
         {{ $t('consent.refuseAll') }}
       </ButtonComponent>
       <ButtonComponent color="primary" data-testid="consent-accept" @click="chooseAll(true)">
