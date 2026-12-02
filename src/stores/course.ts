@@ -211,9 +211,8 @@ export const useCourseStore = defineStore('course', () => {
       step.value = 2;
       return;
     }
-    // a guest's reading counts as one of their daily syllabi
+    // a guest's reading counts as one of their daily syllabi (the API refuses it past the quota)
     const guestQuota = useGuestQuotaStore();
-    if (!guestQuota.checkQuota('syllabus')) return;
 
     controller?.abort();
     controller = new AbortController();

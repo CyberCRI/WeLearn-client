@@ -22,8 +22,9 @@ const isGuestQuotaFeature = (value: unknown): value is GuestQuotaFeature =>
   typeof value === 'string' && value in SIGNUP_REASONS;
 
 // the API counts what a guest can do per day (per anonymous user, sliding 24h window) and
-// answers 403 GUEST_QUOTA_EXCEEDED past it. this store shows what is left and opens the signup
-// prompt. until the quota is loaded, or when it can't be, the API decides alone
+// answers 403 GUEST_QUOTA_EXCEEDED past it. it alone decides: a request is always sent, so each
+// refusal is recorded (grafana guest_limit_hits_daily). this store shows what is left and opens
+// the signup prompt when the API refuses
 export const useGuestQuotaStore = defineStore('guestQuota', () => {
   const quota = ref<ApiSchema<'GuestQuotaResponse'> | null>(null);
   clearFromStorage(LEGACY_STORAGE_KEY);
@@ -45,17 +46,6 @@ export const useGuestQuotaStore = defineStore('guestQuota', () => {
   const remaining = (feature: GuestQuotaFeature) => quota.value?.[feature]?.remaining;
   const limit = (feature: GuestQuotaFeature) => quota.value?.[feature]?.limit;
 
-  // logged-in users and environments without auth have no limit
-  const canUse = (feature: GuestQuotaFeature) =>
-    !useAuthStore().isGuest || remaining(feature) !== 0;
-
-  // true when the guest can go on, otherwise opens the signup prompt
-  const checkQuota = (feature: GuestQuotaFeature) => {
-    if (canUse(feature)) return true;
-    useAuthStore().askToSignUp(SIGNUP_REASONS[feature]);
-    return false;
-  };
-
   // true when the API refused a guest past their quota: the signup prompt is then open
   const handleQuotaError = (error: unknown): boolean => {
     const detail = apiErrorDetail(error);
@@ -72,5 +62,5 @@ export const useGuestQuotaStore = defineStore('guestQuota', () => {
     quota.value = null;
   };
 
-  return { quota, remaining, limit, canUse, checkQuota, refresh, handleQuotaError, $reset };
+  return { quota, remaining, limit, refresh, handleQuotaError, $reset };
 });

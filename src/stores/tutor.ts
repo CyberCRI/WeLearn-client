@@ -205,9 +205,6 @@ export const useTutorStore = defineStore('tutor', () => {
 
   // resolves true when the files did not change, so the later steps were kept as they are
   const handleSummaryFiles = async (): Promise<boolean> => {
-    // a guest who used their syllabus would upload files for nothing
-    if (!useGuestQuotaStore().checkQuota('syllabus')) return false;
-
     reloadError.value = false;
     const arg = Object.values(newFilesToSearch.value);
     if (!arg.length) {
@@ -356,10 +353,9 @@ export const useTutorStore = defineStore('tutor', () => {
       return;
     }
 
+    // counted by the API, which refuses it past the guest's quota and gives it back when the
+    // generation fails
     const guestQuota = useGuestQuotaStore();
-    if (!guestQuota.checkQuota('syllabus')) return;
-
-    // counted by the API, which gives it back when the generation fails
     const isCreated = await retrieveSyllabus();
     void guestQuota.refresh();
     if (isCreated) {
@@ -375,10 +371,9 @@ export const useTutorStore = defineStore('tutor', () => {
       return false;
     }
 
-    // a guest gets a few changes a day; undefined keeps the text without showing an error
+    // a guest gets a few changes a day; past them the API refuses and undefined keeps the text
+    // without showing an error
     const guestQuota = useGuestQuotaStore();
-    if (!guestQuota.checkQuota('feedback')) return undefined;
-
     const { signal } = startRequest();
 
     try {

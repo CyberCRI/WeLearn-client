@@ -5,7 +5,15 @@ import ChatInputVue from '../ChatInput.vue';
 import { createPinia, setActivePinia } from 'pinia';
 import { useChatStore, CHAT_STATUS } from '@/stores/chat';
 import { useGuestQuotaStore } from '@/stores/guestQuota';
+import { fetchStream } from '@/utils/fetch';
 import SendIcon from '../icons/SendIcon.vue';
+
+vi.mock('@/utils/fetch', () => ({
+  baseGetAxios: vi.fn(),
+  deleteChatThread: vi.fn(),
+  fetchStream: vi.fn(),
+  getGuestQuota: vi.fn()
+}));
 
 describe('ChatInput', () => {
   beforeEach(() => {
@@ -152,9 +160,17 @@ describe('ChatInput', () => {
     expect(replicatedValue(wrapper)).toBe('a question');
   });
 
-  it('keeps the text when a guest has used up the quota', async () => {
+  it('keeps the text when the API refuses a guest past the quota', async () => {
+    vi.mocked(fetchStream).mockRejectedValueOnce(
+      Object.assign(new Error('status 403'), {
+        response: {
+          status: 403,
+          data: { detail: { code: 'GUEST_QUOTA_EXCEEDED', feature: 'chat', retry_after: 60 } }
+        }
+      })
+    );
     const quota = useGuestQuotaStore();
-    vi.spyOn(quota, 'checkQuota').mockReturnValue(false);
+    vi.spyOn(quota, 'handleQuotaError');
     const store = useChatStore();
     const wrapper = mount(ChatInputVue, {
       props: { action: (question: string) => store.onSendMessage(question) }
@@ -164,7 +180,7 @@ describe('ChatInput', () => {
     pressEnter(wrapper.get('textarea').element);
     await flushPromises();
 
-    expect(quota.checkQuota).toHaveBeenCalledWith('chat');
+    expect(quota.handleQuotaError).toHaveReturnedWith(true);
     expect(store.chatMessagesList).toEqual([]);
     expect(store.chatInput).toBe('one more question');
     expect(replicatedValue(wrapper)).toBe('one more question');

@@ -80,6 +80,15 @@ const guestQuota = (chat: number) => ({
   syllabus: { limit: 1, remaining: 1, resets_in: 0 }
 });
 
+// what the API answers a guest past their questions of the day, before any streaming
+const chatQuotaExceeded = () =>
+  Object.assign(new Error('status 403'), {
+    response: {
+      status: 403,
+      data: { detail: { code: 'GUEST_QUOTA_EXCEEDED', feature: 'chat', retry_after: 60 } }
+    }
+  });
+
 describe('chat store', () => {
   beforeEach(() => {
     vi.mocked(getGuestQuota).mockResolvedValue(guestQuota(5));
@@ -448,34 +457,17 @@ describe('chat store', () => {
       expect(getGuestQuota).not.toHaveBeenCalled();
     });
 
-    it('asks a guest who used every free question to sign up', async () => {
-      auth.isGuest = true;
-      useGuestQuotaStore().quota = guestQuota(0);
-      const store = useChatStore();
-
-      await store.onSendMessage('a question');
-
-      expect(auth.askToSignUp).toHaveBeenCalledWith('chatLimit');
-      expect(fetchStream).not.toHaveBeenCalled();
-      expect(store.chatMessagesList).toEqual([]);
-    });
-
-    // the browser did not know (another tab, another device): the API refuses before streaming
+    // even when the browser knows none is left: the API refuses and records the refusal
     it('treats a question refused by the API quota as not sent', async () => {
       auth.isGuest = true;
-      vi.mocked(fetchStream).mockRejectedValue(
-        Object.assign(new Error('status 403'), {
-          response: {
-            status: 403,
-            data: { detail: { code: 'GUEST_QUOTA_EXCEEDED', feature: 'chat', retry_after: 60 } }
-          }
-        })
-      );
+      useGuestQuotaStore().quota = guestQuota(0);
+      vi.mocked(fetchStream).mockRejectedValue(chatQuotaExceeded());
       const store = useChatStore();
       store.chatStatus = CHAT_STATUS.DONE;
 
       expect(await store.onSendMessage('a question')).toBe(false);
 
+      expect(fetchStream).toHaveBeenCalledTimes(1);
       expect(auth.askToSignUp).toHaveBeenCalledWith('chatLimit');
       expect(store.chatMessagesList).toEqual([]);
       expect(store.chatStatus).toBe(CHAT_STATUS.DONE);
@@ -493,7 +485,7 @@ describe('chat store', () => {
       store.chatStatus = CHAT_STATUS.DONE;
       auth.isGuest = true;
       setActivePinia(createPinia());
-      useGuestQuotaStore().quota = guestQuota(0);
+      vi.mocked(fetchStream).mockRejectedValueOnce(chatQuotaExceeded());
       expect(await useChatStore().onSendMessage('a question')).toBe(false);
 
       auth.isGuest = false;

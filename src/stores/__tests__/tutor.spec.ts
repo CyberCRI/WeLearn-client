@@ -674,26 +674,18 @@ describe('tutor store', () => {
       expect(await store.giveFeedback('shorter')).toBeUndefined();
       expect(console.error).not.toHaveBeenCalled();
     });
-    it('asks a guest who used their changes of the day to sign up, and sends nothing', async () => {
-      auth.isGuest = true;
-      useGuestQuotaStore().quota = guestQuota(0, 0);
-      const store = ready();
-
-      expect(await store.giveFeedback('shorter')).toBeUndefined();
-
-      expect(auth.askToSignUp).toHaveBeenCalledWith('feedbackLimit');
-      expect(basePostAxios).not.toHaveBeenCalled();
-    });
-
-    // another tab used them: the API refuses, and the text stays without an error
+    // sent even when the browser knows none is left: the API refuses and records the refusal,
+    // and the text stays without an error
     it('asks to sign up when the API refuses the change', async () => {
       auth.isGuest = true;
+      useGuestQuotaStore().quota = guestQuota(0, 0);
       vi.mocked(getGuestQuota).mockResolvedValue(guestQuota(0, 0));
       mockPostError(quotaExceeded('feedback'));
       const store = ready();
 
       expect(await store.giveFeedback('shorter')).toBeUndefined();
 
+      expect(basePostAxios).toHaveBeenCalledTimes(1);
       expect(auth.askToSignUp).toHaveBeenCalledWith('feedbackLimit');
       expect(console.error).not.toHaveBeenCalled();
       expect(store.syllabi?.content).toBe('old');
@@ -790,22 +782,6 @@ describe('tutor store', () => {
       expect(store.hasDownloadError).toBe(false);
     });
 
-    it('asks a guest who used their syllabus to sign up before uploading files', async () => {
-      auth.isGuest = true;
-      useGuestQuotaStore().quota = guestQuota(0);
-      const store = useTutorStore();
-      store.addFiles([file('a.pdf')]);
-      store.setStep(3);
-      store.selectedSources = [doc('1')];
-
-      expect(await store.handleSummaryFiles()).toBe(false);
-
-      expect(auth.askToSignUp).toHaveBeenCalledWith('syllabusLimit');
-      expect(basePostAxios).not.toHaveBeenCalled();
-      expect(store.step).toBe(3);
-      expect(store.selectedSources).toEqual([doc('1')]);
-    });
-
     it('asks to sign up when the API refuses the file summaries', async () => {
       auth.isGuest = true;
       useGuestQuotaStore().quota = guestQuota(1);
@@ -821,16 +797,21 @@ describe('tutor store', () => {
       expect(console.error).not.toHaveBeenCalled();
     });
 
-    it('asks a guest who used their syllabus to sign up before generating another', async () => {
+    // sent even when the browser knows none is left: the API refuses and records the refusal
+    it('asks to sign up when the API refuses another syllabus', async () => {
       auth.isGuest = true;
       useGuestQuotaStore().quota = guestQuota(0);
+      mockPostError(quotaExceeded('syllabus'));
       const store = useTutorStore();
       store.tutorSearch = search();
 
       await store.handleCreateSyllabus();
 
+      expect(basePostAxios).toHaveBeenCalledTimes(1);
       expect(auth.askToSignUp).toHaveBeenCalledWith('syllabusLimit');
-      expect(basePostAxios).not.toHaveBeenCalled();
+      expect(store.shouldRetryAction).toBe(false);
+      expect(store.step).toBe(3);
+      expect(console.error).not.toHaveBeenCalled();
     });
 
     it('reloads the guest quota after generating a syllabus', async () => {

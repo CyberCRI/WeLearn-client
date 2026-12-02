@@ -268,26 +268,17 @@ describe('course store', () => {
       expect(getGuestQuota).toHaveBeenCalled();
     });
 
-    it('asks to sign up instead of reading when no syllabus is left', async () => {
-      auth.isGuest = true;
-      useGuestQuotaStore().quota = quota(0);
-      const store = useCourseStore();
-      store.setFile(file());
-
-      await store.readCourse();
-
-      expect(basePostAxios).not.toHaveBeenCalled();
-      expect(auth.askToSignUp).toHaveBeenCalledWith('syllabusLimit');
-    });
-
+    // even when the browser knows none is left: the api refuses and records the refusal
     it('asks to sign up when the api refuses past the quota', async () => {
       auth.isGuest = true;
+      useGuestQuotaStore().quota = quota(0);
       const store = useCourseStore();
       store.setFile(file());
       mockPostError(apiError(403, 'GUEST_QUOTA_EXCEEDED', { feature: 'syllabus' }));
 
       await store.readCourse();
 
+      expect(basePostAxios).toHaveBeenCalledTimes(1);
       expect(auth.askToSignUp).toHaveBeenCalledWith('syllabusLimit');
       expect(store.readError).toBeNull();
       expect(store.step).toBe(1);
