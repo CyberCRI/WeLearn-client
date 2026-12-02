@@ -1,3 +1,4 @@
+import 'bulma/css/bulma.min.css';
 import './assets/base.css';
 
 import { createApp } from 'vue';
