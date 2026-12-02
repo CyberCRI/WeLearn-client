@@ -87,6 +87,7 @@ test.describe('auth', () => {
       await expect(page.getByTestId('guest-quota-text')).toContainText('1 syllabus');
     });
 
+    // the question is sent even when none is left: the API refuses it and records the refusal
     test('is asked to sign up after the last free question', async ({ page }) => {
       await page.route('**/user/guest_quota', (route) =>
         route.fulfill({
@@ -97,17 +98,6 @@ test.describe('auth', () => {
           }
         })
       );
-      await page.goto('/q-and-a');
-      await expect(page.getByTestId('guest-quota-text')).toContainText('5');
-
-      await page.fill('textarea', 'one more question');
-      await page.keyboard.press('Enter');
-
-      await expect(page.getByTestId('signup-prompt-register')).toBeVisible();
-    });
-
-    // the browser thought there was one left (another tab or device used it): the API decides
-    test('is asked to sign up when the API refuses the question', async ({ page }) => {
       await page.route('**/qna/chat/agent_stream', (route) =>
         route.fulfill({
           status: 403,
@@ -115,10 +105,13 @@ test.describe('auth', () => {
         })
       );
       await page.goto('/q-and-a');
+      await expect(page.getByTestId('guest-quota-text')).toContainText('5');
+      const asked = page.waitForRequest('**/qna/chat/agent_stream');
 
       await page.fill('textarea', 'one more question');
       await page.keyboard.press('Enter');
 
+      await asked;
       await expect(page.getByTestId('signup-prompt-register')).toBeVisible();
       await expect(page.locator('textarea')).toHaveValue('one more question');
     });

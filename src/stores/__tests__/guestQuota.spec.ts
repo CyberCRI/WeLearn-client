@@ -38,12 +38,11 @@ describe('guest quota store', () => {
     vi.resetAllMocks();
   });
 
-  it('knows nothing before the quota is loaded, and lets the API decide', () => {
+  it('knows nothing before the quota is loaded', () => {
     const store = useGuestQuotaStore();
 
     expect(store.remaining('chat')).toBeUndefined();
-    expect(store.canUse('chat')).toBe(true);
-    expect(store.checkQuota('chat')).toBe(true);
+    expect(store.limit('chat')).toBeUndefined();
   });
 
   it('reads what is left from the API', async () => {
@@ -55,8 +54,6 @@ describe('guest quota store', () => {
     expect(store.remaining('chat')).toBe(3);
     expect(store.limit('chat')).toBe(5);
     expect(store.remaining('syllabus')).toBe(0);
-    expect(store.canUse('chat')).toBe(true);
-    expect(store.canUse('syllabus')).toBe(false);
   });
 
   it('does not ask the API for an account', async () => {
@@ -67,7 +64,7 @@ describe('guest quota store', () => {
 
     expect(fetchMocks.getGuestQuota).not.toHaveBeenCalled();
     expect(store.quota).toBeNull();
-    expect(store.canUse('chat')).toBe(true);
+    expect(store.remaining('chat')).toBeUndefined();
   });
 
   it('forgets the quota of a guest who logged in', async () => {
@@ -90,26 +87,6 @@ describe('guest quota store', () => {
 
     expect(store.remaining('chat')).toBe(5);
     expect(consoleError).toHaveBeenCalled();
-  });
-
-  it('opens the signup prompt when nothing is left', async () => {
-    fetchMocks.getGuestQuota.mockResolvedValue(apiQuota(0, 1));
-    const store = useGuestQuotaStore();
-    await store.refresh();
-
-    expect(store.checkQuota('chat')).toBe(false);
-    expect(auth.askToSignUp).toHaveBeenCalledWith('chatLimit');
-    expect(store.checkQuota('syllabus')).toBe(true);
-  });
-
-  it('never limits an account', async () => {
-    fetchMocks.getGuestQuota.mockResolvedValue(apiQuota(0, 0));
-    const store = useGuestQuotaStore();
-    await store.refresh();
-    auth.isGuest = false;
-
-    expect(store.checkQuota('chat')).toBe(true);
-    expect(auth.askToSignUp).not.toHaveBeenCalled();
   });
 
   it('drops the browser counter of before the API quota', () => {

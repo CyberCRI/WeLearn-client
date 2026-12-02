@@ -496,17 +496,17 @@ export const useChatStore = defineStore('chat', () => {
     return true;
   }
 
-  // false when the question is refused (empty, an answer streams, guest quota used up), so the
-  // input keeps the text. true once accepted, even if the answer then fails
+  // false when the question is refused (empty, an answer streams, the API refuses a guest past
+  // their quota), so the input keeps the text. true once accepted, even if the answer then fails
   async function onSendMessage(message: string, isSuggestedQuestion = false): Promise<boolean> {
     // one answer at a time
     if (!message || isAnswering.value) {
       return false;
     }
 
-    // the API counts the question, and gives it back when no answer comes
+    // the API counts the question, refuses it past the guest's quota, and gives it back when no
+    // answer comes
     const guestQuota = useGuestQuotaStore();
-    if (!guestQuota.checkQuota('chat')) return false;
 
     const previousStatus = chatStatus.value;
     const answerGeneration = ++generation;

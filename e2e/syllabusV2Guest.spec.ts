@@ -63,16 +63,20 @@ test.describe('Tutor existing course path, as a guest', () => {
         }
       })
     );
-    let isRead = false;
-    page.on('request', (request) => {
-      if (request.url().includes('/tutor/course/read')) isRead = true;
-    });
+    // the reading is sent anyway: the API refuses it and records the refusal
+    await page.route('**/tutor/course/read', (route) =>
+      route.fulfill({
+        status: 403,
+        json: { detail: { code: 'GUEST_QUOTA_EXCEEDED', feature: 'syllabus', retry_after: 3600 } }
+      })
+    );
     await page.goto('/tutor');
     await page.getByTestId('option-existing').click();
     await page.getByTestId('course-file-input').setInputFiles(syllabusFile);
+    const read = page.waitForRequest('**/tutor/course/read');
     await page.getByTestId('read-course-button').click();
 
+    await read;
     await expect(page.getByTestId('signup-prompt')).toContainText('syllabus gratuit du jour');
-    expect(isRead).toBe(false);
   });
 });
