@@ -262,6 +262,17 @@ export const fr = {
     aboutTitle: 'À propos de WeLearn',
     aboutDescription:
       'WeLearn est une plateforme qui s’appuie sur l’intelligence artificielle pour aider les enseignant·es à intégrer la durabilité dans leurs cours. Elle repose sur une sélection de ressources ouvertes et fiables liées aux Objectifs de développement durable (ODD), qui alimentent des outils pédagogiques concrets : recherche, assistant questions-réponses, conception de syllabus et micro-learning.',
+    environmentalTitle: 'Un impact environnemental contrôlé',
+    environmentalDescription_1:
+      'WeLearn utilise les technologies d’IA générative uniquement quand cela est nécessaire. Nous portons une attention particulière à choisir des grands modèles de langage ouverts, dont les tailles et les caractéristiques sont adaptées à nos besoins.',
+    environmentalDescription_2:
+      'Pour une conversation de taille moyenne avec notre assistant virtuel, la consommation électrique est estimée* à 1.66 Wh tandis que l’empreinte carbone associée est estimée à 0.0998 gCO2eq, ce qui est significativement faible par rapport aux agents conversationnels classiques.',
+    environmentalDisclaimer:
+      '* Les estimations et comparaisons sont basées sur les travaux d’{ecologits}.',
+    electricityByModelAlt:
+      'Consommation d’électricité par tâche et par modèle d’IA, en wattheures.',
+    carbonFootprintByModelAlt:
+      'Empreinte carbone par tâche et par modèle d’IA, en grammes équivalent CO2.',
     partnership:
       'WeLearn est développé par le Learning Planet Institute dans le cadre du projet TEDS (« Transition écologique pour un développement soutenable »), porté conjointement avec la Fondation UVED et CY Cergy Paris Université. TEDS est financé par l’Agence nationale de la recherche au titre de France 2030 et de l’appel à projets\u00a0« Nouveaux cursus à l’université » (référence ANR-17-NCUN-0016).',
     horizontal: {

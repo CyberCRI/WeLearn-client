@@ -257,6 +257,15 @@ export const en = {
     aboutTitle: 'About WeLearn',
     aboutDescription:
       'WeLearn is an AI-powered platform that helps educators bring sustainability into their teaching. It draws on a curated collection of open, reliable resources linked to the Sustainable Development Goals (SDGs) and uses them to power practical teaching tools: search, a Q&A assistant, syllabus design, and micro-learning.',
+    environmentalTitle: 'A controlled environmental impact',
+    environmentalDescription_1:
+      'WeLearn uses generative AI technologies only when necessary. We take care to choose open large language models whose sizes and characteristics are suited to our needs.',
+    environmentalDescription_2:
+      'For an average-length conversation with our virtual assistant, electricity consumption is estimated at 1.66 Wh, while the associated carbon footprint is estimated at 0.0998 gCO2eq, which is significantly low compared with conventional conversational agents.',
+    environmentalDisclaimer: '* Estimates and comparisons are based on the work of {ecologits}.',
+    electricityByModelAlt: 'Electricity use per task by AI model, in watt-hours.',
+    carbonFootprintByModelAlt:
+      'Carbon footprint per task by AI model, in grams of carbon dioxide equivalent.',
     partnership:
       'WeLearn is developed by the Learning Planet Institute as part of the TEDS project (“Ecological Transition for Sustainable Development”), jointly led with the UVED Foundation and CY Cergy Paris University. TEDS is funded by the French National Research Agency under France 2030 and the “New University Curricula” call for projects (ref. ANR-17-NCUN-0016).',
     horizontal: {

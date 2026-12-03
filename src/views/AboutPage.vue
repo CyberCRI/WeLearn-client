@@ -123,6 +123,42 @@ const sourcesStore = useSourcesStore();
         </div>
       </div>
     </div>
+
+    <div class="section">
+      <div class="description mx-auto">
+        <h2 class="subtitle has-text-weight-bold mb-2">
+          {{ $t('landing.environmentalTitle') }}
+        </h2>
+        <p class="subtitle is-size-6">
+          {{ $t('landing.environmentalDescription_1') }}
+        </p>
+        <p class="subtitle is-size-6">
+          {{ $t('landing.environmentalDescription_2') }}
+        </p>
+        <i18n-t
+          keypath="landing.environmentalDisclaimer"
+          tag="p"
+          class="subtitle is-size-6 disclaimer"
+        >
+          <template #ecologits>
+            <a href="https://ecologits.ai/" target="_blank" rel="noopener noreferrer">EcoLogits</a>
+          </template>
+        </i18n-t>
+        <div class="environmental-impact-charts">
+          <img
+            class="environmental-impact-chart"
+            src="@/assets/electricity-by-model-wh.png"
+            :alt="$t('landing.electricityByModelAlt')"
+          />
+          <img
+            class="environmental-impact-chart"
+            src="@/assets/carbon-footprint-by-model-gco2eq.png"
+            :alt="$t('landing.carbonFootprintByModelAlt')"
+          />
+        </div>
+      </div>
+    </div>
+
     <div class="section px-6 pb-6">
       <div class="bottom-section">
         <div>
@@ -244,9 +280,31 @@ const sourcesStore = useSourcesStore();
   margin: auto;
 }
 
+.environmental-impact-charts {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  width: 90%;
+  margin: 1.5rem auto 0;
+}
+
+.environmental-impact-chart {
+  display: block;
+  flex: 0 1 auto;
+  width: 100%;
+  max-width: 723px;
+  height: auto;
+}
+
 .description {
   width: 40%;
   border-bottom: 1px solid #e0e0e0;
+}
+
+.disclaimer {
+  font-style: italic;
 }
 
 .call-to-action {
