@@ -41,7 +41,7 @@ CI (`.github/workflows/ci.yml`) runs `yarn lint:check`, `yarn format:check`, `ya
 - Vue 3 `<script setup lang="ts">` everywhere. No Options API.
 - Pinia **setup stores** (`defineStore('name', () => { ... return {...} })`).
 - vue-router 4, vue-i18n 11 (`legacy: false`), axios, keycloak-js.
-- Styling: **Bulma 1.0 from the CDN** (`index.html`) plus design tokens in `src/assets/base.css` (`--neutral-*`, `--lpi-*`, `--primary-*`). Use Bulma classes and those CSS variables. Don't add hard-coded colors or a new CSS framework. Component styles are `<style scoped>`.
+- Styling: **Bulma 1.0** (npm `bulma`, imported first in `src/main.ts` so `base.css` can override its variables; no CDN, which would give the visitor's IP to a third party) plus design tokens in `src/assets/base.css` (`--neutral-*`, `--lpi-*`, `--primary-*`). Use Bulma classes and those CSS variables. Don't add hard-coded colors or a new CSS framework. Component styles are `<style scoped>`.
 - Title/subtitle spacing: one app-wide rule in `src/assets/base.css` spaces a `.title` and the `.subtitle` right under it. Don't add `mt-*`/`mb-*` helpers, `is-spaced` or scoped margins to that pair, and don't put the pair in a container whose `gap` would split it.
 - Path alias: `@/` → `src/`.
 - Prettier: 2 spaces, single quotes, `printWidth: 100`, no trailing commas.
