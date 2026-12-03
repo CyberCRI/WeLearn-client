@@ -90,7 +90,7 @@ jobs:
         VITE_KEYCLOAK_URL=$DOCKER_INJECT_VITE_KEYCLOAK_URL
         VITE_KEYCLOAK_REALM=$DOCKER_INJECT_VITE_KEYCLOAK_REALM
         VITE_KEYCLOAK_CLIENT_ID=$DOCKER_INJECT_VITE_KEYCLOAK_CLIENT_ID
-        APP_VERSION=${{github.ref_type == 'tag' && github.ref_name || github.sha }}
+        APP_VERSION=${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
         APP_COMMIT=${{ github.sha }}
     secrets:
       registry-username: ${{ secrets.DOCKER_PROD_USERNAME }}

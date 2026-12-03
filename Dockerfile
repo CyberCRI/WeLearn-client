@@ -7,8 +7,6 @@ ARG VITE_MIXPANEL_TOKEN
 ARG VITE_KEYCLOAK_URL
 ARG VITE_KEYCLOAK_REALM
 ARG VITE_KEYCLOAK_CLIENT_ID
-ARG APP_VERSION=dev
-ARG APP_COMMIT=unknown
 
 WORKDIR /app
 COPY package.json yarn.lock /app/
@@ -18,6 +16,9 @@ RUN yarn install --pure-lockfile --non-interactive &&\
 
 COPY . .
 RUN yarn build-only
+# declared after the install: a new commit must not invalidate the cached yarn install
+ARG APP_VERSION=dev
+ARG APP_COMMIT=unknown
 RUN printf '{"version":"%s", "commit":"%s"}\n' "$APP_VERSION" "$APP_COMMIT" > dist/version.json
 
 FROM nginx:1.25.2-alpine
