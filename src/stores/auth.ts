@@ -11,6 +11,7 @@ import { clearFromStorage, getFromStorage, saveToStorage } from '@/utils/storage
 import { resetAnalytics, track } from '@/utils/analytics';
 import type { ApiRequestBody, ApiResponse } from '@/types/api';
 import type { SignupPromptReason, UniversityRequestData, UserRegisterData } from '@/types';
+import { isSupportedLocale } from '@/localisation/locale';
 
 // set before the keycloak redirect, so init() knows it comes back from a login and not a reload
 const LOGIN_PENDING_KEY = 'loginPending';
@@ -131,7 +132,7 @@ export const useAuthStore = defineStore('auth', () => {
   // would bring back an older language than the one picked in the app
   function applyKeycloakLocale(): void {
     const kcLocale = keycloak.idTokenParsed?.locale;
-    if (kcLocale === 'en' || kcLocale === 'fr') {
+    if (isSupportedLocale(kcLocale)) {
       i18n.global.locale.value = kcLocale;
       localStorage.setItem('language', kcLocale);
     }
