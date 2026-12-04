@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { Document } from '@/types';
 import Card from '@/components/CardComponent.vue';
 import SimpleCard from '@/components/CardSimpleComponent.vue';
@@ -9,6 +10,7 @@ import { useBookmarksStore } from '@/stores/bookmarks';
 import ModalWrapper from '@/components/ModalWrapper.vue';
 import LineIcon from '@/components/icons/LineIcon.vue';
 import i18n from '@/localisation/i18n';
+import { errorMessageKey } from '@/utils/apiErrors';
 
 const sourcesStore = useSourcesStore();
 const metricsStore = useMetricsStore();
@@ -31,6 +33,7 @@ const props = defineProps<{
   exportList?: Document[];
 }>();
 
+const errorKey = computed(() => errorMessageKey(props.errorCode));
 const Cards = {
   default: Card,
   simple: SimpleCard
@@ -126,8 +129,8 @@ const ChosenCard = Cards[props.cardType || 'default'];
     <ToasterComponentVue
       v-if="isSourcesError"
       level="error"
-      :title="$t(`error.${errorCode}.title`)"
-      :description="$t(`error.${errorCode}.description`)"
+      :title="$t(`${errorKey}.title`)"
+      :description="$t(`${errorKey}.description`)"
     />
   </div>
 </template>
