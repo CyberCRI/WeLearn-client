@@ -3,6 +3,7 @@ import {
   apiErrorCode,
   apiErrorDetail,
   apiRetryAfter,
+  errorMessageKey,
   isAborted,
   isAccountRequired,
   isRateLimited,
@@ -86,5 +87,23 @@ describe('isThreadNotFound', () => {
     expect(isThreadNotFound(error(404, 'OTHER'))).toBe(false);
     expect(isThreadNotFound(error(500, 'THREAD_NOT_FOUND'))).toBe(false);
     expect(isThreadNotFound(new Error('network'))).toBe(false);
+  });
+});
+
+describe('errorMessageKey', () => {
+  it('returns the message key of a known error code', () => {
+    expect(errorMessageKey('COLL_NOT_FOUND')).toBe('error.COLL_NOT_FOUND');
+  });
+
+  it('falls back to the unknown error for a code with no message', () => {
+    expect(errorMessageKey('NOT_A_REAL_CODE')).toBe('error.UNKNOWN_ERROR');
+  });
+
+  it('falls back to the unknown error for an empty code', () => {
+    expect(errorMessageKey('')).toBe('error.UNKNOWN_ERROR');
+  });
+
+  it('falls back to the unknown error when there is no code', () => {
+    expect(errorMessageKey(undefined)).toBe('error.UNKNOWN_ERROR');
   });
 });

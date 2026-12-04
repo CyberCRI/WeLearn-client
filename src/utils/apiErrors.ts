@@ -1,4 +1,14 @@
 import axios from 'axios';
+import i18n from '@/localisation/i18n';
+
+const UNKNOWN_ERROR_KEY = 'error.UNKNOWN_ERROR';
+
+export const errorMessageKey = (errorCode: string | undefined) => {
+  if (!errorCode) return UNKNOWN_ERROR_KEY;
+  const errorKey = `error.${errorCode}`;
+
+  return i18n.global.te(`${errorKey}.title`) ? errorKey : UNKNOWN_ERROR_KEY;
+};
 
 // the `detail` of an API error. Axios errors and fetchStream's StreamResponseError share
 // `error.response.data`; domain errors answer { detail: { message, code, ... } }
