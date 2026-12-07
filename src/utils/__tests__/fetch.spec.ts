@@ -11,6 +11,7 @@ import {
   exportBibliography,
   fetchStream,
   getBookmarks,
+  getChatThreadDocs,
   getSDGsFromQuery,
   getSearch,
   postBookmark,
@@ -224,6 +225,16 @@ describe('fetch helpers', () => {
 
       expect(http.delete).toHaveBeenCalledWith('/qna/chat/threads/a%2Fb', undefined);
       expect(response.data).toEqual({ thread_id: 'a/b' });
+    });
+
+    it('gets the documents of a thread, its id encoded in the url', async () => {
+      const body = { thread_id: 'a/b', docs: [{ id: 'doc-1' }] };
+      vi.spyOn(http, 'get').mockResolvedValue({ status: 200, data: body });
+
+      const response = await getChatThreadDocs('a/b');
+
+      expect(http.get).toHaveBeenCalledWith('/qna/chat/threads/a%2Fb/docs');
+      expect(response).toEqual(body);
     });
   });
 });
