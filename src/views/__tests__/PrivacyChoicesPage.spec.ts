@@ -143,7 +143,8 @@ describe('PrivacyChoicesPage', () => {
 
   it('says when the API choices can not be loaded', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.mocked(getConsents).mockRejectedValue(new Error('down'));
+    // an answer from the api: an error without one counts as rate limited, and is tried again
+    vi.mocked(getConsents).mockRejectedValue({ response: { status: 500 } });
 
     const wrapper = await mountPage();
 

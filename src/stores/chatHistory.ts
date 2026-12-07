@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, ref, type Ref } from 'vue';
 import type { ChatThread } from '@/types';
 import { deleteChatThread, getChatThreads } from '@/utils/fetch';
-import { isThreadNotFound } from '@/utils/apiErrors';
+import { isThreadNotFound, retryOnceIfRateLimited } from '@/utils/apiErrors';
 import { parseApiDate } from '@/utils/time';
 
 // the api keeps the first question as the title, on one line and cut to this length
@@ -34,7 +34,8 @@ export const useChatHistoryStore = defineStore('chatHistory', () => {
     isLoading.value = true;
     hasLoadError.value = false;
     try {
-      const response = await getChatThreads();
+      // the list loads with the rest of the boot, which a login pushes over the api's rate limit
+      const response = await retryOnceIfRateLimited(getChatThreads);
       threadsList.value = response.threads;
     } catch (error) {
       hasLoadError.value = true;
