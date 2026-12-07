@@ -42,7 +42,11 @@ test.describe('Chat history', () => {
     await expect(rows(page).first()).toContainText('What is a circular economy?');
     await expect(rows(page).first()).toHaveClass(/is-current/);
 
-    // the first chat comes back from the api
+    // the first chat comes back from the api, with its sources: this tab still has them in memory
+    const docsAsked: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/docs')) docsAsked.push(request.url());
+    });
     const history = page.waitForRequest((request) =>
       request.url().includes('/qna/chat/history?thread_id=e2e-thread')
     );
@@ -54,6 +58,8 @@ test.describe('Chat history', () => {
     await history;
     await expect(page.getByTestId('chat-history-panel')).not.toHaveClass(/is-open/);
     await expect(messages(page).getByText('How do forests store carbon?')).toBeVisible();
+    await expect(page.getByText('Document one test')).toBeVisible();
+    expect(docsAsked).toEqual([]);
 
     // the other chat is deleted in the api, the open one stays
     await openHistory(page);

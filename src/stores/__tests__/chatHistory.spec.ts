@@ -79,13 +79,35 @@ describe('chat history store', () => {
 
     it('flags a load error', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.mocked(getChatThreads).mockRejectedValue(new Error('down'));
+      vi.mocked(getChatThreads).mockRejectedValue(apiError(500, 'INTERNAL_ERROR'));
       const store = useChatHistoryStore();
 
       await store.fetchThreads();
 
+      expect(getChatThreads).toHaveBeenCalledOnce();
       expect(store.hasLoadError).toBe(true);
       expect(store.isLoading).toBe(false);
+    });
+
+    // the api ingress's 429 after a login has no cors header: axios throws without a response
+    it('tries once more when the list is rate limited', async () => {
+      vi.mocked(getChatThreads)
+        .mockRejectedValueOnce(new Error('Network Error'))
+        .mockResolvedValueOnce({ threads: [OLDER] });
+      const store = useChatHistoryStore();
+
+      vi.useFakeTimers();
+      try {
+        const loading = store.fetchThreads();
+        await vi.runAllTimersAsync();
+        await loading;
+      } finally {
+        vi.useRealTimers();
+      }
+
+      expect(getChatThreads).toHaveBeenCalledTimes(2);
+      expect(store.threads.map(({ thread_id }) => thread_id)).toEqual(['older']);
+      expect(store.hasLoadError).toBe(false);
     });
   });
 

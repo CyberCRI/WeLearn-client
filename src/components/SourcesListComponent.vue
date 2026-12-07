@@ -8,6 +8,7 @@ import { useSourcesStore } from '@/stores/sources';
 import { useMetricsStore } from '@/stores/metrics';
 import { useBookmarksStore } from '@/stores/bookmarks';
 import ModalWrapper from '@/components/ModalWrapper.vue';
+import Loading from '@/components/LoadingComponent.vue';
 import LineIcon from '@/components/icons/LineIcon.vue';
 import i18n from '@/localisation/i18n';
 import { errorMessageKey } from '@/utils/apiErrors';
@@ -21,6 +22,8 @@ const props = defineProps<{
   sourcesList: Document[] | [];
   isSourcesError: boolean;
   isFetchingSources: boolean;
+  // the sources of a chat opened again, which come after its messages
+  isLoadingSources?: boolean;
   fetchingAnswer?: boolean;
   hideRefIndicator?: boolean;
   noResults?: boolean;
@@ -56,6 +59,11 @@ const ChosenCard = Cards[props.cardType || 'default'];
         }}
       </h2>
       <h2 v-else-if="fetchingAnswer">{{ $t('sourcesList.formulatingAnswer') }}</h2>
+      <Loading
+        v-if="isLoadingSources"
+        :label="$t('sourcesList.loading')"
+        data-testid="sources-loading"
+      />
     </div>
     <!-- results -->
 
