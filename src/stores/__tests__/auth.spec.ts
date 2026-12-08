@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useAuthStore } from '../auth';
+import { useChatStore } from '../chat';
 import i18n from '@/localisation/i18n';
 import { basePostAxios } from '@/utils/fetch';
 import { resetAnalytics, track } from '@/utils/analytics';
@@ -80,8 +81,8 @@ describe('auth store', () => {
   });
 
   describe('init', () => {
-    it('skips keycloak outside dev and staging', async () => {
-      env.name = 'prod';
+    it('skips keycloak in the test build', async () => {
+      env.name = 'test';
       const store = useAuthStore();
 
       expect(store.shouldAuthenticate).toBe(false);
@@ -209,7 +210,7 @@ describe('auth store', () => {
     });
 
     it('is never a guest where auth is off', () => {
-      env.name = 'prod';
+      env.name = 'test';
 
       expect(useAuthStore().isGuest).toBe(false);
     });
@@ -271,6 +272,52 @@ describe('auth store', () => {
       await vi.runAllTimersAsync();
 
       expect(localStorage.getItem('sessionExpired')).toBe('true');
+    });
+  });
+
+  describe('access ended', () => {
+    it('tells the user once they are back from the logout', async () => {
+      localStorage.setItem('accessEnded', 'true');
+      keycloak.init.mockResolvedValue(false);
+      const store = useAuthStore();
+
+      await store.init();
+
+      expect(store.isAccessEnded).toBe(true);
+      expect(store.isSessionExpired).toBe(false);
+      expect(localStorage.getItem('accessEnded')).toBeNull();
+
+      store.closeAccessEnded();
+      expect(store.isAccessEnded).toBe(false);
+    });
+
+    it('says nothing when the user is logged in again', async () => {
+      localStorage.setItem('accessEnded', 'true');
+      authenticate();
+      const store = useAuthStore();
+
+      await store.init();
+
+      expect(store.isAccessEnded).toBe(false);
+      expect(localStorage.getItem('accessEnded')).toBeNull();
+    });
+
+    it('remembers the reason across the keycloak redirect', async () => {
+      keycloak.authenticated = true;
+
+      await useAuthStore().logout({ isAccessEnded: true });
+
+      expect(localStorage.getItem('accessEnded')).toBe('true');
+      expect(localStorage.getItem('sessionExpired')).toBeNull();
+    });
+
+    it('drops the flag when the logout fails', async () => {
+      keycloak.authenticated = true;
+      keycloak.logout.mockRejectedValueOnce(new Error('network'));
+
+      await useAuthStore().logout({ isAccessEnded: true });
+
+      expect(localStorage.getItem('accessEnded')).toBeNull();
     });
   });
 
@@ -345,9 +392,9 @@ describe('auth store', () => {
       });
     });
 
-    it('logs out back to the app', () => {
+    it('logs out back to the app', async () => {
       keycloak.authenticated = true;
-      useAuthStore().logout();
+      await useAuthStore().logout();
 
       expect(keycloak.logout).toHaveBeenCalledWith({ redirectUri: window.location.origin });
       expect(track).toHaveBeenCalledWith('Logged Out', {});
@@ -364,9 +411,74 @@ describe('auth store', () => {
       expect(track).toHaveBeenCalledTimes(1);
     });
 
+    describe('the api session and the user data', () => {
+      const seedUser = () => {
+        localStorage.setItem('userId', JSON.stringify('user-1'));
+        localStorage.setItem('sessionId', JSON.stringify('session-1'));
+        localStorage.setItem('chat', JSON.stringify([{ role: 'user', content: 'q' }]));
+      };
+
+      it('ends the api session, then forgets the user, then leaves keycloak', async () => {
+        keycloak.authenticated = true;
+        seedUser();
+        const chat = useChatStore();
+        vi.mocked(basePostAxios).mockImplementation(async () => {
+          // the session id must still be there for the api to know which session to end
+          expect(localStorage.getItem('sessionId')).not.toBeNull();
+          return { data: { message: 'ok' } } as Awaited<ReturnType<typeof basePostAxios>>;
+        });
+        keycloak.logout.mockImplementation(async () => {
+          expect(chat.chatMessagesList).toEqual([]);
+          expect(localStorage.getItem('userId')).toBeNull();
+          expect(localStorage.getItem('sessionId')).toBeNull();
+        });
+
+        await useAuthStore().logout();
+
+        expect(basePostAxios).toHaveBeenCalledWith('/user/logout');
+        expect(keycloak.logout).toHaveBeenCalledOnce();
+      });
+
+      it('still forgets the user and leaves keycloak when the api logout fails', async () => {
+        keycloak.authenticated = true;
+        seedUser();
+        const chat = useChatStore();
+        vi.mocked(basePostAxios).mockRejectedValue(new Error('network'));
+
+        await useAuthStore().logout();
+
+        expect(console.error).toHaveBeenCalledWith('API logout failed:', expect.any(Error));
+        expect(chat.chatMessagesList).toEqual([]);
+        expect(localStorage.getItem('userId')).toBeNull();
+        expect(localStorage.getItem('sessionId')).toBeNull();
+        expect(keycloak.logout).toHaveBeenCalledWith({ redirectUri: window.location.origin });
+      });
+
+      it('does not loop when the api logout itself gets a 401', async () => {
+        keycloak.authenticated = true;
+        const store = useAuthStore();
+        // what the 401 interceptor does: log out again while the first logout is running
+        vi.mocked(basePostAxios).mockImplementation(async () => {
+          await store.logout({ isExpired: true });
+          throw new Error('401');
+        });
+
+        await store.logout();
+
+        expect(basePostAxios).toHaveBeenCalledOnce();
+        expect(keycloak.logout).toHaveBeenCalledOnce();
+      });
+    });
+
     it('does nothing for a guest or when keycloak was never initialised', async () => {
+      localStorage.setItem('userId', JSON.stringify('user-1'));
+      localStorage.setItem('sessionId', JSON.stringify('session-1'));
+
       await useAuthStore().logout();
 
+      expect(basePostAxios).not.toHaveBeenCalled();
+      expect(localStorage.getItem('userId')).not.toBeNull();
+      expect(localStorage.getItem('sessionId')).not.toBeNull();
       expect(keycloak.logout).not.toHaveBeenCalled();
       expect(track).not.toHaveBeenCalled();
       expect(resetAnalytics).not.toHaveBeenCalled();
@@ -410,6 +522,91 @@ describe('auth store', () => {
     });
   });
 
+  describe('requestUniversity', () => {
+    const data = { university: ' Université de Nantes ', city: 'Nantes ', email: ' ' };
+    type PostResponse = Awaited<ReturnType<typeof basePostAxios>>;
+
+    it('sends trimmed values, without an email when none is given', async () => {
+      vi.mocked(basePostAxios).mockResolvedValue({ data: { message: 'sent' } } as PostResponse);
+      const store = useAuthStore();
+
+      await store.requestUniversity(data);
+
+      expect(basePostAxios).toHaveBeenCalledWith('/user/university-request', {
+        university: 'Université de Nantes',
+        city: 'Nantes',
+        email: null,
+        locale: i18n.global.locale.value
+      });
+      expect(store.hasRequestedUniversity).toBe(true);
+      expect(store.universityRequestErrorCode).toBeNull();
+      expect(store.isRequestingUniversity).toBe(false);
+    });
+
+    it('sends the email when given', async () => {
+      vi.mocked(basePostAxios).mockResolvedValue({ data: { message: 'sent' } } as PostResponse);
+
+      await useAuthStore().requestUniversity({ ...data, email: ' ada@test.org ' });
+
+      expect(basePostAxios).toHaveBeenCalledWith(
+        '/user/university-request',
+        expect.objectContaining({ email: 'ada@test.org' })
+      );
+    });
+
+    it.each([
+      [429, 'RATE_LIMITED'],
+      [503, 'EMAIL_UNAVAILABLE'],
+      [500, 'EMAIL_DISABLED']
+    ])('keeps the API error code of a %i', async (status, code) => {
+      vi.mocked(basePostAxios).mockRejectedValue(
+        Object.assign(new Error('Request failed'), {
+          response: { status, data: { detail: { message: 'm', code } } }
+        })
+      );
+      const store = useAuthStore();
+
+      await store.requestUniversity(data);
+
+      expect(store.universityRequestErrorCode).toBe(code);
+      expect(store.hasRequestedUniversity).toBe(false);
+    });
+
+    it('maps an error without a code to UNKNOWN', async () => {
+      vi.mocked(basePostAxios).mockRejectedValue(new Error('Network Error'));
+      const store = useAuthStore();
+
+      await store.requestUniversity(data);
+
+      expect(store.universityRequestErrorCode).toBe('UNKNOWN');
+    });
+
+    it('ignores a second submit while the first is running', async () => {
+      let resolve!: (value: PostResponse) => void;
+      vi.mocked(basePostAxios).mockReturnValue(new Promise((r) => (resolve = r)));
+      const store = useAuthStore();
+
+      const first = store.requestUniversity(data);
+      await store.requestUniversity(data);
+      expect(store.isRequestingUniversity).toBe(true);
+      resolve({ data: { message: 'ok' } } as PostResponse);
+      await first;
+
+      expect(basePostAxios).toHaveBeenCalledOnce();
+    });
+
+    it('resets its state', async () => {
+      vi.mocked(basePostAxios).mockRejectedValue(new Error('Network Error'));
+      const store = useAuthStore();
+      await store.requestUniversity(data);
+
+      store.resetUniversityRequest();
+
+      expect(store.universityRequestErrorCode).toBeNull();
+      expect(store.hasRequestedUniversity).toBe(false);
+    });
+  });
+
   describe('register', () => {
     const data = { firstName: ' Ada ', lastName: 'Lovelace', email: ' ada@test.org ' };
     type PostResponse = Awaited<ReturnType<typeof basePostAxios>>;
@@ -430,11 +627,24 @@ describe('auth store', () => {
       expect(basePostAxios).toHaveBeenCalledWith('/user/signup', {
         email: 'ada@test.org',
         first_name: 'Ada',
-        last_name: 'Lovelace'
+        last_name: 'Lovelace',
+        locale: i18n.global.locale.value
       });
       expect(store.hasRegistered).toBe(true);
       expect(store.registerErrorCode).toBeNull();
       expect(store.isRegistering).toBe(false);
+    });
+
+    it('sends the app language, keycloak emails the user in it', async () => {
+      vi.mocked(basePostAxios).mockResolvedValue({ data: { message: 'm' } } as PostResponse);
+      i18n.global.locale.value = 'en';
+
+      await useAuthStore().register(data);
+
+      expect(basePostAxios).toHaveBeenCalledWith(
+        '/user/signup',
+        expect.objectContaining({ locale: 'en' })
+      );
     });
 
     it.each([

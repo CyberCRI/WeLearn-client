@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import ChatArea from '@/components/ChatArea.vue';
 import ChatBuble from '@/components/ChatBuble.vue';
 import ChatInput from '@/components/ChatInput.vue';
+import AiNotice from '@/components/AiNotice.vue';
 import ChatError from '@/components/ChatError.vue';
 import ChatEmptyContent from '@/components/ChatEmptyContent.vue';
 import ChatQueuesPills from '@/components/ChatQueuesPills.vue';
@@ -12,8 +13,21 @@ import DeleteButton from '@/components/DeleteButton.vue';
 import ModalComponent from '@/components/ModalComponent.vue';
 import GuestQuotaNotice from '@/components/GuestQuotaNotice.vue';
 import { track } from '@/utils/analytics';
+import ButtonComponent from '@/components/ButtonComponent.vue';
+import ChatHistoryPanel from '@/components/chat/ChatHistoryPanel.vue';
+import ClockIcon from '@/components/icons/ClockIcon.vue';
+import EditIcon from '@/components/icons/EditIcon.vue';
+import { useChatHistoryStore } from '@/stores/chatHistory';
+import { useFeatureFlipStore } from '@/stores/featureFlip';
+import { useChatHistory } from '@/composables/useChatHistory';
 
 const store = useChatStore();
+const historyStore = useChatHistoryStore();
+// with the history, "new conversation" replaces "clear chat": the chat stays in the list, and is
+// deleted from there
+const hasHistory = useFeatureFlipStore().isFeatureEnabled('chatHistory');
+const history = useChatHistory();
+const isHistoryOpen = ref(false);
 
 onMounted(() => store.getRandomQuestionNumber());
 
@@ -25,31 +39,66 @@ const scrollToSources = () =>
 
 const confirmClear = ref(false);
 const clearChat = () => {
-  store.$reset();
+  store.deleteCurrentChat();
   track('Chat Reset', {});
   confirmClear.value = false;
 };
 </script>
 <template>
   <div class="chat-template">
-    <div class="chat-toolbar" v-if="computedStatus !== CHAT_STATUS.EMPTY">
-      <DeleteButton :action="() => (confirmClear = true)" :delText="$t('clearChat')" />
+    <div v-if="hasHistory" class="chat-toolbar has-history">
+      <ButtonComponent
+        class="is-small"
+        :aria-label="$t('chatHistory.open')"
+        :aria-expanded="isHistoryOpen"
+        data-testid="chat-history-toggle"
+        @click="isHistoryOpen = !isHistoryOpen"
+      >
+        <span class="icon is-small"><ClockIcon /></span>
+        <span>{{ $t('chatHistory.title') }}</span>
+        <span v-if="historyStore.threads.length" class="tag is-rounded" data-testid="chat-count">
+          {{ historyStore.threads.length }}
+        </span>
+      </ButtonComponent>
+      <ButtonComponent
+        class="is-small"
+        :disabled="history.isLocked.value || computedStatus === CHAT_STATUS.EMPTY"
+        data-testid="chat-new"
+        @click="history.startNewChat"
+      >
+        <span class="icon is-small"><EditIcon /></span>
+        <span>{{ $t('chatHistory.newChat') }}</span>
+      </ButtonComponent>
+    </div>
+    <ChatHistoryPanel v-if="hasHistory" :isOpen="isHistoryOpen" @close="isHistoryOpen = false" />
+    <div class="chat-toolbar" v-else-if="computedStatus !== CHAT_STATUS.EMPTY">
+      <!-- disabled while an answer streams: one answer at a time, cleared once it is there -->
+      <DeleteButton
+        :action="() => (confirmClear = true)"
+        :delText="$t('clearChat')"
+        :disabled="store.isAnswering"
+      />
     </div>
     <!-- v-if: ModalComponent only reads isOpen on mount -->
     <ModalComponent
       v-if="confirmClear"
       isOpen
+      size="small"
       :title="$t('confirmClearChat')"
+      :message="$t('cannotBeUndone')"
       :onClose="() => (confirmClear = false)"
     >
       <template #actions>
-        <div class="buttons my-4">
-          <button class="button" @click="confirmClear = false">{{ $t('cancel') }}</button>
-          <button class="button is-danger" @click="clearChat">{{ $t('clearChat') }}</button>
-        </div>
+        <ButtonComponent isDiscreet @click="confirmClear = false">{{
+          $t('cancel')
+        }}</ButtonComponent>
+        <ButtonComponent class="is-danger is-light" @click="clearChat">
+          {{ $t('clearChat') }}
+        </ButtonComponent>
       </template>
     </ModalComponent>
-    <ChatArea :isEmpty="computedStatus === CHAT_STATUS.EMPTY">
+    <!-- a chat being loaded has nothing on screen yet: laid out like the empty chat -->
+    <ChatArea :isEmpty="[CHAT_STATUS.EMPTY, CHAT_STATUS.LOADING_THREAD].includes(computedStatus)">
       <template #message-list>
         <ChatEmptyContent
           :defaultMessages="[$t('defaultQueues[0]'), $t('defaultQueues[1]')]"
@@ -66,6 +115,13 @@ const clearChat = () => {
             :shouldDisable="computedStatus !== CHAT_STATUS.DONE"
           />
         </div>
+        <!-- until the history is in: the sources then load in the sources list -->
+        <Loading
+          v-if="computedStatus === CHAT_STATUS.LOADING_THREAD"
+          class="thread-loading"
+          :label="$t('loadingChat')"
+          data-testid="chat-loading-thread"
+        />
         <ChatError v-if="store.hasChatAnswerError" />
       </template>
       <template #loading>
@@ -112,6 +168,7 @@ const clearChat = () => {
         :action="(content: string) => store.onSendMessage(content)"
       />
     </div>
+    <AiNotice feature="chat" class="chat-ai-notice mt-2" />
     <GuestQuotaNotice feature="chat" class="quota-notice mt-2" />
   </div>
 </template>
@@ -133,6 +190,19 @@ const clearChat = () => {
   margin-bottom: 0.5rem;
 }
 
+/* a bar across the chat, its buttons lined up with the messages (80% wide): the messages scroll
+   under its border instead of running into the buttons */
+.chat-toolbar.has-history {
+  flex-shrink: 0;
+  width: 100%;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0;
+  padding: 0.5rem 10%;
+  border-bottom: 1px solid var(--neutral-15);
+  background-color: var(--neutral-0);
+}
+
 .trash-icon {
   color: var(--tertiary);
   height: 1.4em;
@@ -141,7 +211,8 @@ const clearChat = () => {
   }
 }
 
-.quota-notice {
+.quota-notice,
+.chat-ai-notice {
   width: 80%;
 }
 
@@ -167,6 +238,11 @@ const clearChat = () => {
   overflow-x: auto;
 }
 
+/* room for the dots to bounce */
+.thread-loading {
+  padding-top: 1rem;
+}
+
 .phone {
   display: none;
 
@@ -189,7 +265,8 @@ const clearChat = () => {
 }
 
 @media (max-width: 950px) {
-  .chat-toolbar {
+  .chat-toolbar,
+  .chat-toolbar.has-history {
     width: 100%;
     padding-inline: 0.5rem;
   }

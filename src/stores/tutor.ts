@@ -1,20 +1,25 @@
 import { defineStore } from 'pinia';
 import axios from 'axios';
-import { convertMarkdownToDocx, downloadDocx } from '@/utils/md-to-docx';
+import { exportSyllabus } from '@/utils/syllabusDownload';
 import _isequal from 'lodash.isequal';
-import { type Ref, ref } from 'vue';
-import { type Document, type TutorSearch, type TutorSyllabus } from '@/types';
+import { type Ref, computed, ref } from 'vue';
+import {
+  type CoursePath,
+  type Document,
+  type FileErrorReason,
+  type TutorSearch,
+  type TutorSyllabus
+} from '@/types';
+import { courseFileError } from '@/utils/courseFiles';
 import { basePostAxios } from '@/utils/fetch';
 import i18n from '@/localisation/i18n';
 import { track } from '@/utils/analytics';
-import { useAuthStore } from '@/stores/auth';
 import { useGuestQuotaStore } from '@/stores/guestQuota';
-import { clearFromStorage, getFromStorage, saveToStorage } from '@/utils/storage';
+import { useConnectionsStore } from '@/stores/connections';
+import { useCourseStore } from '@/stores/course';
+import { useSyllabusEvalStore } from '@/stores/syllabusEval';
 
 const MAX_FILES = 3;
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-// a guest's syllabus, kept through the keycloak redirect and downloaded once they are logged in
-const PENDING_SYLLABUS_KEY = 'pendingSyllabus';
 
 // the LLM sometimes writes a literal "\n" (backslash + n): inside a table cell it
 // means a line break (<br>), anywhere else a real new line
@@ -26,7 +31,8 @@ export const cleanSyllabus = (content: string) =>
     )
     .join('\n');
 
-export type FileErrorReason = 'BIG_FILE' | 'BAD_EXTENSION' | 'TOO_MANY_FILES';
+// the api may leave a slice without an id, then the document id tells sources apart
+export const sourceKey = (source: Document) => source.id ?? source.payload.document_id;
 
 export const useTutorStore = defineStore('tutor', () => {
   const tutorSearch: Ref<TutorSearch | undefined> = ref(undefined);
@@ -48,10 +54,14 @@ export const useTutorStore = defineStore('tutor', () => {
   const goNext = () => (step.value = step.value + 1);
   const setStep = (newStep: number) => (step.value = newStep);
 
+  // syllabus v2 (flag syllabusV2): the path chosen on "do you already have a course?"
+  const path: Ref<CoursePath | null> = ref(null);
+
   // ERROR STATES
   const shouldRetryAction: Ref<boolean> = ref(false);
   const hasSearchError: Ref<boolean> = ref(false);
   const reloadError: Ref<boolean> = ref(false);
+  const hasDownloadError: Ref<boolean> = ref(false);
   const fileError: Ref<{ state: boolean; reason: FileErrorReason | null }> = ref({
     state: false,
     reason: null
@@ -67,17 +77,18 @@ export const useTutorStore = defineStore('tutor', () => {
     return { signal: controller.signal };
   };
 
-  const isAllowedType = (file: File) =>
-    file.type === 'application/pdf' ||
-    file.type.startsWith('text/') ||
-    file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  // a response that comes back after the request was stopped (restart, cancel) must not
+  // refill the wizard: handled like an axios cancel
+  const throwIfAborted = (signal: AbortSignal) => {
+    if (signal.aborted) throw new axios.CanceledError();
+  };
 
   const addFiles = (files: FileList | File[]) => {
     let reason: FileErrorReason | null = null;
     const next = { ...newFilesToSearch.value };
     for (const file of Array.from(files)) {
-      if (file.size > MAX_FILE_SIZE) reason = 'BIG_FILE';
-      else if (!isAllowedType(file)) reason = 'BAD_EXTENSION';
+      const refused = courseFileError(file);
+      if (refused) reason = refused;
       else if (!next[file.name] && Object.keys(next).length >= MAX_FILES) reason = 'TOO_MANY_FILES';
       else next[file.name] = file;
     }
@@ -128,6 +139,7 @@ export const useTutorStore = defineStore('tutor', () => {
         signal
       }
     );
+    throwIfAborted(signal);
     if (resp.status === 204) {
       throw new Error('retry getFilesContent');
     }
@@ -153,11 +165,14 @@ export const useTutorStore = defineStore('tutor', () => {
         { summaries: summaries.value },
         { signal }
       );
+      throwIfAborted(signal);
       if (resp.status === 204) {
         shouldRetryAction.value = true;
         return;
       }
       tutorSearch.value = resp.data;
+      // the selection belongs to the previous result
+      selectedSources.value = [];
       hasSearchError.value = false;
       isLoading.value = false;
       setStep(3);
@@ -179,34 +194,34 @@ export const useTutorStore = defineStore('tutor', () => {
   };
 
   const appendSource = (source: Document) => {
-    const sourceExists =
-      selectedSources.value && selectedSources.value.some((s) => s.id === source.id);
+    const key = sourceKey(source);
+    const sourceExists = selectedSources.value.some((s) => sourceKey(s) === key);
     if (!sourceExists) {
       selectedSources.value.push(source);
     } else {
-      selectedSources.value = selectedSources.value.filter((s) => s.id !== source.id);
+      selectedSources.value = selectedSources.value.filter((s) => sourceKey(s) !== key);
     }
   };
 
-  const handleSummaryFiles = async () => {
-    // a guest who used their syllabus would upload files for nothing
-    if (!useGuestQuotaStore().checkQuota('syllabus')) return;
-
-    setStep(1);
+  // resolves true when the files did not change, so the later steps were kept as they are
+  const handleSummaryFiles = async (): Promise<boolean> => {
     reloadError.value = false;
-    selectedSources.value = [];
     const arg = Object.values(newFilesToSearch.value);
     if (!arg.length) {
       console.error('No files selected');
-      return;
+      return false;
     }
 
-    // same files as last time: keep the summaries the user may have edited
+    // same files as last time: keep the summaries, resources and syllabus the user may have
+    // edited, and only move on when the wizard is still on the documents step
     if (_isequal(searchedFiles.value, arg)) {
-      goNext();
-      return;
+      if (step.value === 1) goNext();
+      return true;
     }
 
+    // new files: everything found from the old ones is outdated
+    setStep(1);
+    selectedSources.value = [];
     tutorSearch.value = undefined;
     const startedAt = Date.now();
     try {
@@ -221,14 +236,24 @@ export const useTutorStore = defineStore('tutor', () => {
         totalSizeKb: Math.round(arg.reduce((total, file) => total + file.size, 0) / 1024)
       });
     } catch (error) {
-      if (axios.isCancel(error)) return;
+      if (axios.isCancel(error)) return false;
+      // past the guest's daily limit: the signup prompt is open, retrying won't help
+      if (useGuestQuotaStore().handleQuotaError(error)) {
+        isLoading.value = false;
+        return false;
+      }
       console.error('get files content did not work', error);
       shouldRetryAction.value = true;
       track('Tutor Step Failed', { step: 1, durationMs: Date.now() - startedAt });
     }
+    return false;
   };
 
   const restart = () => {
+    // a request still running would come back and refill the wizard
+    stopAction();
+    reloadError.value = false;
+    hasDownloadError.value = false;
     setStep(1);
 
     //reset all refs
@@ -248,9 +273,27 @@ export const useTutorStore = defineStore('tutor', () => {
     fileError.value = { state: false, reason: null };
   };
 
-  // with nothing selected, all found resources are used
-  const documentsToUse = () =>
-    selectedSources.value.length ? selectedSources.value : tutorSearch.value?.documents || [];
+  // something the user would lose by changing path
+  const hasStartedCourse = computed(
+    () =>
+      step.value > 1 ||
+      Object.keys(newFilesToSearch.value).length > 0 ||
+      !!(courseTitle.value || level.value || duration.value || description.value) ||
+      useCourseStore().hasStarted
+  );
+
+  const choosePath = (chosen: CoursePath) => {
+    path.value = chosen;
+    track('Syllabus Path Chosen', { path: chosen });
+  };
+
+  // back to the question: drops the work of the current path
+  const resetPath = () => {
+    restart();
+    useCourseStore().$reset();
+    useConnectionsStore().$reset();
+    path.value = null;
+  };
 
   const retrieveSyllabus = async (): Promise<boolean> => {
     const { signal } = startRequest();
@@ -260,7 +303,8 @@ export const useTutorStore = defineStore('tutor', () => {
         `/tutor/syllabus?lang=${syllabusLanguage.value}`,
         {
           ...tutorSearch.value,
-          documents: documentsToUse(),
+          // nothing selected = no WeLearn resources, only the uploaded files
+          documents: selectedSources.value,
           extracts: extracts.value,
           ...(courseTitle.value && { course_title: courseTitle.value }),
           ...(level.value && { level: level.value }),
@@ -269,23 +313,31 @@ export const useTutorStore = defineStore('tutor', () => {
         },
         { signal }
       );
+      throwIfAborted(signal);
 
       const data = resp.data as TutorSyllabus;
 
       //keep only the syllabus from pedagogical engineer
-      const syllabus = data.syllabus.filter(({ source }) =>
+      const syllabus = data.syllabus?.find(({ source }) =>
         source.toLowerCase().includes('pedagogicalengineeragent')
-      )[0];
-      syllabi.value = syllabus && { ...syllabus, content: cleanSyllabus(syllabus.content) };
+      );
+      // nothing to show is a failure: the user can retry and a guest keeps their syllabus
+      if (!syllabus?.content) throw new Error('No syllabus in the response');
+      syllabi.value = { ...syllabus, content: cleanSyllabus(syllabus.content) };
       isLoading.value = false;
       track('Tutor Step Completed', {
         step: 3,
         durationMs: Date.now() - startedAt,
-        sourcesCount: documentsToUse().length
+        sourcesCount: selectedSources.value.length
       });
       return true;
     } catch (error) {
       if (axios.isCancel(error)) return false;
+      // the guest used their syllabus of the day: the signup prompt is open, retrying won't help
+      if (useGuestQuotaStore().handleQuotaError(error)) {
+        isLoading.value = false;
+        return false;
+      }
       console.error('Error during syllabus retrieval:', error);
       track('Tutor Step Failed', { step: 3, durationMs: Date.now() - startedAt });
       shouldRetryAction.value = true;
@@ -301,11 +353,12 @@ export const useTutorStore = defineStore('tutor', () => {
       return;
     }
 
+    // counted by the API, which refuses it past the guest's quota and gives it back when the
+    // generation fails
     const guestQuota = useGuestQuotaStore();
-    if (!guestQuota.checkQuota('syllabus')) return;
-
-    if (await retrieveSyllabus()) {
-      guestQuota.consume('syllabus');
+    const isCreated = await retrieveSyllabus();
+    void guestQuota.refresh();
+    if (isCreated) {
       feedbackHistory.value = [];
       goNext();
     }
@@ -314,9 +367,13 @@ export const useTutorStore = defineStore('tutor', () => {
   // true = applied, false = failed, undefined = cancelled by the user
   const giveFeedback = async (feedback: string): Promise<boolean | undefined> => {
     if (!tutorSearch.value || !syllabi.value) {
-      throw new Error('Body is empty');
+      console.error('No syllabus to give feedback on');
+      return false;
     }
 
+    // a guest gets a few changes a day; past them the API refuses and undefined keeps the text
+    // without showing an error
+    const guestQuota = useGuestQuotaStore();
     const { signal } = startRequest();
 
     try {
@@ -331,6 +388,7 @@ export const useTutorStore = defineStore('tutor', () => {
         },
         { signal }
       );
+      throwIfAborted(signal);
 
       const syllabus = resp.data.syllabus[0];
       syllabi.value = { ...syllabus, content: cleanSyllabus(syllabus.content) };
@@ -339,49 +397,33 @@ export const useTutorStore = defineStore('tutor', () => {
       return true;
     } catch (error) {
       if (axios.isCancel(error)) return undefined;
+      if (guestQuota.handleQuotaError(error)) return undefined;
       console.error('Error during feedback submission:', error);
       track('Syllabus Feedback Sent', { feedbackLength: feedback.length, isApplied: false });
       return false;
     } finally {
-      isLoading.value = false;
+      // aborted: stopAction already stopped the loading, or a newer request is running
+      if (!signal.aborted) isLoading.value = false;
+      // counted by the API, which gives it back when the change fails
+      void guestQuota.refresh();
     }
   };
 
-  const downloadSyllabus = async (content: string) => {
-    const docxContent = await convertMarkdownToDocx(content);
-    downloadDocx(docxContent, 'syllabus.docx');
-    track('Syllabus Downloaded', {});
-    try {
-      await basePostAxios('/metric/syllabus_downloaded');
-    } catch (error) {
-      console.error('Error during metrics update:', error);
-    }
-  };
-
+  // a guest is asked to sign up first; the wizard itself is not restored after the login
+  // (uploaded files can't be stored), only the syllabus they asked for is downloaded
   const handleDownloadSyllabus = async () => {
     if (!syllabi.value || !syllabi.value.content) {
       console.error('No syllabi available for download');
       return;
     }
-
-    const authStore = useAuthStore();
-    if (authStore.isGuest) {
-      saveToStorage(PENDING_SYLLABUS_KEY, syllabi.value.content);
-      authStore.askToSignUp('download');
-      return;
-    }
-
-    await downloadSyllabus(syllabi.value.content);
-  };
-
-  // the wizard itself is not restored after the login (uploaded files can't be stored),
-  // only the syllabus the guest asked for is downloaded
-  const downloadPendingSyllabus = async () => {
-    const content: unknown = getFromStorage(PENDING_SYLLABUS_KEY);
-    if (useAuthStore().isGuest || typeof content !== 'string' || !content) return;
-
-    clearFromStorage(PENDING_SYLLABUS_KEY);
-    await downloadSyllabus(content);
+    hasDownloadError.value = false;
+    hasDownloadError.value = !(await exportSyllabus({
+      kind: 'markdown',
+      markdown: syllabi.value.content,
+      fileName: 'syllabus.docx',
+      appendix: null
+    }));
+    if (!hasDownloadError.value) useSyllabusEvalStore().offerPost();
   };
 
   const updateSyllabusInDB = async () => {
@@ -410,7 +452,12 @@ export const useTutorStore = defineStore('tutor', () => {
     removeFile,
     fileError,
     restart,
+    path,
+    hasStartedCourse,
+    choosePath,
+    resetPath,
     reloadError,
+    hasDownloadError,
     retrieveTutorSearch,
     tutorSearch,
     appendSource,
@@ -423,7 +470,6 @@ export const useTutorStore = defineStore('tutor', () => {
     giveFeedback,
     feedbackHistory,
     handleDownloadSyllabus,
-    downloadPendingSyllabus,
     courseTitle,
     selectedSources,
     level,

@@ -1,52 +1,66 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { clearFromStorage, getFromStorage, saveToStorage } from '@/utils/storage';
+import { apiErrorDetail } from '@/utils/apiErrors';
+import { getGuestQuota } from '@/utils/fetch';
+import { clearFromStorage } from '@/utils/storage';
+import type { ApiSchema } from '@/types/api';
 import type { GuestQuotaFeature } from '@/types';
 
-// what a guest can do before being asked to create an account
-export const GUEST_LIMITS: Record<GuestQuotaFeature, number> = {
-  chat: 5,
-  syllabus: 1
-};
+const SIGNUP_REASONS = {
+  chat: 'chatLimit',
+  syllabus: 'syllabusLimit',
+  feedback: 'feedbackLimit',
+  files: 'filesLimit',
+  adaptation: 'adaptationLimit'
+} as const;
 
-const STORAGE_KEY = 'guestUsage';
-const SIGNUP_REASONS = { chat: 'chatLimit', syllabus: 'syllabusLimit' } as const;
+// the browser counter used before the API counted the quota: nothing reads it anymore
+const LEGACY_STORAGE_KEY = 'guestUsage';
 
-const emptyUsage = (): Record<GuestQuotaFeature, number> => ({ chat: 0, syllabus: 0 });
+const isGuestQuotaFeature = (value: unknown): value is GuestQuotaFeature =>
+  typeof value === 'string' && value in SIGNUP_REASONS;
 
-// counted in the browser only, clearing the storage resets it. the API has no quota yet
-// (see guest-access-api-next-steps.md), this is a nudge to sign up, not a cost protection
+// the API counts what a guest can do per day (per anonymous user, sliding 24h window) and
+// answers 403 GUEST_QUOTA_EXCEEDED past it. it alone decides: a request is always sent, so each
+// refusal is recorded (grafana guest_limit_hits_daily). this store shows what is left and opens
+// the signup prompt when the API refuses
 export const useGuestQuotaStore = defineStore('guestQuota', () => {
-  const usage = ref<Record<GuestQuotaFeature, number>>({
-    ...emptyUsage(),
-    ...getFromStorage(STORAGE_KEY)
-  });
+  const quota = ref<ApiSchema<'GuestQuotaResponse'> | null>(null);
+  clearFromStorage(LEGACY_STORAGE_KEY);
 
-  const remaining = (feature: GuestQuotaFeature) =>
-    Math.max(0, GUEST_LIMITS[feature] - usage.value[feature]);
-
-  // logged-in users and environments without auth have no limit
-  const canUse = (feature: GuestQuotaFeature) => !useAuthStore().isGuest || remaining(feature) > 0;
-
-  // true when the guest can go on, otherwise opens the signup prompt
-  const checkQuota = (feature: GuestQuotaFeature) => {
-    if (canUse(feature)) return true;
-    useAuthStore().askToSignUp(SIGNUP_REASONS[feature]);
-    return false;
+  // call once the session exists, and after each question or syllabus of a guest
+  const refresh = async () => {
+    if (!useAuthStore().isGuest) {
+      quota.value = null;
+      return;
+    }
+    try {
+      quota.value = await getGuestQuota();
+    } catch (error) {
+      console.error('Failed to fetch the guest quota:', error);
+    }
   };
 
-  // call once the action succeeded, so a failed request does not use the quota
-  const consume = (feature: GuestQuotaFeature) => {
-    if (!useAuthStore().isGuest) return;
-    usage.value[feature] += 1;
-    saveToStorage(STORAGE_KEY, usage.value);
+  // undefined while unknown (not loaded, not a guest)
+  const remaining = (feature: GuestQuotaFeature) => quota.value?.[feature]?.remaining;
+  const limit = (feature: GuestQuotaFeature) => quota.value?.[feature]?.limit;
+
+  // true when the API refused a guest past their quota: the signup prompt is then open
+  const handleQuotaError = (error: unknown): boolean => {
+    const detail = apiErrorDetail(error);
+    if (detail?.code !== 'GUEST_QUOTA_EXCEEDED' || !isGuestQuotaFeature(detail.feature)) {
+      return false;
+    }
+    const featureQuota = quota.value?.[detail.feature];
+    if (featureQuota) featureQuota.remaining = 0;
+    useAuthStore().askToSignUp(SIGNUP_REASONS[detail.feature]);
+    return true;
   };
 
   const $reset = () => {
-    usage.value = emptyUsage();
-    clearFromStorage(STORAGE_KEY);
+    quota.value = null;
   };
 
-  return { usage, remaining, canUse, checkQuota, consume, $reset };
+  return { quota, remaining, limit, refresh, handleQuotaError, $reset };
 });

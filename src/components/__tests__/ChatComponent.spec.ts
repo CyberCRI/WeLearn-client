@@ -5,6 +5,11 @@ import ChatComponent from '@/components/ChatComponent.vue';
 import ChatInput from '@/components/ChatInput.vue';
 import ChatEmptyContent from '@/components/ChatEmptyContent.vue';
 import { useChatStore, CHAT_STATUS } from '@/stores/chat';
+import { useChatHistoryStore } from '@/stores/chatHistory';
+import { useFeatureFlipStore } from '@/stores/featureFlip';
+import { track } from '@/utils/analytics';
+
+vi.mock('@/utils/analytics', () => ({ track: vi.fn() }));
 
 const mountChat = () =>
   mount(ChatComponent, { global: { stubs: { ChatInput: true, ChatBuble: true } } });
@@ -19,11 +24,36 @@ describe('ChatComponent', () => {
     document.body.innerHTML = '';
   });
 
+  it('says the answers are written by an AI', () => {
+    const wrapper = mountChat();
+    expect(wrapper.find('[data-testid="ai-generated-notice"]').text()).toBe('aiNotice.chat');
+  });
+
+  it('says a chat is loading until its history is in', async () => {
+    const store = useChatStore();
+    store.chatStatus = CHAT_STATUS.LOADING_THREAD;
+    const wrapper = mountChat();
+
+    expect(wrapper.find('[data-testid="chat-loading-thread"]').text()).toContain('loadingChat');
+    expect(wrapper.findComponent(ChatEmptyContent).exists()).toBe(false);
+    expect(wrapper.find('.queues-wrapper').exists()).toBe(false);
+    // centred like the empty chat, not at the top under the toolbar
+    expect(wrapper.find('.chat-area-wrapper').classes()).toContain('empty-chat');
+
+    // the history is in, the sources still on their way: they load in the sources list
+    store.chatMessagesList = [{ role: 'user', content: 'hi' }];
+    store.chatStatus = CHAT_STATUS.DONE;
+    store.isLoadingSources = true;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-testid="chat-loading-thread"]').exists()).toBe(false);
+    expect(wrapper.find('.chat-area-wrapper').classes()).not.toContain('empty-chat');
+  });
+
   describe('sending a message', () => {
     let store: ReturnType<typeof useChatStore>;
     beforeEach(() => {
       store = useChatStore();
-      vi.spyOn(store, 'onSendMessage').mockResolvedValue(undefined);
+      vi.spyOn(store, 'onSendMessage').mockResolvedValue(true);
     });
 
     it('sends what is typed in the input', () => {
@@ -78,11 +108,21 @@ describe('ChatComponent', () => {
       expect(store.chatMessagesList).toHaveLength(1);
     });
 
-    it('resets the chat once confirmed', async () => {
-      const reset = vi.spyOn(store, '$reset');
+    it('cannot be cleared while an answer streams', async () => {
+      store.chatStatus = CHAT_STATUS.SEARCHED;
+      const wrapper = mountChat();
+      const button = wrapper.get('.chat-toolbar button');
+
+      expect(button.attributes()).toHaveProperty('disabled');
+      await button.trigger('click');
+      expect(wrapper.find('.modal').exists()).toBe(false);
+    });
+
+    it('deletes the chat once confirmed', async () => {
+      const deleteChat = vi.spyOn(store, 'deleteCurrentChat');
       const wrapper = await openConfirm();
       await wrapper.find('.modal .is-danger').trigger('click');
-      expect(reset).toHaveBeenCalledTimes(1);
+      expect(deleteChat).toHaveBeenCalledTimes(1);
       expect(store.chatMessagesList).toHaveLength(0);
       expect(wrapper.find('.modal').exists()).toBe(false);
     });
@@ -102,5 +142,69 @@ describe('ChatComponent', () => {
     const wrapper = mountChat();
     await wrapper.find('.sourcesListLink').trigger('click');
     expect(anchor.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' });
+  });
+
+  describe('with the chat history', () => {
+    let store: ReturnType<typeof useChatStore>;
+    beforeEach(() => {
+      vi.spyOn(useFeatureFlipStore(), 'isFeatureEnabled').mockImplementation(
+        (feature) => feature === 'chatHistory'
+      );
+      store = useChatStore();
+      store.chatStatus = CHAT_STATUS.DONE;
+      store.chatMessagesList = [{ role: 'user', content: 'hello' }];
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('offers the history and a new chat instead of clearing', () => {
+      const wrapper = mountChat();
+
+      expect(wrapper.find('[data-testid="chat-history-toggle"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="chat-new"]').exists()).toBe(true);
+      expect(wrapper.find('.delete-button').exists()).toBe(false);
+    });
+
+    it('opens and closes the history panel', async () => {
+      const wrapper = mountChat();
+      const toggle = wrapper.get('[data-testid="chat-history-toggle"]');
+      const panel = () => wrapper.get('[data-testid="chat-history-panel"]');
+
+      expect(panel().classes()).not.toContain('is-open');
+      await toggle.trigger('click');
+      expect(panel().classes()).toContain('is-open');
+      expect(toggle.attributes('aria-expanded')).toBe('true');
+      await wrapper.get('.history-scrim').trigger('click');
+      expect(panel().classes()).not.toContain('is-open');
+    });
+
+    it('counts the chats in the toggle', async () => {
+      useChatHistoryStore().touchThread('thread-1', 'q');
+      const wrapper = mountChat();
+
+      expect(wrapper.get('[data-testid="chat-count"]').text()).toBe('1');
+    });
+
+    it('starts a new chat without asking: the old one stays in the list', async () => {
+      const startNewChat = vi.spyOn(store, 'startNewChat');
+      const wrapper = mountChat();
+
+      await wrapper.get('[data-testid="chat-new"]').trigger('click');
+
+      expect(startNewChat).toHaveBeenCalledTimes(1);
+      expect(track).toHaveBeenCalledWith('Chat New', {});
+      expect(wrapper.find('.modal').exists()).toBe(false);
+    });
+
+    it('cannot start a new chat from an empty one or while an answer streams', () => {
+      for (const status of [CHAT_STATUS.EMPTY, CHAT_STATUS.SEARCHED]) {
+        store.chatStatus = status;
+        const wrapper = mountChat();
+        expect(wrapper.get('[data-testid="chat-new"]').attributes()).toHaveProperty('disabled');
+        wrapper.unmount();
+      }
+    });
   });
 });

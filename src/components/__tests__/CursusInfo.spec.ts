@@ -33,6 +33,29 @@ describe('CursusInfo', () => {
   afterEach(() => {
     Element.prototype.scrollIntoView = originalScrollIntoView;
     document.body.innerHTML = '';
+    localStorage.removeItem('featurePreview');
+  });
+
+  it('keeps the current texts while the syllabusV2 flag is off', () => {
+    const wrapper = mountInfo();
+    expect(wrapper.find('[data-testid="ai-notice"]').exists()).toBe(false);
+    expect(wrapper.find('h1').text()).toBe('tutor.documentsStep.title');
+    expect(wrapper.text()).toContain('tutor.documentsStep.description');
+    expect(wrapper.text()).toContain('tutor.documentsStep.hint');
+  });
+
+  it("invites the teacher's own syllabus when the flag is on", () => {
+    localStorage.setItem('featurePreview', JSON.stringify(['syllabusV2']));
+    const wrapper = mountInfo();
+    expect(wrapper.find('h1').text()).toBe('tutor.documentsStep.v2.title');
+    expect(wrapper.text()).toContain('tutor.documentsStep.v2.description');
+    expect(wrapper.text()).toContain('tutor.documentsStep.v2.hint');
+  });
+
+  it('says the files are sent for AI analysis when the flag is on', () => {
+    localStorage.setItem('featurePreview', JSON.stringify(['syllabusV2']));
+    const wrapper = mountInfo();
+    expect(wrapper.find('[data-testid="ai-notice"]').text()).toBe('tutor.documentsStep.aiNotice');
   });
 
   it('adds the picked files and clears the input so the same file can be picked again', async () => {
@@ -48,12 +71,16 @@ describe('CursusInfo', () => {
   it('highlights the dropzone while dragging and adds the dropped files', async () => {
     const wrapper = mountInfo();
     const dropzone = wrapper.find('.dropzone');
-    await dropzone.trigger('dragover');
+    await dropzone.trigger('dragenter');
     expect(dropzone.classes()).toContain('dragging');
+    // over a child of the zone: still highlighted
+    await dropzone.find('.browse').trigger('dragenter');
     await dropzone.trigger('dragleave');
+    expect(dropzone.classes()).toContain('dragging');
+    await dropzone.find('.browse').trigger('dragleave');
     expect(dropzone.classes()).not.toContain('dragging');
 
-    await dropzone.trigger('dragover');
+    await dropzone.trigger('dragenter');
     const file = new File(['c'], 'c.txt', { type: 'text/plain' });
     await dropzone.trigger('drop', { dataTransfer: { files: [file] } });
     expect(dropzone.classes()).not.toContain('dragging');

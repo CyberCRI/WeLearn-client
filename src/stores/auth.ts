@@ -4,16 +4,21 @@ import type { KeycloakProfile, KeycloakTokenParsed } from 'keycloak-js';
 import keycloak from '@/utils/keycloak';
 import i18n from '@/localisation/i18n';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
+// only used inside logout, so the cycle (auth → user → tutor/chat → auth) is safe at load time
+import { useUserStore } from '@/stores/user';
 import { basePostAxios } from '@/utils/fetch';
 import { clearFromStorage, getFromStorage, saveToStorage } from '@/utils/storage';
 import { resetAnalytics, track } from '@/utils/analytics';
 import type { ApiRequestBody, ApiResponse } from '@/types/api';
-import type { SignupPromptReason, UserRegisterData } from '@/types';
+import type { SignupPromptReason, UniversityRequestData, UserRegisterData } from '@/types';
+import { isSupportedLocale } from '@/localisation/locale';
 
 // set before the keycloak redirect, so init() knows it comes back from a login and not a reload
 const LOGIN_PENDING_KEY = 'loginPending';
 // set before a forced logout, so the app can say why once it is back from keycloak
 const SESSION_EXPIRED_KEY = 'sessionExpired';
+// same, after the API ended the access of a time-limited account (Google or email login)
+const ACCESS_ENDED_KEY = 'accessEnded';
 
 export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = ref(false);
@@ -31,7 +36,7 @@ export const useAuthStore = defineStore('auth', () => {
   const featureFlip = useFeatureFlipStore();
   const shouldAuthenticate = computed(() => featureFlip.isFeatureEnabled('auth'));
   // a guest can use the tools but not keep their work (bookmarks, downloads, exports).
-  // gated in the client only, the API does not check the token yet
+  // the API enforces it too where its GUEST_RESTRICTIONS_ENABLED flag is on
   const isGuest = computed(() => shouldAuthenticate.value && !isAuthenticated.value);
 
   // set when a guest hits something that needs an account, SignupPromptModal shows it
@@ -51,6 +56,13 @@ export const useAuthStore = defineStore('auth', () => {
 
   function closeSessionExpired(): void {
     isSessionExpired.value = false;
+  }
+
+  // true after the API answered 403 ACCESS_EXPIRED, AccessEndedModal shows it
+  const isAccessEnded = ref(false);
+
+  function closeAccessEnded(): void {
+    isAccessEnded.value = false;
   }
 
   async function init(): Promise<boolean> {
@@ -81,6 +93,8 @@ export const useAuthStore = defineStore('auth', () => {
       clearFromStorage(LOGIN_PENDING_KEY);
       isSessionExpired.value = !authenticated && getFromStorage(SESSION_EXPIRED_KEY) === true;
       clearFromStorage(SESSION_EXPIRED_KEY);
+      isAccessEnded.value = !authenticated && getFromStorage(ACCESS_ENDED_KEY) === true;
+      clearFromStorage(ACCESS_ENDED_KEY);
 
       if (authenticated) {
         syncToken();
@@ -118,7 +132,7 @@ export const useAuthStore = defineStore('auth', () => {
   // would bring back an older language than the one picked in the app
   function applyKeycloakLocale(): void {
     const kcLocale = keycloak.idTokenParsed?.locale;
-    if (kcLocale === 'en' || kcLocale === 'fr') {
+    if (isSupportedLocale(kcLocale)) {
       i18n.global.locale.value = kcLocale;
       localStorage.setItem('language', kcLocale);
     }
@@ -138,15 +152,30 @@ export const useAuthStore = defineStore('auth', () => {
 
   // a guest, or keycloak never initialised (auth off), has no session to end: keycloak-js
   // would throw on an uninitialised adapter
-  // isExpired: the app ends the session itself, not the user, so it explains why after the redirect.
-  // an options object, so a click event passed by `@click="logout"` can't turn it on
-  async function logout({ isExpired = false }: { isExpired?: boolean } = {}): Promise<void> {
+  // isExpired / isAccessEnded: the app ends the session itself, not the user, so it explains why
+  // after the redirect. an options object, so a click event passed by `@click="logout"` can't
+  // turn them on
+  async function logout({
+    isExpired = false,
+    isAccessEnded = false
+  }: { isExpired?: boolean; isAccessEnded?: boolean } = {}): Promise<void> {
     if (isLoggingOut || !keycloak.authenticated) return;
 
     isLoggingOut = true;
     if (isExpired) saveToStorage(SESSION_EXPIRED_KEY, true);
+    if (isAccessEnded) saveToStorage(ACCESS_ENDED_KEY, true);
     track('Logged Out', {});
     resetAnalytics();
+    // the api session must end too, or its cookie keeps the browser on the account user.
+    // a 401 here can't loop: isLoggingOut is already set
+    try {
+      await basePostAxios<ApiResponse<'/user/logout', 'post'>>('/user/logout');
+    } catch (error) {
+      // the ui is still emptied below, but the old cookie may map the browser to the account
+      // until it expires
+      console.error('API logout failed:', error);
+    }
+    useUserStore().forgetUser();
     try {
       await keycloak.logout({
         redirectUri: window.location.origin
@@ -154,6 +183,7 @@ export const useAuthStore = defineStore('auth', () => {
     } catch (error) {
       isLoggingOut = false;
       clearFromStorage(SESSION_EXPIRED_KEY);
+      clearFromStorage(ACCESS_ENDED_KEY);
       console.error('Keycloak logout failed:', error);
     }
   }
@@ -179,7 +209,10 @@ export const useAuthStore = defineStore('auth', () => {
     const body: ApiRequestBody<'/user/signup'> = {
       email: data.email.trim(),
       first_name: data.firstName.trim(),
-      last_name: data.lastName.trim()
+      last_name: data.lastName.trim(),
+      // keycloak sends the sign-up email in this language. it is the app language, which the
+      // ?lang= of the keycloak sign-up link sets when the user comes from the login page
+      locale: i18n.global.locale.value
     };
 
     try {
@@ -202,6 +235,44 @@ export const useAuthStore = defineStore('auth', () => {
     registerErrorCode.value = null;
   }
 
+  const isRequestingUniversity = ref(false);
+  const hasRequestedUniversity = ref(false);
+  const universityRequestErrorCode = ref<string | null>(null);
+
+  // the "Other" entry of the keycloak login's list of universities: the API emails the
+  // WeLearn team, with the person's email as reply-to when given
+  async function requestUniversity(data: UniversityRequestData): Promise<void> {
+    if (isRequestingUniversity.value) return;
+
+    isRequestingUniversity.value = true;
+    universityRequestErrorCode.value = null;
+    const body: ApiRequestBody<'/user/university-request'> = {
+      university: data.university.trim(),
+      city: data.city.trim(),
+      email: data.email.trim() || null,
+      locale: i18n.global.locale.value
+    };
+
+    try {
+      await basePostAxios<ApiResponse<'/user/university-request', 'post'>>(
+        '/user/university-request',
+        body
+      );
+      hasRequestedUniversity.value = true;
+    } catch (error: any) {
+      // RATE_LIMITED (429), EMAIL_UNAVAILABLE (503), EMAIL_DISABLED (500)
+      universityRequestErrorCode.value = error?.response?.data?.detail?.code ?? 'UNKNOWN';
+    } finally {
+      isRequestingUniversity.value = false;
+    }
+  }
+
+  function resetUniversityRequest(): void {
+    isRequestingUniversity.value = false;
+    hasRequestedUniversity.value = false;
+    universityRequestErrorCode.value = null;
+  }
+
   return {
     isAuthenticated,
     shouldAuthenticate,
@@ -211,6 +282,8 @@ export const useAuthStore = defineStore('auth', () => {
     closeSignupPrompt,
     isSessionExpired,
     closeSessionExpired,
+    isAccessEnded,
+    closeAccessEnded,
     user,
     token,
     tokenParsed,
@@ -224,6 +297,11 @@ export const useAuthStore = defineStore('auth', () => {
     hasRegistered,
     registerErrorCode,
     register,
-    resetRegister
+    resetRegister,
+    isRequestingUniversity,
+    hasRequestedUniversity,
+    universityRequestErrorCode,
+    requestUniversity,
+    resetUniversityRequest
   };
 });

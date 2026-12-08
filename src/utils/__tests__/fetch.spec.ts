@@ -6,10 +6,13 @@ import {
   baseGetAxios,
   basePostAxios,
   deleteAllBookmarks,
+  deleteAllChatThreads,
   deleteBookmark,
+  deleteChatThread,
   exportBibliography,
   fetchStream,
   getBookmarks,
+  getChatThreadDocs,
   getSDGsFromQuery,
   getSearch,
   postBookmark,
@@ -128,28 +131,31 @@ describe('fetch helpers', () => {
   });
 
   describe('getSDGsFromQuery', () => {
-    it('returns the codes of the 3 best predictions, best first', async () => {
-      vi.spyOn(axios, 'post').mockResolvedValue({
-        data: {
-          predictions: [
-            { prediction: 0.2, sdg: { code: '4' } },
-            { prediction: 0.9, sdg: { code: '13' } },
-            { prediction: 0.5, sdg: { code: '15' } },
-            { prediction: 0.7, sdg: { code: '6' } }
-          ]
-        }
-      });
+    it('asks the API, which applies the confidence threshold', async () => {
+      vi.spyOn(http, 'post').mockResolvedValue({ status: 200, data: { sdgs: [13, 6] } });
 
-      expect(await getSDGsFromQuery('forests and water')).toEqual(['13', '6', '15']);
-      expect(axios.post).toHaveBeenCalledWith(
-        'https://aurora-sdg.labs.vu.nl/classifier/classify/aurora-sdg-multi',
-        { text: 'forests and water' }
+      expect(await getSDGsFromQuery('forests and water')).toEqual([13, 6]);
+      expect(http.post).toHaveBeenCalledWith(
+        '/search/sdg_classify',
+        { query: 'forests and water' },
+        undefined
       );
     });
 
-    it('returns no sdg when the classifier fails', async () => {
+    it('never calls the classifier from the browser', async () => {
+      vi.spyOn(http, 'post').mockResolvedValue({ status: 200, data: { sdgs: [] } });
+      const directPost = vi.spyOn(axios, 'post');
+
+      await getSDGsFromQuery('forests and water');
+
+      expect(directPost).not.toHaveBeenCalled();
+    });
+
+    it('returns no sdg when the classifier is unavailable', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.spyOn(axios, 'post').mockRejectedValue(new Error('Network Error'));
+      vi.spyOn(http, 'post').mockRejectedValue({
+        response: { status: 503, data: { detail: { code: 'SDG_CLASSIFIER_UNAVAILABLE' } } }
+      });
 
       expect(await getSDGsFromQuery('forests and water')).toEqual([]);
     });
@@ -175,11 +181,7 @@ describe('fetch helpers', () => {
 
       await postBookmark('doc-1');
 
-      expect(http.post).toHaveBeenCalledWith(
-        '/user/bookmarks/:document_id?document_id=doc-1',
-        {},
-        undefined
-      );
+      expect(http.post).toHaveBeenCalledWith('/user/bookmarks/doc-1', {}, undefined);
     });
 
     it('deletes a bookmark', async () => {
@@ -187,7 +189,7 @@ describe('fetch helpers', () => {
 
       await deleteBookmark('doc-1');
 
-      expect(http.delete).toHaveBeenCalledWith('/user/bookmarks/:document_id?document_id=doc-1');
+      expect(http.delete).toHaveBeenCalledWith('/user/bookmarks/doc-1');
     });
 
     it('deletes every bookmark', async () => {
@@ -214,6 +216,35 @@ describe('fetch helpers', () => {
         undefined
       );
       expect(result.data).toEqual([{ id: 'doc-1' }]);
+    });
+  });
+  describe('chat threads', () => {
+    it('deletes a thread, its id encoded in the url', async () => {
+      vi.spyOn(http, 'delete').mockResolvedValue({ status: 200, data: { thread_id: 'a/b' } });
+
+      const response = await deleteChatThread('a/b');
+
+      expect(http.delete).toHaveBeenCalledWith('/qna/chat/threads/a%2Fb', undefined);
+      expect(response.data).toEqual({ thread_id: 'a/b' });
+    });
+
+    it('deletes all the chats of the user', async () => {
+      vi.spyOn(http, 'delete').mockResolvedValue({ status: 200, data: { deleted: 3 } });
+
+      const response = await deleteAllChatThreads();
+
+      expect(http.delete).toHaveBeenCalledWith('/qna/chat/threads', undefined);
+      expect(response.data).toEqual({ deleted: 3 });
+    });
+
+    it('gets the documents of a thread, its id encoded in the url', async () => {
+      const body = { thread_id: 'a/b', docs: [{ id: 'doc-1' }] };
+      vi.spyOn(http, 'get').mockResolvedValue({ status: 200, data: body });
+
+      const response = await getChatThreadDocs('a/b');
+
+      expect(http.get).toHaveBeenCalledWith('/qna/chat/threads/a%2Fb/docs');
+      expect(response).toEqual(body);
     });
   });
 });
@@ -339,6 +370,16 @@ describe('fetchStream', () => {
 
       expect(error.response.status).toBe(401);
       expect(logout).toHaveBeenCalledWith({ isExpired: true });
+    });
+
+    it('logs a signed-in user out when their time-limited access has ended', async () => {
+      keycloakMock.authenticated = true;
+      failWith(403, JSON.stringify({ detail: { message: 'ended', code: 'ACCESS_EXPIRED' } }));
+
+      const error = await fetchStream('/endpoint', { bodyContent: '{}' }).catch((e) => e);
+
+      expect(error.response.status).toBe(403);
+      expect(logout).toHaveBeenCalledWith({ isAccessEnded: true });
     });
 
     it('does not log a guest out on a 401', async () => {
