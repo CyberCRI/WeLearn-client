@@ -1,18 +1,29 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useRouter } from 'vue-router';
 import ButtonComponent from '@/components/ButtonComponent.vue';
 import LogoutIcon from '@/components/icons/LogoutIcon.vue';
 import UserIcon from '@/components/icons/UserIcon.vue';
 import LanguageSelector from '@/components/nav/LanguageSelector.vue';
 import { useAuth } from '@/composables/useAuth';
+import { useAccountAccessStore } from '@/stores/accountAccess';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
-import { useUserStore } from '@/stores/user';
+import { isValidEmail } from '@/utils/validation';
 
 const { isAuthenticated, user, userName, login, logout } = useAuth();
-const userStore = useUserStore();
+const router = useRouter();
 const isAnalyticsEnabled = useFeatureFlipStore().isFeatureEnabled('analytics');
 
-const email = computed(() => user.value?.email);
+// the email row shows the keycloak username when it is an email address (a university login can
+// send an identifier like "jdoe" instead), and the email claim otherwise
+const email = computed(() => {
+  const username = user.value?.username;
+  return username && isValidEmail(username) ? username : user.value?.email;
+});
+
+// only for a Google or email login, limited in time
+const { isLimited, accessUntilLabel, daysLeft } = storeToRefs(useAccountAccessStore());
 </script>
 
 <template>
@@ -31,6 +42,16 @@ const email = computed(() => user.value?.email);
         <dd data-testid="profile-name">{{ userName }}</dd>
         <dt class="has-text-weight-semibold">{{ $t('profile.email') }}</dt>
         <dd data-testid="profile-email">{{ email || $t('profile.notAvailable') }}</dd>
+        <template v-if="isLimited">
+          <dt class="has-text-weight-semibold">{{ $t('profile.access') }}</dt>
+          <dd data-testid="profile-access">
+            <span v-if="accessUntilLabel && daysLeft !== null">
+              {{ $t('profile.accessUntil', { date: accessUntilLabel, n: daysLeft }, daysLeft) }}
+            </span>
+            <span v-else>{{ $t('profile.accessTemporary') }}</span>
+            <p class="is-size-7 has-text-grey mt-1">{{ $t('profile.accessHint') }}</p>
+          </dd>
+        </template>
         <dt class="has-text-weight-semibold">{{ $t('profile.language') }}</dt>
         <dd><LanguageSelector /></dd>
         <template v-if="isAnalyticsEnabled">
@@ -39,7 +60,7 @@ const email = computed(() => user.value?.email);
             <ButtonComponent
               is-discreet
               data-testid="profile-consent-settings"
-              @click="userStore.reviewAnalyticsConsent"
+              @click="router.push({ name: 'privacyChoices' })"
             >
               {{ $t('consent.settings') }}
             </ButtonComponent>

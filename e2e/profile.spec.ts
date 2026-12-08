@@ -7,7 +7,7 @@ test.describe('profile', () => {
     test.use({ loggedIn: true });
 
     test('opens from the user menu', async ({ page }) => {
-      await page.getByTestId('user-menu').hover();
+      await page.getByTestId('user-menu-trigger').click();
       await page.getByTestId('user-menu-profile').click();
 
       await expect(page).toHaveURL(/\/profile/);
@@ -31,12 +31,32 @@ test.describe('profile', () => {
       await expect(page.getByRole('heading', { name: 'My profile' })).toBeVisible();
     });
 
-    test('manages cookies from the profile, not the footer', async ({ page }) => {
+    test('opens the privacy choices from the profile, not the footer', async ({ page }) => {
       await page.goto('/profile');
 
       await expect(page.getByTestId('consent-settings')).toHaveCount(0);
       await page.getByTestId('profile-consent-settings').click();
-      await expect(page.getByTestId('consent-banner')).toBeVisible();
+      await expect(page).toHaveURL(/\/mes-choix/);
+      await expect(page.getByTestId('choices-analytics')).toBeVisible();
+    });
+
+    test('tells a Google or email account once that its access is limited', async ({ page }) => {
+      await page.route('**/user/access', (route) =>
+        route.fulfill({ json: { limited: true, access_until: '2027-05-20', days_left: 184 } })
+      );
+      await page.goto('/profile');
+
+      const notice = page.getByTestId('limited-access');
+      await expect(notice).toContainText('compte personnel');
+      await page.getByTestId('limited-access-ok').click();
+      await expect(notice).toHaveCount(0);
+      await expect(page.getByTestId('profile-access')).toContainText(
+        "Jusqu'au 20 mai 2027 (184 jours restants)"
+      );
+
+      await page.reload();
+      await expect(page.getByTestId('profile-access')).toBeVisible();
+      await expect(notice).toHaveCount(0);
     });
 
     test('logs out', async ({ page, keycloak }) => {
@@ -45,7 +65,7 @@ test.describe('profile', () => {
       await page.getByTestId('profile-logout').click();
 
       // back home as a guest
-      await page.getByTestId('user-menu').hover();
+      await page.getByTestId('user-menu-trigger').click();
       await expect(page.getByTestId('user-menu-login')).toBeVisible();
       expect(keycloak.logoutCalls).toBe(1);
     });

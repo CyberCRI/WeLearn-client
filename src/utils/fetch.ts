@@ -1,5 +1,6 @@
-import axios, { type AxiosRequestConfig, type AxiosResponse } from 'axios';
-import http, { getAuthHeaders, handleUnauthorized } from './api';
+import type { AxiosRequestConfig, AxiosResponse } from 'axios';
+import http, { API_BASE, API_VERSION, getAuthHeaders, handleUnauthorized } from './api';
+import { apiErrorCode } from './apiErrors';
 import type { ApiRequestBody, ApiResponse } from '@/types/api';
 
 // pass the response type from `@/types/api`, e.g. baseGetAxios<ApiResponse<'/user/bookmarks'>>
@@ -48,26 +49,21 @@ export const baseDeleteAxios = async <T = any>(
   }
 };
 
-export const getSDGsFromQuery = async (query: string): Promise<string[]> => {
+// the API calls the classifier (VU Amsterdam), so it gets the text but not the user's IP or
+// browser. it keeps the 3 best SDGs above its confidence threshold, best first
+export const getSDGsFromQuery = async (
+  query: string
+): Promise<ApiResponse<'/search/sdg_classify', 'post'>['sdgs']> => {
   try {
-    // external classifier, not part of the WeLearn API contract
-    const result = await axios.post<{
-      predictions: { prediction: number; sdg: { code: string } }[];
-    }>(`https://aurora-sdg.labs.vu.nl/classifier/classify/aurora-sdg-multi`, {
-      text: query
-    });
+    const body: ApiRequestBody<'/search/sdg_classify'> = { query };
+    const result = await basePostAxios<ApiResponse<'/search/sdg_classify', 'post'>>(
+      '/search/sdg_classify',
+      body
+    );
 
-    if (!result) return [];
-
-    const sdgs = result.data.predictions
-      .sort((a, b) => b.prediction - a.prediction)
-      .slice(0, 3)
-      .map(({ sdg }) => sdg.code)
-      .filter((sdg) => Number(sdg) > 0.1);
-
-    return sdgs;
-  } catch (error) {
-    console.error(error);
+    return result.data.sdgs;
+  } catch {
+    // the sdgs are a hint next to the results: without them the search goes on
     return [];
   }
 };
@@ -89,8 +85,6 @@ export const getSearch = async (
   return result;
 };
 
-const API_BASE = import.meta.env.VITE_API_BASE;
-const API_VERSION = import.meta.env.VITE_API_VERSION || '/api/v1';
 const WL_API_KEY = import.meta.env.VITE_WL_API_KEY;
 
 // same shape as an AxiosError, so stores read `error.response.data.detail.code` the usual way
@@ -136,8 +130,9 @@ export const fetchStream = async (
 
   // an error body must never be streamed as the answer
   if (!response.ok) {
-    handleUnauthorized(response.status);
-    throw new StreamResponseError(response.status, await readErrorBody(response));
+    const error = new StreamResponseError(response.status, await readErrorBody(response));
+    handleUnauthorized(response.status, apiErrorCode(error));
+    throw error;
   }
 
   if (!response.body) throw new Error('Error fetching data');
@@ -146,15 +141,15 @@ export const fetchStream = async (
 };
 
 export const postBookmark = async (documentId: string) => {
-  const resp = await basePostAxios<ApiResponse<'/user/bookmarks/:document_id', 'post'>>(
-    `/user/bookmarks/:document_id?document_id=${documentId}`
+  const resp = await basePostAxios<ApiResponse<'/user/bookmarks/{document_id}', 'post'>>(
+    `/user/bookmarks/${documentId}`
   );
   return resp;
 };
 
 export const deleteBookmark = async (documentId: string) => {
-  const resp = await http.delete<ApiResponse<'/user/bookmarks/:document_id', 'delete'>>(
-    `/user/bookmarks/:document_id?document_id=${documentId}`
+  const resp = await http.delete<ApiResponse<'/user/bookmarks/{document_id}', 'delete'>>(
+    `/user/bookmarks/${documentId}`
   );
   return resp;
 };
@@ -162,6 +157,19 @@ export const deleteBookmark = async (documentId: string) => {
 export const deleteAllBookmarks = async () => {
   await http.delete(`/user/bookmarks`);
 };
+
+// the daily guest quotas left; `limited` is false for an account
+export const getGuestQuota = () =>
+  baseGetAxios<ApiResponse<'/user/guest_quota'>>('/user/guest_quota');
+
+export const getAccountAccess = () => baseGetAxios<ApiResponse<'/user/access'>>('/user/access');
+
+// the user's privacy choices in force, and whether this site collects research data now
+export const getConsents = () => baseGetAxios<ApiResponse<'/user/consents'>>('/user/consents');
+
+// each choice is recorded as proof, a refusal too
+export const postConsents = (body: ApiRequestBody<'/user/consents'>) =>
+  basePostAxios<ApiResponse<'/user/consents', 'post'>>('/user/consents', body);
 
 export const getBookmarks = async () => {
   const bookmarksIds = await baseGetAxios<ApiResponse<'/user/bookmarks'>>(`/user/bookmarks`);
@@ -172,6 +180,24 @@ export const getBookmarks = async () => {
   );
   return docsPayloads;
 };
+
+// the caller's chats, most recently used first (the api's first 50)
+export const getChatThreads = async () =>
+  baseGetAxios<ApiResponse<'/qna/chat/threads'>>('/qna/chat/threads');
+
+// 404 THREAD_NOT_FOUND when the thread is already gone or not the caller's
+export const deleteChatThread = async (threadId: string) =>
+  baseDeleteAxios<ApiResponse<'/qna/chat/threads/{thread_id}', 'delete'>>(
+    `/qna/chat/threads/${encodeURIComponent(threadId)}`
+  );
+
+export const deleteAllChatThreads = async () =>
+  baseDeleteAxios<ApiResponse<'/qna/chat/threads', 'delete'>>('/qna/chat/threads');
+
+export const getChatThreadDocs = async (threadId: string) =>
+  baseGetAxios<ApiResponse<'/qna/chat/threads/{thread_id}/docs'>>(
+    `/qna/chat/threads/${encodeURIComponent(threadId)}/docs`
+  );
 
 export const exportBibliography = async (documentsIds: string[]) => {
   if (!documentsIds.length) throw new Error('No document ids provided');

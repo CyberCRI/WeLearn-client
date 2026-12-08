@@ -5,8 +5,11 @@ import CardSimpleComponent from '@/components/CardSimpleComponent.vue';
 import Card from '@/components/CardComponent.vue';
 import ModalWrapper from '@/components/ModalWrapper.vue';
 import { useBookmarksStore } from '@/stores/bookmarks';
+import { sourceKey } from '@/stores/tutor';
+import { useSourcesStore } from '@/stores/sources';
+import { useFeatureFlipStore } from '@/stores/featureFlip';
 
-defineProps<{
+const props = defineProps<{
   sources?: Document[];
   searchError?: boolean;
   appendSource: (source: Document) => void;
@@ -15,6 +18,12 @@ defineProps<{
 }>();
 
 const bookmarks = useBookmarksStore();
+
+// by id, like the store's appendSource: the selection may hold other copies of the same documents
+const isSelected = (source: Document) =>
+  props.selectedSources.some((s) => sourceKey(s) === sourceKey(source));
+const sourcesStore = useSourcesStore();
+const isSyllabusV2 = useFeatureFlipStore().isFeatureEnabled('syllabusV2');
 </script>
 <template>
   <div class="wrapper">
@@ -23,16 +32,16 @@ const bookmarks = useBookmarksStore();
     </h1>
 
     <template v-if="sources && sources.length">
-      <p class="subtitle is-6 mt-2">{{ $t('tutor.resourcesStep.description') }}</p>
+      <p class="subtitle is-6">{{ $t('tutor.resourcesStep.description') }}</p>
       <div class="sources">
         <div
           class="source"
           role="checkbox"
           tabindex="0"
           v-for="source in sources"
-          :key="source.id ?? source.payload.document_id"
-          :aria-checked="selectedSources.includes(source)"
-          :class="{ selected: selectedSources.includes(source) }"
+          :key="sourceKey(source)"
+          :aria-checked="isSelected(source)"
+          :class="{ selected: isSelected(source) }"
           @click="appendSource(source)"
           @keydown.enter.space.prevent="appendSource(source)"
         >
@@ -42,45 +51,54 @@ const bookmarks = useBookmarksStore();
             class="check"
             tabindex="-1"
             aria-hidden="true"
-            :checked="selectedSources.includes(source)"
+            :checked="isSelected(source)"
           />
-          <CardSimpleComponent
-            :title="source.payload.document_title"
-            :corpus="source.payload.document_corpus"
-            :subCorpus="source.payload.document_sub_corpus"
-            :url="source.payload.document_url"
-            :details="source.payload.document_details"
-            :sdg="source.payload.document_sdg"
-            :toggleBookmark="() => bookmarks.toggleBookmark(source)"
-            :isBookmarked="bookmarks.isBookmarked(source.payload.document_id)"
-          >
-            <template #modal="scope">
-              <ModalWrapper
-                :key="`modal-${source.id}`"
-                :isOpen="scope.isOpen"
-                :onClose="scope.onClose"
-                @click.stop
-                @keydown.stop
-              >
-                <Card
-                  :key="`modal-card-${source.id}`"
-                  :title="source.payload.document_title"
-                  :description="source.payload.document_desc"
-                  :url="source.payload.document_url"
-                  :sdg="source.payload.document_sdg"
-                  :details="source.payload.document_details"
-                  :corpus="source.payload.document_corpus"
-                  :subCorpus="source.payload.document_sub_corpus"
-                  :score="source.score"
-                  :toggleBookmark="() => bookmarks.toggleBookmark(source)"
-                  :isBookmarked="bookmarks.isBookmarked(source.payload.document_id)"
-                  :slice="source.payload.slice_content"
-                  :externalId="source.payload.document_external_id"
-                  hasFullDescription
-                />
-              </ModalWrapper>
+          <div class="source-body">
+            <CardSimpleComponent
+              :category="sourcesStore.sourceCategoryMap[source.payload.document_corpus]"
+              :title="source.payload.document_title"
+              :corpus="source.payload.document_corpus"
+              :subCorpus="source.payload.document_sub_corpus"
+              :url="source.payload.document_url"
+              :details="source.payload.document_details"
+              :sdg="source.payload.document_sdg"
+              :toggleBookmark="() => bookmarks.toggleBookmark(source)"
+              :isBookmarked="bookmarks.isBookmarked(source.payload.document_id)"
+            >
+              <template #modal="scope">
+                <ModalWrapper
+                  :key="`modal-${source.id}`"
+                  :isOpen="scope.isOpen"
+                  :onClose="scope.onClose"
+                  @click.stop
+                  @keydown.stop
+                >
+                  <Card
+                    :key="`modal-card-${source.id}`"
+                    :category="sourcesStore.sourceCategoryMap[source.payload.document_corpus]"
+                    :title="source.payload.document_title"
+                    :description="source.payload.document_desc"
+                    :url="source.payload.document_url"
+                    :sdg="source.payload.document_sdg"
+                    :details="source.payload.document_details"
+                    :corpus="source.payload.document_corpus"
+                    :subCorpus="source.payload.document_sub_corpus"
+                    :score="source.score"
+                    :toggleBookmark="() => bookmarks.toggleBookmark(source)"
+                    :isBookmarked="bookmarks.isBookmarked(source.payload.document_id)"
+                    :slice="source.payload.slice_content"
+                    :externalId="source.payload.document_external_id"
+                    hasFullDescription
+                  />
+                </ModalWrapper>
+              </template>
+            </CardSimpleComponent>
+            <!-- the passage the search matched; long ones are cut to a few lines, the details window shows it whole -->
+            <template v-if="isSyllabusV2 && source.payload.slice_content">
+              <p class="passage-label">{{ $t('tutor.resourcesStep.passageLabel') }}</p>
+              <p class="passage" data-testid="passage">{{ source.payload.slice_content }}</p>
             </template>
-          </CardSimpleComponent>
+          </div>
         </div>
       </div>
     </template>
@@ -98,7 +116,7 @@ const bookmarks = useBookmarksStore();
           {{ $t('tutor.resourcesStep.selected', selectedSources.length) }}
         </p>
         <p v-if="!selectedSources.length" class="has-text-grey">
-          {{ $t('tutor.resourcesStep.allHint') }}
+          {{ $t('tutor.resourcesStep.noneHint') }}
         </p>
       </div>
       <button data-testid="tutor-generate-button" class="button is-primary" @click="action">
@@ -141,6 +159,27 @@ const bookmarks = useBookmarksStore();
 .source.selected {
   background-color: var(--primary-lighter);
 }
+.source-body {
+  flex: 1;
+  min-width: 0;
+}
+.passage-label {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--neutral-70);
+}
+.passage {
+  margin-top: 0.125rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--neutral-20);
+  font-size: 0.8rem;
+  color: var(--neutral-70);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .check {
   flex-shrink: 0;
   width: 1.125rem;
@@ -149,38 +188,13 @@ const bookmarks = useBookmarksStore();
   accent-color: var(--primary-dark);
   pointer-events: none;
 }
-/* restyle the shared card: clear hierarchy, no inner hover or empty number column */
-.source :deep(.block.is-flex.is-fullwidth) {
-  padding: 0 !important;
-  &:hover {
+/* the row already has its own padding, hover and dividers */
+.source :deep(.source-card) {
+  padding: 0;
+  &:hover,
+  &:focus-within {
     background-color: transparent;
   }
-}
-.source :deep([data-category]) {
-  display: none;
-}
-.source :deep(.is-size-6.has-text-weight-normal) {
-  font-weight: 600 !important;
-  line-height: 1.35;
-}
-.source :deep(.corpus) {
-  margin-top: 0.125rem;
-  font-size: 0.8rem;
-  font-style: normal !important;
-  color: var(--neutral-70);
-}
-.source :deep(.is-6.mr-2) {
-  font-size: 0.75rem;
-  color: var(--neutral-70);
-}
-.source :deep(.pill) {
-  width: 1.25rem;
-  height: 1.25rem;
-  font-size: 0.7rem;
-  line-height: 1.25rem;
-}
-.source :deep(.is-flex.is-align-items-center) {
-  margin-top: 0.375rem;
 }
 .step-footer {
   display: flex;

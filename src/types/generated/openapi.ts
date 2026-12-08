@@ -11,7 +11,12 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Get Api Version */
+    /**
+     * Get Api Version
+     * @description ## API and database versions
+     *     `db_version` differs from `db_version_expected` when a migration is missing on the
+     *     database, or when the image is older than the database.
+     */
     get: operations['root-get_api_version'];
     put?: never;
     post?: never;
@@ -203,6 +208,90 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/qna/chat/threads': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Chat Threads
+     * @description The caller's chats, most recently used first. Empty without a session. A chat from before this list appears in it at its next message.
+     */
+    get: operations['qna-get_chat_threads'];
+    put?: never;
+    post?: never;
+    /**
+     * Delete All Chat Threads
+     * @description Delete every chat the caller owns: their LangGraph checkpoints, blobs and writes, chats from before the list included, then the list of chats. deleted counts the chats taken off the list. 0 without a session.
+     */
+    delete: operations['qna-delete_chat_threads'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/qna/chat/threads/latest': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Latest Chat Thread
+     * @description Thread of the caller's most recent message, to reopen it after a sign-in on any device. Null without a session or without any thread.
+     */
+    get: operations['qna-get_latest_chat_thread'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/qna/chat/threads/{thread_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete Chat Thread
+     * @description Delete a thread owned by the caller: its LangGraph checkpoints, blobs and writes, and its entry in the list of chats. 404 when the thread does not exist, has no recorded owner or belongs to another user.
+     */
+    delete: operations['qna-delete_chat_thread'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/qna/chat/threads/{thread_id}/docs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Chat Thread Documents
+     * @description Gets the list of last documents tied to the chat thread, empty when it had none. 404 when the thread belongs to another user.
+     */
+    get: operations['qna-get_chat_thread_docs'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/search/by_document': {
     parameters: {
       query?: never;
@@ -337,6 +426,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/search/sdg_classify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * SDGs of a text
+     * @description The SDGs a text is about, from the Aurora SDG classifier (VU Amsterdam), called by the API so the classifier does not get the user's IP address or browser. 503 SDG_CLASSIFIER_UNAVAILABLE when the classifier fails or is slow. An empty list, without calling the classifier, when SDG_CLASSIFIER_ENABLED is off.
+     */
+    post: operations['search-sdg_classify'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/tutor/api/generate': {
     parameters: {
       query?: never;
@@ -354,6 +463,106 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/tutor/course/adaptation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Propose one checked change to the course for a connection (syllabus v2)
+     * @description One concrete, limited change to the course for the connection the teacher chose,
+     *     from the resources `connection_evidence` kept for it (sent back as they came). Its
+     *     claims are checked against those resources, and the change is asked again once when
+     *     some are not established or wrong. `support` is capped by what the check found, and
+     *     `checks` lists the problems for the teacher. `lang` is the teacher's language.
+     *
+     *     A guest's change counts against their daily adaptations, refunded if it fails.
+     */
+    post: operations['tutor-propose_course_adaptation'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/tutor/course/connection_evidence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Find and judge the WeLearn resources of a connection (syllabus v2)
+     * @description The resources behind one connection from `connection_ideas`: its two searches on
+     *     WeLearn (every language), then a judgement of the results. A resource is kept only
+     *     when its quoted sentence is found word for word in it; it supports the connection
+     *     directly (`resources`) or only gives background (`background`).
+     *
+     *     `status` is `unchecked` when the judgement gave no usable answer: ask again for this
+     *     idea alone. `lang` is the teacher's language (the answer's).
+     */
+    post: operations['tutor-judge_connection_evidence'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/tutor/course/connection_ideas': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Suggest sustainability connections for a course (syllabus v2)
+     * @description At most 4 sustainability connections for the course the teacher confirmed, each tied
+     *     to the part of the course it builds on (`anchor`, as the teacher wrote it), with two
+     *     searches for its resources. No connection at all comes with `none_reason`.
+     *     `lang` is the teacher's language (the answer's).
+     */
+    post: operations['tutor-suggest_connection_ideas'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/tutor/course/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Read a course document (syllabus v2)
+     * @description The course in the uploaded document: title, objectives, topics, sessions... and the
+     *     extracted text, so the client checks each value word for word. `lang` is the teacher's
+     *     language (the answer's); `focus` reads one course of a document that holds several.
+     *
+     *     A guest's reading counts as one of their daily syllabi, refunded if it fails. A
+     *     file rejected before the reading (size, type, no text) costs nothing.
+     */
+    post: operations['tutor-read_course_document'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/tutor/files/content': {
     parameters: {
       query?: never;
@@ -363,7 +572,12 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Extract Files Content */
+    /**
+     * Extract Files Content
+     * @description Summaries of the uploaded files, the first step towards a syllabus. A guest
+     *     whose syllabus of the day is used is refused (feature `syllabus`), and the
+     *     summaries count against their own daily limit, refunded if they fail.
+     */
     post: operations['tutor-extract_files_content'];
     delete?: never;
     options?: never;
@@ -382,6 +596,23 @@ export interface paths {
     put?: never;
     /** Extract Files Content Baml */
     post: operations['tutor-extract_files_content_baml'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/tutor/search_datasets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Tutor Search Datasets */
+    post: operations['tutor-tutor_search_datasets'];
     delete?: never;
     options?: never;
     head?: never;
@@ -465,7 +696,11 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Handle Syllabus Feedback */
+    /**
+     * Handle Syllabus Feedback
+     * @description The syllabus regenerated with the user's change. A guest gets a few a day,
+     *     and a change that fails is refunded.
+     */
     post: operations['tutor-handle_syllabus_feedback'];
     delete?: never;
     options?: never;
@@ -541,6 +776,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/user/access': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * How long the account's access lasts
+     * @description Whether the caller's account is time-limited (Google or email/password
+     *     login) and until when. Needs a bearer token; an account whose access has
+     *     ended gets 403 ACCESS_EXPIRED.
+     */
+    get: operations['user-get_access'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/user/bookmarks': {
     parameters: {
       query?: never;
@@ -601,6 +858,53 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/user/consents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The user's privacy choices in force
+     * @description The latest choice of each purpose, null when the user (guest or account)
+     *     has never chosen, and whether this origin collects research data now.
+     */
+    get: operations['user-get_user_consents'];
+    put?: never;
+    /**
+     * Record the user's privacy choices
+     * @description Record each choice as a new row, kept as proof; a refusal too. Answers the
+     *     choices in force afterwards, as GET /consents does.
+     */
+    post: operations['user-add_user_consents'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/user/guest_quota': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Daily guest quotas left
+     * @description What the caller has left today of each guest quota, without using any.
+     *     Not limited (an account, or guest restrictions off): `limited` is false.
+     */
+    get: operations['user-get_guest_quota'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/user/institution-data': {
     parameters: {
       query?: never;
@@ -612,6 +916,29 @@ export interface paths {
     put?: never;
     /** Add institution data to user */
     post: operations['user-add_institution_data_to_user'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/user/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * End the current session
+     * @description End the caller's session and drop its cookie, so that after a Keycloak
+     *     logout the browser is no longer identified as the account user: the next
+     *     /user_and_session without a token gets a new guest. Answers 200 with or
+     *     without a session.
+     */
+    post: operations['user-logout'];
     delete?: never;
     options?: never;
     head?: never;
@@ -635,6 +962,27 @@ export interface paths {
      *     are registered.
      */
     post: operations['user-sign_up'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/user/university-request': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ask to add a university to the login page
+     * @description Email the WeLearn team a university missing from the login page's list of
+     *     identity providers. No session or account needed.
+     */
+    post: operations['user-request_university'];
     delete?: never;
     options?: never;
     head?: never;
@@ -713,6 +1061,129 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     /**
+     * AccountAccessResponse
+     * @description Whether the account's access is time-limited (a Google or email/password
+     *     login, not an institution one) and until when. `access_until` is the last
+     *     day of access, `days_left` counts today; both are null when the account is
+     *     not limited, or when the end date could not be stored yet.
+     */
+    AccountAccessResponse: {
+      /** Access Until */
+      access_until?: string | null;
+      /** Days Left */
+      days_left?: number | null;
+      /** Limited */
+      limited: boolean;
+    };
+    /** AdaptationChecks */
+    AdaptationChecks: {
+      /**
+       * Problems
+       * @description Claims not established by the resources, or wrong, for the teacher
+       */
+      problems: string[];
+      /**
+       * Status
+       * @description unchecked: the check gave no usable answer (support partial at most)
+       * @enum {string}
+       */
+      status: 'checked' | 'unchecked';
+      /**
+       * Unbacked Names
+       * @description Names in the change that no direct resource nor the course contains
+       */
+      unbacked_names: string[];
+    };
+    /**
+     * AdaptationGuidance
+     * @description Optional notes for the teacher, never part of the syllabus change.
+     */
+    AdaptationGuidance: {
+      /**
+       * Check
+       * @description How the teacher might check the learning
+       */
+      check: string | null;
+      greencomp: components['schemas']['GreenCompLink'] | null;
+      /**
+       * Learning
+       * @description What students could do thanks to it
+       */
+      learning: string | null;
+      /**
+       * Teaching
+       * @description A teaching approach, in one sentence
+       */
+      teaching: string | null;
+    };
+    /** AdaptationProposal */
+    AdaptationProposal: {
+      /** @description The check of its claims; null when the change cites no resource (nothing to check it against, and its support is none) */
+      checks: components['schemas']['AdaptationChecks'] | null;
+      guidance: components['schemas']['AdaptationGuidance'];
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'objective' | 'topic' | 'teaching' | 'assessment';
+      /**
+       * Original
+       * @description The course part changed, as the teacher wrote it; null when the change only adds something
+       */
+      original: string | null;
+      /**
+       * Resources
+       * @description The connection's resources the change relies on
+       */
+      resources: components['schemas']['AdaptationResource'][];
+      /** Suggested */
+      suggested: string;
+      /**
+       * Support
+       * @description strong only with a sentence of a direct resource found word for word, and never above what the check found
+       * @enum {string}
+       */
+      support: 'strong' | 'partial' | 'none';
+      /** Why */
+      why: string;
+    };
+    /** AdaptationRequest */
+    AdaptationRequest: {
+      connection: components['schemas']['ChosenConnection'];
+      course: components['schemas']['ConfirmedCourse'];
+      /**
+       * Lang
+       * @default en
+       * @enum {string}
+       */
+      lang: 'en' | 'fr';
+    };
+    /** AdaptationResource */
+    AdaptationResource: {
+      document: components['schemas']['EnhancedDocumentSlice'];
+      /**
+       * Evidence
+       * @description The sentence it was kept for, found word for word in its text
+       */
+      evidence: string;
+      /**
+       * Quote
+       * @description The sentence of it that backs the change, found word for word
+       */
+      quote: string | null;
+      /**
+       * Role
+       * @description direct: supports the connection; context: background only
+       * @enum {string}
+       */
+      role: 'direct' | 'context';
+      /**
+       * Usefulness
+       * @description What it brings to the connection in class
+       */
+      usefulness: string;
+    };
+    /**
      * AgentContext
      * @example {
      *       "corpora": [
@@ -774,12 +1245,30 @@ export interface components {
       content?: string | null;
       /** Docs */
       docs?: components['schemas']['EnhancedDocumentSlice'][] | null;
+      /**
+       * Message Id
+       * @description Id of the stored answer, null when data collection did not record it.
+       */
+      message_id?: string | null;
       /** Status */
       status?: string | null;
       /** Step */
       step?: string | null;
       /** Thread Id */
       thread_id?: string | null;
+    };
+    /** ApiVersion */
+    ApiVersion: {
+      /** Api Version */
+      api_version: string;
+      /** Db Version */
+      db_version: string | null;
+      /** Db Version Expected */
+      db_version_expected: string | null;
+      /** Semver */
+      semver: string;
+      /** Title */
+      title: string;
     };
     /** Body_tutor-extract_files_content */
     'Body_tutor-extract_files_content': {
@@ -790,6 +1279,22 @@ export interface components {
     'Body_tutor-extract_files_content_baml': {
       /** Files */
       files: string[];
+    };
+    /** Body_tutor-read_course_document */
+    'Body_tutor-read_course_document': {
+      /**
+       * File
+       * Format: binary
+       */
+      file: string;
+      /** Focus */
+      focus?: string | null;
+      /**
+       * Lang
+       * @default en
+       * @enum {string}
+       */
+      lang: 'en' | 'fr';
     };
     /** BookmarkAddedResponse */
     BookmarkAddedResponse: {
@@ -845,6 +1350,100 @@ export interface components {
       /** Bookmarks */
       bookmarks: components['schemas']['BookmarkRead'][];
     };
+    /** ChatThreadDeletedResponse */
+    ChatThreadDeletedResponse: {
+      /**
+       * Thread Id
+       * Format: uuid
+       * @description Id of the deleted thread.
+       * @example 6fca8d02-0bc2-48a5-9c95-4942ca57e651
+       */
+      thread_id: string;
+    };
+    /** ChatThreadDocsResponse */
+    ChatThreadDocsResponse: {
+      /**
+       * Docs
+       * @description Documents of the chat's last search, empty when it had none.
+       */
+      docs: components['schemas']['EnhancedDocumentSlice'][];
+      /**
+       * Thread Id
+       * Format: uuid
+       * @description Id of the thread the documents come from.
+       * @example 6fca8d02-0bc2-48a5-9c95-4942ca57e651
+       */
+      thread_id: string;
+    };
+    /** ChatThreadRead */
+    ChatThreadRead: {
+      /**
+       * Created At
+       * Format: date-time
+       * @description When the chat started.
+       */
+      created_at: string;
+      /**
+       * Thread Id
+       * Format: uuid
+       * @description Id of the thread, to reopen it with /chat/history or delete it.
+       * @example 6fca8d02-0bc2-48a5-9c95-4942ca57e651
+       */
+      thread_id: string;
+      /**
+       * Title
+       * @description The first question of the chat, on one line and cut to 80 characters.
+       * @example How can communities improve clean water access?
+       */
+      title?: string | null;
+      /**
+       * Updated At
+       * Format: date-time
+       * @description When its last message was sent.
+       */
+      updated_at: string;
+    };
+    /** ChatThreadsDeletedResponse */
+    ChatThreadsDeletedResponse: {
+      /**
+       * Deleted
+       * @description Number of chats taken off the caller's list.
+       * @example 3
+       */
+      deleted: number;
+    };
+    /** ChatThreadsResponse */
+    ChatThreadsResponse: {
+      /**
+       * Threads
+       * @description The caller's chats, most recently used first.
+       */
+      threads: components['schemas']['ChatThreadRead'][];
+    };
+    /** ChosenConnection */
+    ChosenConnection: {
+      /**
+       * Anchor
+       * @description The course part the connection builds on, as the teacher wrote it
+       */
+      anchor: string | null;
+      /**
+       * Background
+       * @description Context only
+       * @default []
+       */
+      background: components['schemas']['EvidencedResource'][];
+      /**
+       * Resources
+       * @description Direct support
+       * @default []
+       */
+      resources: components['schemas']['EvidencedResource'][];
+      /** Title */
+      title: string;
+      /** Why */
+      why: string;
+    };
     /** CompetencyMapping */
     CompetencyMapping: {
       /** Greencomp Competencies */
@@ -870,12 +1469,201 @@ export interface components {
       /** Mappings */
       mappings: components['schemas']['CompetencyMapping'][];
     };
+    /** ConfirmedCourse */
+    ConfirmedCourse: {
+      /**
+       * Competencies
+       * @default []
+       */
+      competencies: string[];
+      /** Discipline */
+      discipline?: string | null;
+      /** Level */
+      level?: string | null;
+      /**
+       * Objectives
+       * @default []
+       */
+      objectives: string[];
+      /** Overview */
+      overview?: string | null;
+      /**
+       * Sessions
+       * @description The course outline: sessions, weeks or chapters
+       * @default []
+       */
+      sessions: string[];
+      /** Title */
+      title?: string | null;
+      /**
+       * Topics
+       * @default []
+       */
+      topics: components['schemas']['CourseTopic'][];
+    };
+    /** ConnectionEvidenceRequest */
+    ConnectionEvidenceRequest: {
+      course: components['schemas']['ConfirmedCourse'];
+      idea: components['schemas']['ConnectionIdea'];
+      /**
+       * Lang
+       * @default en
+       * @enum {string}
+       */
+      lang: 'en' | 'fr';
+    };
+    /** ConnectionEvidenceResponse */
+    ConnectionEvidenceResponse: {
+      /**
+       * Background
+       * @description Context on the sustainability issue only, never counted as support
+       */
+      background: components['schemas']['EvidencedResource'][];
+      /**
+       * Candidate Count
+       * @description Search results judged
+       */
+      candidate_count: number;
+      /**
+       * Concept
+       * @description The course's concept or mechanism the connection rests on
+       */
+      concept: string | null;
+      /**
+       * Resources
+       * @description Direct support, best first (at most 3 with background)
+       */
+      resources: components['schemas']['EvidencedResource'][];
+      /**
+       * Status
+       * @description supported: at least one resource supports the connection directly; unsupported: none does (no candidate, or none passed the checks); forced: the connection itself was judged an analogy or off the discipline; unchecked: the resources could not be judged (ask again)
+       * @enum {string}
+       */
+      status: 'supported' | 'unsupported' | 'forced' | 'unchecked';
+      /**
+       * Why
+       * @description Why the connection matters for the course: the judgement's words when a resource supports it, otherwise the idea's own
+       */
+      why: string;
+    };
+    /** ConnectionIdea */
+    ConnectionIdea: {
+      /**
+       * Anchor
+       * @description The course part the connection builds on, as the teacher wrote it (a topic, subtopic, objective, competency or session); null when the model named no part of this course
+       */
+      anchor: string | null;
+      /**
+       * Anchor Label
+       * @description A few words naming the course part; null without an anchor
+       */
+      anchor_label: string | null;
+      /**
+       * Id
+       * @description Given by the server: idea-1, idea-2…
+       */
+      id: string;
+      /**
+       * Queries
+       * @description The searches for its resources
+       */
+      queries: string[];
+      /** Title */
+      title: string;
+      /** Use */
+      use: string | null;
+      /** Why */
+      why: string;
+    };
+    /** ConnectionIdeasRequest */
+    ConnectionIdeasRequest: {
+      course: components['schemas']['ConfirmedCourse'];
+      /**
+       * Lang
+       * @default en
+       * @enum {string}
+       */
+      lang: 'en' | 'fr';
+    };
+    /** ConnectionIdeasResponse */
+    ConnectionIdeasResponse: {
+      /** Ideas */
+      ideas: components['schemas']['ConnectionIdea'][];
+      /**
+       * None Reason
+       * @description Why no connection is proposed, for the teacher; set only when ideas is empty
+       */
+      none_reason: string | null;
+    };
+    /** ConsentChoice */
+    ConsentChoice: {
+      /** Granted */
+      granted: boolean;
+      purpose: components['schemas']['ConsentPurpose'];
+    };
+    /**
+     * ConsentPurpose
+     * @enum {string}
+     */
+    ConsentPurpose: 'audience' | 'replay' | 'third_party_content' | 'research' | 'profile';
+    /**
+     * ConsentPurposes
+     * @description One field per ConsentPurpose; null when the user has never chosen.
+     */
+    ConsentPurposes: {
+      audience?: components['schemas']['ConsentState'] | null;
+      profile?: components['schemas']['ConsentState'] | null;
+      replay?: components['schemas']['ConsentState'] | null;
+      research?: components['schemas']['ConsentState'] | null;
+      third_party_content?: components['schemas']['ConsentState'] | null;
+    };
+    /**
+     * ConsentSource
+     * @enum {string}
+     */
+    ConsentSource: 'banner' | 'preferences' | 'welcome' | 'workshop' | 'content';
+    /**
+     * ConsentState
+     * @description The choice in force for a purpose: the latest one recorded.
+     */
+    ConsentState: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Granted */
+      granted: boolean;
+      /** Policy Version */
+      policy_version: string;
+      source: components['schemas']['ConsentSource'];
+    };
+    /**
+     * ConsentsRequest
+     * @description The user's choices, each recorded as a new row: a refusal too. Only the
+     *     purposes sent are recorded; the others keep their latest choice.
+     */
+    ConsentsRequest: {
+      /** Choices */
+      choices: components['schemas']['ConsentChoice'][];
+      /** Policy Version */
+      policy_version: string;
+      source: components['schemas']['ConsentSource'];
+    };
+    /** ConsentsResponse */
+    ConsentsResponse: {
+      purposes: components['schemas']['ConsentPurposes'];
+      /** Research Collection Active */
+      research_collection_active: boolean;
+    };
     /** CorpusRead */
     CorpusRead: {
       /** Category */
       category: string | null;
       /** Is Active */
       is_active: boolean;
+      /** Is Hidden */
+      is_hidden: boolean;
       /** Name */
       name: string;
     };
@@ -915,6 +1703,84 @@ export interface components {
       topic: string;
       /** User Description */
       user_description?: string | null;
+    };
+    /** CourseReadResponse */
+    CourseReadResponse: {
+      /**
+       * Is Partial
+       * @description A part of a long document could not be read for its topics
+       */
+      is_partial: boolean;
+      /**
+       * Is Text Truncated
+       * @description The document is longer than one reading: title, objectives and sessions come from its first part only (topics and summary cover every part)
+       */
+      is_text_truncated: boolean;
+      reading: components['schemas']['CourseReading'];
+      /**
+       * Text
+       * @description Text extracted from the file, to check the reading word for word
+       */
+      text: string;
+    };
+    /**
+     * CourseReading
+     * @description Answer of the `read` prompt.
+     */
+    CourseReading: {
+      /**
+       * Courses Found
+       * @default []
+       */
+      courses_found: string[];
+      /** Description */
+      description?: string | null;
+      /** Discipline */
+      discipline?: string | null;
+      /** Discipline Suggested */
+      discipline_suggested?: string | null;
+      /**
+       * Document Language
+       * @description ISO 639-1 code of the main language of the document, e.g. "fr"
+       */
+      document_language?: string | null;
+      /** Level */
+      level?: string | null;
+      /**
+       * Material Type
+       * @default other
+       * @enum {string}
+       */
+      material_type: 'syllabus' | 'course_plan' | 'lesson' | 'partial' | 'other';
+      /**
+       * Objectives
+       * @default []
+       */
+      objectives: components['schemas']['ReadObjective'][];
+      /**
+       * Sessions
+       * @default []
+       */
+      sessions: components['schemas']['ReadSession'][];
+      /** Summary */
+      summary?: string | null;
+      /** Title */
+      title?: string | null;
+      /**
+       * Topics
+       * @default []
+       */
+      topics: components['schemas']['ReadTopic'][];
+    };
+    /** CourseTopic */
+    CourseTopic: {
+      /**
+       * Subtopics
+       * @default []
+       */
+      subtopics: string[];
+      /** Title */
+      title: string;
     };
     /** Document */
     Document: {
@@ -1079,6 +1945,20 @@ export interface components {
             [key: string]: unknown;
           }[];
     };
+    /** EvidencedResource */
+    EvidencedResource: {
+      document: components['schemas']['EnhancedDocumentSlice'];
+      /**
+       * Evidence
+       * @description The sentence it was kept for, found word for word in its text
+       */
+      evidence: string;
+      /**
+       * Usefulness
+       * @description What it brings to the connection in class
+       */
+      usefulness: string;
+    };
     /** ExtractorOutput */
     ExtractorOutput: {
       /** Summary */
@@ -1107,6 +1987,51 @@ export interface components {
       reasoning?: string | null;
       /** Summary */
       summary?: string | null;
+    };
+    /** GreenCompLink */
+    GreenCompLink: {
+      /** How */
+      how: string;
+      /**
+       * Id
+       * @enum {string}
+       */
+      id:
+        | 'valuing_sustainability'
+        | 'supporting_fairness'
+        | 'promoting_nature'
+        | 'systems_thinking'
+        | 'critical_thinking'
+        | 'problem_framing'
+        | 'futures_literacy'
+        | 'adaptability'
+        | 'exploratory_thinking'
+        | 'political_agency'
+        | 'collective_action'
+        | 'individual_initiative';
+    };
+    /** GuestFeatureQuota */
+    GuestFeatureQuota: {
+      /** Limit */
+      limit: number;
+      /** Remaining */
+      remaining: number;
+      /** Resets In */
+      resets_in: number;
+    };
+    /**
+     * GuestQuotaResponse
+     * @description The caller's daily guest quotas. `limited` is false for an account, or when
+     *     guest restrictions are off: the features are then null.
+     */
+    GuestQuotaResponse: {
+      adaptation?: components['schemas']['GuestFeatureQuota'] | null;
+      chat?: components['schemas']['GuestFeatureQuota'] | null;
+      feedback?: components['schemas']['GuestFeatureQuota'] | null;
+      files?: components['schemas']['GuestFeatureQuota'] | null;
+      /** Limited */
+      limited: boolean;
+      syllabus?: components['schemas']['GuestFeatureQuota'] | null;
     };
     /**
      * HealthCheck
@@ -1154,6 +2079,15 @@ export interface components {
       documents: components['schemas']['ScoredPoint'][];
       /** Title */
       title: string;
+    };
+    /** LatestChatThreadResponse */
+    LatestChatThreadResponse: {
+      /**
+       * Thread Id
+       * @description Thread of the caller's most recent message, null when the caller has no session or no thread.
+       * @example 6fca8d02-0bc2-48a5-9c95-4942ca57e651
+       */
+      thread_id?: string | null;
     };
     /** LearningObjective */
     LearningObjective: {
@@ -1203,6 +2137,11 @@ export interface components {
       objectives: components['schemas']['LearningObjectives'];
       sustainability_map: components['schemas']['SustainabilityIntegration'];
     };
+    /** LogoutResponse */
+    LogoutResponse: {
+      /** Message */
+      message: string;
+    };
     /** MessageResponse */
     MessageResponse: {
       /** Message */
@@ -1213,6 +2152,42 @@ export interface components {
      * @enum {string}
      */
     QuestionType: 'text' | 'checkbox' | 'predefined_text';
+    /** ReadObjective */
+    ReadObjective: {
+      /**
+       * Scope
+       * @default unspecified
+       * @enum {string}
+       */
+      scope: 'course' | 'programme' | 'unspecified';
+      /**
+       * Text
+       * @description The objective, word for word, without number or bullet
+       */
+      text: string;
+    };
+    /** ReadSession */
+    ReadSession: {
+      /** Label */
+      label?: string | null;
+      /** Title */
+      title?: string | null;
+    };
+    /** ReadTopic */
+    ReadTopic: {
+      /**
+       * Source
+       * @description The heading or line of the document the topic comes from, word for word
+       */
+      source?: string | null;
+      /**
+       * Subtopics
+       * @default []
+       */
+      subtopics: string[];
+      /** Title */
+      title: string;
+    };
     /** RegisterFormAnswerBody */
     RegisterFormAnswerBody: {
       /** Answer */
@@ -1233,6 +2208,27 @@ export interface components {
       qty_total: number;
       /** Url */
       url: string;
+    };
+    /** SDGClassification */
+    SDGClassification: {
+      /**
+       * Sdgs
+       * @description SDG numbers (1-17) the text is about, most likely first: at most 3, each above the classifier's confidence threshold. Empty when none is.
+       * @example [
+       *       6,
+       *       4
+       *     ]
+       */
+      sdgs: number[];
+    };
+    /** SDGClassifyQuery */
+    SDGClassifyQuery: {
+      /**
+       * Query
+       * @description Text to find the SDGs of, usually the search query.
+       * @example How can schools reduce water waste?
+       */
+      query: string;
     };
     /** SDGFilter */
     SDGFilter: {
@@ -1406,6 +2402,8 @@ export interface components {
       first_name?: string | null;
       /** Last Name */
       last_name?: string | null;
+      /** Locale */
+      locale?: string | null;
     };
     /**
      * SignUpResponse
@@ -1470,8 +2468,9 @@ export interface components {
       /**
        * Lang
        * @default en
+       * @enum {string}
        */
-      lang: string;
+      lang: 'en' | 'fr';
       /** Syllabus */
       syllabus: components['schemas']['SyllabusResponseAgent'][];
       /** Syllabus Message Id */
@@ -1493,8 +2492,7 @@ export interface components {
     };
     /**
      * SyllabusGenerationResponse
-     * @description `/tutor/api/generate` output. The orchestrator stores the BAML outputs as
-     *     is, so the sections use the BAML types, not the models above.
+     * @description `/tutor/api/generate` output: the BAML outputs the orchestrator stores.
      */
     SyllabusGenerationResponse: {
       competencies?: components['schemas']['CompetencyMappings'] | null;
@@ -1578,6 +2576,25 @@ export interface components {
       /** Nb Results */
       nb_results: number;
     };
+    /**
+     * UniversityRequest
+     * @description A university missing from the login page, to add as an identity provider.
+     */
+    UniversityRequest: {
+      /** City */
+      city: string;
+      /** Email */
+      email?: string | null;
+      /** Locale */
+      locale?: string | null;
+      /** University */
+      university: string;
+    };
+    /** UniversityRequestResponse */
+    UniversityRequestResponse: {
+      /** Message */
+      message: string;
+    };
     /** UserAndSessionResponse */
     UserAndSessionResponse: {
       /** Message */
@@ -1617,9 +2634,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
+          'application/json': components['schemas']['ApiVersion'];
         };
       };
     };
@@ -1644,6 +2659,33 @@ export interface operations {
         };
         content: {
           'text/plain': string;
+        };
+      };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'text/plain': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'text/plain': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'text/plain': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
@@ -1741,6 +2783,15 @@ export interface operations {
           'application/json': components['schemas']['RowCorpusQtyDocInfo'][];
         };
       };
+      /** @description Metric views not populated yet (code METRICS_NOT_READY) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
       /** @description Error */
       default: {
         headers: {
@@ -1768,6 +2819,33 @@ export interface operations {
         };
         content: {
           'application/json': string;
+        };
+      };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
@@ -1869,6 +2947,33 @@ export interface operations {
           'application/json': components['schemas']['AgentResponse'];
         };
       };
+      /** @description Invalid or expired token, or, with guest restrictions on, a guest without a known session (code SESSION_NOT_FOUND) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Guest daily quota used up (code GUEST_QUOTA_EXCEEDED, with `feature` and `retry_after` in seconds, and a Retry-After header), or the access of a time-limited account has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Thread not found or owned by another user (code THREAD_NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
       /** @description Error */
       default: {
         headers: {
@@ -1900,6 +3005,33 @@ export interface operations {
         };
         content: {
           'text/event-stream': string;
+        };
+      };
+      /** @description Invalid or expired token, or, with guest restrictions on, a guest without a known session (code SESSION_NOT_FOUND) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Guest daily quota used up (code GUEST_QUOTA_EXCEEDED, with `feature` and `retry_after` in seconds, and a Retry-After header), or the access of a time-limited account has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Thread not found or owned by another user (code THREAD_NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
@@ -1938,6 +3070,185 @@ export interface operations {
                 }[]
               | null;
           }[];
+        };
+      };
+      /** @description Thread not found or owned by another user (code THREAD_NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'qna-get_chat_threads': {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChatThreadsResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'qna-delete_chat_threads': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChatThreadsDeletedResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'qna-get_latest_chat_thread': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LatestChatThreadResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'qna-delete_chat_thread': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        thread_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChatThreadDeletedResponse'];
+        };
+      };
+      /** @description Thread not found or owned by another user (code THREAD_NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'qna-get_chat_thread_docs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        thread_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChatThreadDocsResponse'];
+        };
+      };
+      /** @description Thread not found or owned by another user (code THREAD_NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
@@ -1999,7 +3310,7 @@ export interface operations {
         subject?: string | null;
         /** @description Weight applied to subject influence during flavored embedding. */
         influence_factor?: number;
-        /** @description Weight applied to base relevance scoring. */
+        /** @description Weight applied to base relevance scoring, from 0 (diversity only) to 1 (relevance only). */
         relevance_factor?: number;
         /** @description If true, combines query fragments before embedding. */
         concatenate?: boolean;
@@ -2143,7 +3454,7 @@ export interface operations {
         subject?: string | null;
         /** @description Weight applied to subject influence during flavored embedding. */
         influence_factor?: number;
-        /** @description Weight applied to base relevance scoring. */
+        /** @description Weight applied to base relevance scoring, from 0 (diversity only) to 1 (relevance only). */
         relevance_factor?: number;
         /** @description If true, combines query fragments before embedding. */
         concatenate?: boolean;
@@ -2209,6 +3520,39 @@ export interface operations {
       };
     };
   };
+  'search-sdg_classify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SDGClassifyQuery'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SDGClassification'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   'tutor-generate_syllabus': {
     parameters: {
       query?: never;
@@ -2231,6 +3575,345 @@ export interface operations {
           'application/json': components['schemas']['SyllabusGenerationResponse'];
         };
       };
+      /** @description Invalid or expired token, or, with guest restrictions on, a guest without a known session (code SESSION_NOT_FOUND) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Guest daily quota used up (code GUEST_QUOTA_EXCEEDED, with `feature` and `retry_after` in seconds, and a Retry-After header), or the access of a time-limited account has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'tutor-propose_course_adaptation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdaptationRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdaptationProposal'];
+        };
+      };
+      /** @description Invalid or expired token, or, with guest restrictions on, a guest without a known session (code SESSION_NOT_FOUND) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Guest daily quota used up (code GUEST_QUOTA_EXCEEDED, with `feature` and `retry_after` in seconds, and a Retry-After header), or the access of a time-limited account has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The course does not fit a prompt (code COURSE_TOO_LARGE) */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The session already has its LLM requests running (code TOO_MANY_REQUESTS_IN_FLIGHT) or sent too many requests (code RATE_LIMITED); both come with a Retry-After header */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The model gave no usable answer (code UNUSABLE_LLM_OUTPUT) */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The model failed or did not answer in time (code LLM_UNAVAILABLE) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'tutor-judge_connection_evidence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConnectionEvidenceRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConnectionEvidenceResponse'];
+        };
+      };
+      /** @description The course does not fit a prompt (code COURSE_TOO_LARGE) */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The session already has its LLM requests running (code TOO_MANY_REQUESTS_IN_FLIGHT) or sent too many requests (code RATE_LIMITED); both come with a Retry-After header */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The model failed or did not answer in time (code LLM_UNAVAILABLE) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'tutor-suggest_connection_ideas': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConnectionIdeasRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConnectionIdeasResponse'];
+        };
+      };
+      /** @description The course does not fit a prompt (code COURSE_TOO_LARGE) */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The session already has its LLM requests running (code TOO_MANY_REQUESTS_IN_FLIGHT) or sent too many requests (code RATE_LIMITED); both come with a Retry-After header */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The model gave no usable answer (code UNUSABLE_LLM_OUTPUT) */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The model failed or did not answer in time (code LLM_UNAVAILABLE) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'tutor-read_course_document': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_tutor-read_course_document'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CourseReadResponse'];
+        };
+      };
+      /** @description Unsupported or unreadable file */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Invalid or expired token, or, with guest restrictions on, a guest without a known session (code SESSION_NOT_FOUND) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Guest daily quota used up (code GUEST_QUOTA_EXCEEDED, with `feature` and `retry_after` in seconds, and a Retry-After header), or the access of a time-limited account has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The file is too large (code FILE_TOO_LARGE) */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No text in the file, e.g. a scanned PDF (code EMPTY_DOCUMENT_TEXT), or invalid form fields */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The session already has its LLM requests running (code TOO_MANY_REQUESTS_IN_FLIGHT) or sent too many requests (code RATE_LIMITED); both come with a Retry-After header */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The document could not be read (code UNUSABLE_READING) */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The model failed or did not answer in time (code LLM_UNAVAILABLE) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
       /** @description Error */
       default: {
         headers: {
@@ -2245,7 +3928,7 @@ export interface operations {
   'tutor-extract_files_content': {
     parameters: {
       query?: {
-        lang?: string;
+        lang?: 'en' | 'fr';
       };
       header?: never;
       path?: never;
@@ -2266,6 +3949,42 @@ export interface operations {
           'application/json': components['schemas']['ExtractorOutputList'] | null;
         };
       };
+      /** @description Too many files (code TOO_MANY_FILES) or unreadable file */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Invalid or expired token, or, with guest restrictions on, a guest without a known session (code SESSION_NOT_FOUND) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Guest daily quota used up (code GUEST_QUOTA_EXCEEDED, with `feature` and `retry_after` in seconds, and a Retry-After header), or the access of a time-limited account has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description A file is too large (code FILE_TOO_LARGE) */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
       /** @description Error */
       default: {
         headers: {
@@ -2280,7 +3999,7 @@ export interface operations {
   'tutor-extract_files_content_baml': {
     parameters: {
       query?: {
-        lang?: string;
+        lang?: 'en' | 'fr' | 'english' | 'french';
         mode?: string;
       };
       header?: never;
@@ -2300,6 +4019,86 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['FileSummary'] | null;
+        };
+      };
+      /** @description Too many files (code TOO_MANY_FILES) or unreadable file */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description A file is too large (code FILE_TOO_LARGE) */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'tutor-tutor_search_datasets': {
+    parameters: {
+      query?: {
+        nb_results?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SummariesList'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TutorSearchResponse'];
         };
       };
       /** @description Error */
@@ -2351,7 +4150,7 @@ export interface operations {
   'tutor-create_syllabus': {
     parameters: {
       query?: {
-        lang?: string;
+        lang?: 'en' | 'fr';
       };
       header?: never;
       path?: never;
@@ -2370,6 +4169,24 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['SyllabusResponse'];
+        };
+      };
+      /** @description Invalid or expired token, or, with guest restrictions on, a guest without a known session (code SESSION_NOT_FOUND) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Guest daily quota used up (code GUEST_QUOTA_EXCEEDED, with `feature` and `retry_after` in seconds, and a Retry-After header), or the access of a time-limited account has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
@@ -2405,6 +4222,33 @@ export interface operations {
           'application/json': components['schemas']['CompetencyMappings'];
         };
       };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
       /** @description Error */
       default: {
         headers: {
@@ -2436,6 +4280,33 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['CourseDescription'];
+        };
+      };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
@@ -2471,6 +4342,24 @@ export interface operations {
           'application/json': components['schemas']['SyllabusResponse'];
         };
       };
+      /** @description Invalid or expired token, or, with guest restrictions on, a guest without a known session (code SESSION_NOT_FOUND) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Guest daily quota used up (code GUEST_QUOTA_EXCEEDED, with `feature` and `retry_after` in seconds, and a Retry-After header), or the access of a time-limited account has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
       /** @description Error */
       default: {
         headers: {
@@ -2502,6 +4391,33 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['LearningObjectives'];
+        };
+      };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
@@ -2537,6 +4453,33 @@ export interface operations {
           'application/json': components['schemas']['LearningOutcomes'];
         };
       };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
       /** @description Error */
       default: {
         headers: {
@@ -2568,6 +4511,33 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['SustainabilityIntegration'];
+        };
+      };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
@@ -2614,6 +4584,62 @@ export interface operations {
       };
     };
   };
+  'user-get_access': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AccountAccessResponse'];
+        };
+      };
+      /** @description No bearer token (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   'user-get_user_bookmarks': {
     parameters: {
       query?: never;
@@ -2630,6 +4656,33 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['BookmarksResponse'];
+        };
+      };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
@@ -2659,6 +4712,33 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['BookmarksDeletedResponse'];
+        };
+      };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
@@ -2692,6 +4772,33 @@ export interface operations {
           'application/json': components['schemas']['BookmarkAddedResponse'];
         };
       };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
       /** @description Error */
       default: {
         headers: {
@@ -2721,6 +4828,33 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['BookmarkDeletedResponse'];
+        };
+      };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
@@ -2754,6 +4888,33 @@ export interface operations {
           'application/json': components['schemas']['BookmarkAddedResponse'];
         };
       };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
       /** @description Error */
       default: {
         headers: {
@@ -2783,6 +4944,205 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['BookmarkDeletedResponse'];
+        };
+      };
+      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'user-get_user_consents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConsentsResponse'];
+        };
+      };
+      /** @description No session cookie or bearer token, or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'user-add_user_consents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConsentsRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConsentsResponse'];
+        };
+      };
+      /** @description No session cookie or bearer token, or invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'user-get_guest_quota': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GuestQuotaResponse'];
+        };
+      };
+      /** @description Invalid or expired token, or, with guest restrictions on, a guest without a known session (code SESSION_NOT_FOUND) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */
@@ -2816,6 +5176,44 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['InstitutionDataResponse'];
+        };
+      };
+      /** @description No yes to the `profile` purpose while consent checks are on (code CONSENT_REQUIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'user-logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LogoutResponse'];
         };
       };
       /** @description Error */
@@ -2891,6 +5289,66 @@ export interface operations {
       };
     };
   };
+  'user-request_university': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UniversityRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UniversityRequestResponse'];
+        };
+      };
+      /** @description Too many requests (code RATE_LIMITED), see Retry-After */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sending emails is not configured (code EMAIL_DISABLED) */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The email could not be sent (code EMAIL_UNAVAILABLE) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   'user-handle_user_and_session': {
     parameters: {
       query?: {
@@ -2909,6 +5367,42 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['UserAndSessionResponse'];
+        };
+      };
+      /** @description Invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many new guests from this IP (code RATE_LIMITED, with a Retry-After header); a request with a known session is not counted */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */

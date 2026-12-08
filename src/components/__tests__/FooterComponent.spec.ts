@@ -1,9 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ref } from 'vue';
-import { mount } from '@vue/test-utils';
+import { mount, RouterLinkStub } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import FooterComponent from '../FooterComponent.vue';
-import { useUserStore } from '@/stores/user';
 import type { Environment } from '@/types';
 
 const isAuthenticated = ref(false);
@@ -22,7 +21,8 @@ vi.mock('@/utils/env', () => ({
   }
 }));
 
-const mountFooter = () => mount(FooterComponent, { global: { stubs: { 'router-link': true } } });
+const mountFooter = () =>
+  mount(FooterComponent, { global: { stubs: { RouterLink: RouterLinkStub } } });
 
 describe('FooterComponent', () => {
   beforeEach(() => {
@@ -31,22 +31,22 @@ describe('FooterComponent', () => {
     isAuthenticated.value = false;
   });
 
-  it('reopens the cookie consent banner when logged out', async () => {
-    const userStore = useUserStore();
-    userStore.analyticsConsent = { status: 'denied', date: '2026-01-01' };
+  it('links to the privacy choices when logged out', () => {
     const wrapper = mountFooter();
-    await wrapper.get('[data-testid="consent-settings"]').trigger('click');
-    expect(userStore.analyticsConsent).toBeNull();
+    const link = wrapper
+      .findAllComponents(RouterLinkStub)
+      .find((component) => component.attributes('data-testid') === 'consent-settings');
+    expect(link?.props('to')).toBe('/mes-choix');
   });
 
-  it('hides the cookie settings when logged in, they live in the profile', () => {
+  it('hides the privacy choices when logged in, they live in the profile', () => {
     isAuthenticated.value = true;
     const wrapper = mountFooter();
     expect(wrapper.find('[data-testid="consent-settings"]').exists()).toBe(false);
   });
 
-  it('hides the cookie settings when the analytics feature is off', () => {
-    env.name = 'prod';
+  it('hides the privacy choices when the analytics feature is off', () => {
+    env.name = 'test';
     const wrapper = mountFooter();
     expect(wrapper.find('[data-testid="consent-settings"]').exists()).toBe(false);
   });

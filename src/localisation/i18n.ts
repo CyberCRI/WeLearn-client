@@ -1,11 +1,10 @@
 import { createI18n } from 'vue-i18n';
 import { messages } from './messages';
-import { getQueryParamValue } from '@/utils/urlsUtils';
-
-const lang = getQueryParamValue('lang') || localStorage.getItem('language');
+import { DEFAULT_LOCALE, getInitialLocale } from './locale';
 
 const i18n = createI18n({
-  locale: lang ?? 'fr',
+  locale: getInitialLocale(),
+  fallbackLocale: DEFAULT_LOCALE,
   messages,
   globalInjection: true,
   legacy: false,

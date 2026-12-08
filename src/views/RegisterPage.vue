@@ -2,6 +2,7 @@
 import { computed, nextTick, onUnmounted, reactive, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useAuthStore } from '@/stores/auth';
+import AuthPageLayout from '@/components/AuthPageLayout.vue';
 import ButtonComponent from '@/components/ButtonComponent.vue';
 import TextInputComponent from '@/components/TextInputComponent.vue';
 import ToasterComponent from '@/components/ToasterComponent.vue';
@@ -75,8 +76,7 @@ onUnmounted(() => authStore.resetRegister());
 </script>
 
 <template>
-  <h1 class="title is-3 is-size-5-mobile">{{ $t('authentication.registerTitle') }}</h1>
-  <div class="box">
+  <AuthPageLayout :title="$t('authentication.registerTitle')">
     <!-- live regions stay in the DOM so screen readers announce what appears in them -->
     <div role="status">
       <ToasterComponent
@@ -141,7 +141,10 @@ onUnmounted(() => authStore.resetRegister());
       </TextInputComponent>
 
       <div class="action-buttons">
-        <router-link class="button" to="/">{{ $t('authentication.cancelButton') }}</router-link>
+        <!-- the keycloak login, where the sign-up link is (the home page where auth is off) -->
+        <router-link class="button" to="/login" data-testid="register-cancel">{{
+          $t('authentication.cancelButton')
+        }}</router-link>
         <!-- stays enabled: a disabled button can't be focused nor tell why it is disabled -->
         <ButtonComponent
           type="submit"
@@ -154,25 +157,22 @@ onUnmounted(() => authStore.resetRegister());
           }}
         </ButtonComponent>
       </div>
+
+      <div class="privacy-notice" data-testid="register-privacy-notice">
+        <p>{{ $t('authentication.privacyNotice.account') }}</p>
+        <p>
+          {{ $t('authentication.privacyNotice.sharing') }}
+          <!-- a new tab, so the filled-in form is still there when they come back -->
+          <router-link to="/terms" target="_blank" rel="noopener">{{
+            $t('authentication.privacyNotice.policyLink')
+          }}</router-link>
+        </p>
+      </div>
     </form>
-  </div>
+  </AuthPageLayout>
 </template>
 
 <style lang="css" scoped>
-h1 {
-  margin: auto;
-  margin-top: 8rem;
-  text-align: center;
-}
-
-.box {
-  width: 25%;
-  min-width: 420px;
-  margin: auto;
-  margin-top: 1rem;
-  padding: 4rem;
-}
-
 form {
   display: flex;
   flex-direction: column;
@@ -187,19 +187,15 @@ form {
   gap: 1rem;
 }
 
-@media (max-width: 750px) {
-  .box {
-    width: 100%;
-    min-width: unset;
-    padding: 1rem 2rem;
-  }
+.privacy-notice {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--neutral-70);
+}
 
+@media (max-width: 750px) {
   form {
     gap: 0.2rem;
-  }
-
-  h1 {
-    margin-top: 1rem;
   }
 
   .action-buttons {

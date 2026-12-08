@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import type { Environment } from '@/types';
-import { useFeatureFlipStore } from '../featureFlip';
+import { type Feature, environmentsOf, useFeatureFlipStore } from '../featureFlip';
+import featureEnvironments from '@/featureEnvironments.json';
 
 const env = vi.hoisted(() => ({ name: 'prod' as Environment }));
 
@@ -12,7 +13,15 @@ vi.mock('@/utils/env', () => ({
   }
 }));
 
-const PAGE_FEATURES = ['chat', 'tutor', 'search', 'bookmarks', 'about', 'microlearning'] as const;
+const PAGE_FEATURES = [
+  'chat',
+  'tutor',
+  'search',
+  'bookmarks',
+  'about',
+  'learn',
+  'learnDiscipline'
+] as const;
 
 describe('featureFlip store', () => {
   beforeEach(() => {
@@ -42,7 +51,7 @@ describe('featureFlip store', () => {
     ['dev', true],
     ['staging', true],
     ['test', false],
-    ['prod', false]
+    ['prod', true]
   ])('auth in %s: %s', (name, expected) => {
     env.name = name;
     const store = useFeatureFlipStore();
@@ -52,14 +61,39 @@ describe('featureFlip store', () => {
 
   it.each<[Environment, boolean]>([
     ['dev', true],
-    ['staging', false],
+    ['staging', true],
     ['test', false],
-    ['prod', false]
+    ['prod', true]
   ])('analytics in %s: %s', (name, expected) => {
     env.name = name;
     const store = useFeatureFlipStore();
 
     expect(store.isFeatureEnabled('analytics')).toBe(expected);
+  });
+
+  it.each<[Environment, boolean]>([
+    ['dev', true],
+    ['staging', true],
+    ['test', false],
+    ['prod', false]
+  ])('learnFoundations and learnFrameworks in %s: %s', (name, expected) => {
+    env.name = name;
+    const store = useFeatureFlipStore();
+
+    expect(store.isFeatureEnabled('learnFoundations')).toBe(expected);
+    expect(store.isFeatureEnabled('learnFrameworks')).toBe(expected);
+  });
+
+  it.each<[Environment, boolean]>([
+    ['dev', true],
+    ['staging', true],
+    ['test', false],
+    ['prod', false]
+  ])('syllabusV2 in %s: %s', (name, expected) => {
+    env.name = name;
+    const store = useFeatureFlipStore();
+
+    expect(store.isFeatureEnabled('syllabusV2')).toBe(expected);
   });
 });
 
@@ -71,7 +105,7 @@ describe('featureFlip preview', () => {
   };
 
   beforeEach(() => {
-    env.name = 'prod';
+    env.name = 'test';
     localStorage.clear();
   });
 
@@ -94,6 +128,29 @@ describe('featureFlip preview', () => {
     const store = openWith('?preview=auth,%20analytics,foo,toString');
 
     expect(store.previewFeatures).toEqual(['auth', 'analytics']);
+  });
+
+  it('never previews the features page, so test and prod never get it', () => {
+    const store = openWith('?preview=featuresPage,auth');
+
+    expect(store.previewFeatures).toEqual(['auth']);
+    expect(store.isFeatureEnabled('featuresPage')).toBe(false);
+  });
+
+  it('keeps the previews chosen on the features page for the next load', () => {
+    const store = openWith('');
+    store.keepPreviewFeatures(['auth', 'featuresPage', 'auth']);
+    expect(openWith('').previewFeatures).toEqual(['auth']);
+
+    openWith('').keepPreviewFeatures([]);
+    expect(localStorage.getItem('featurePreview')).toBeNull();
+  });
+
+  it('tells a feature its environment turns on from a previewed one', () => {
+    const store = openWith('?preview=auth');
+
+    expect(store.isOnInEnvironment('chat')).toBe(true);
+    expect(store.isOnInEnvironment('auth')).toBe(false);
   });
 
   it('survives a reload without the param', () => {
@@ -132,4 +189,15 @@ describe('featureFlip preview', () => {
 
     expect(store.previewFeatures).toEqual([]);
   });
+});
+
+describe('featureEnvironments.json', () => {
+  // a typo would silently turn a feature off there: the docs script refuses it too
+  it.each(Object.entries(featureEnvironments))(
+    '%s lists known environments only',
+    (name, entry) => {
+      expect(environmentsOf(name as Feature)).toEqual(entry.environments);
+      expect(entry.description.trim()).not.toBe('');
+    }
+  );
 });

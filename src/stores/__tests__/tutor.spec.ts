@@ -2,15 +2,34 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import axios from 'axios';
 import { useTutorStore } from '../tutor';
+import { useSyllabusEvalStore } from '../syllabusEval';
 import { useGuestQuotaStore } from '../guestQuota';
-import { basePostAxios } from '@/utils/fetch';
+import { useConnectionsStore } from '../connections';
+import { basePostAxios, getGuestQuota } from '@/utils/fetch';
 import { convertMarkdownToDocx, downloadDocx } from '@/utils/md-to-docx';
 import type { Document, TutorSearch } from '@/types';
 import { track } from '@/utils/analytics';
 
 vi.mock('@/utils/fetch', () => ({
-  basePostAxios: vi.fn()
+  basePostAxios: vi.fn(),
+  getGuestQuota: vi.fn()
 }));
+
+// what GET /user/guest_quota answers to a guest
+const guestQuota = (syllabus: number, feedback = 2) => ({
+  limited: true,
+  chat: { limit: 5, remaining: 5, resets_in: 0 },
+  syllabus: { limit: 1, remaining: syllabus, resets_in: 0 },
+  feedback: { limit: 2, remaining: feedback, resets_in: 0 },
+  files: { limit: 5, remaining: 5, resets_in: 0 }
+});
+
+const quotaExceeded = (feature: string) => ({
+  response: {
+    status: 403,
+    data: { detail: { code: 'GUEST_QUOTA_EXCEEDED', feature, retry_after: 60 } }
+  }
+});
 
 vi.mock('@/utils/md-to-docx', () => ({
   convertMarkdownToDocx: vi.fn(),
@@ -26,6 +45,14 @@ type PostResult = Awaited<ReturnType<typeof basePostAxios>>;
 const mockPost = (value: unknown) =>
   vi.mocked(basePostAxios).mockResolvedValueOnce(value as PostResult);
 const mockPostError = (error: unknown) => vi.mocked(basePostAxios).mockRejectedValueOnce(error);
+// a request that only answers when the test resolves it
+const deferredPost = () => {
+  let resolve: (value: unknown) => void = () => {};
+  vi.mocked(basePostAxios).mockImplementationOnce(
+    () => new Promise<unknown>((r) => (resolve = r)) as ReturnType<typeof basePostAxios>
+  );
+  return (value: unknown) => resolve(value);
+};
 
 const PDF = 'application/pdf';
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -64,6 +91,55 @@ describe('tutor store', () => {
     });
   });
 
+  describe('path (syllabus v2)', () => {
+    it('starts with no path and keeps the one chosen', () => {
+      const store = useTutorStore();
+      expect(store.path).toBeNull();
+      store.choosePath('existing');
+      expect(store.path).toBe('existing');
+    });
+
+    it('counts files, course details or a later step as started work', () => {
+      const store = useTutorStore();
+      expect(store.hasStartedCourse).toBe(false);
+
+      store.courseTitle = 'Sociolinguistics';
+      expect(store.hasStartedCourse).toBe(true);
+      store.courseTitle = '';
+
+      store.addFiles([new File(['a'], 'a.pdf', { type: 'application/pdf' })]);
+      expect(store.hasStartedCourse).toBe(true);
+      store.newFilesToSearch = {};
+
+      store.setStep(2);
+      expect(store.hasStartedCourse).toBe(true);
+    });
+
+    it('goes back to the question and drops the work of the path', () => {
+      const store = useTutorStore();
+      store.choosePath('scratch');
+      store.courseTitle = 'Sociolinguistics';
+      store.setStep(3);
+      const connections = useConnectionsStore();
+      connections.status = 'ready';
+
+      store.resetPath();
+
+      expect(store.path).toBeNull();
+      expect(connections.status).toBe('idle');
+      expect(store.step).toBe(1);
+      expect(store.courseTitle).toBe('');
+      expect(store.hasStartedCourse).toBe(false);
+    });
+
+    it('keeps the path when the wizard starts over', () => {
+      const store = useTutorStore();
+      store.choosePath('scratch');
+      store.restart();
+      expect(store.path).toBe('scratch');
+    });
+  });
+
   describe('files', () => {
     it('adds pdf, text and docx files', () => {
       const store = useTutorStore();
@@ -90,6 +166,33 @@ describe('tutor store', () => {
 
       expect(store.newFilesToSearch).toEqual({});
       expect(store.fileError).toEqual({ state: true, reason: 'BAD_EXTENSION' });
+
+      // only plain text, as the API reads it: a csv would fail there
+      store.addFiles([file('data.csv', 'text/csv')]);
+      expect(store.newFilesToSearch).toEqual({});
+    });
+
+    it('accepts a docx the browser gives no type, by its extension', () => {
+      const store = useTutorStore();
+
+      store.addFiles([file('c.docx', ''), file('d.DOCX', 'application/octet-stream')]);
+
+      expect(Object.keys(store.newFilesToSearch)).toEqual(['c.docx', 'd.DOCX']);
+      expect(store.fileError).toEqual({ state: false, reason: null });
+
+      // the extension only counts when the type is unknown
+      store.addFiles([file('e.exe', ''), file('f.docx', 'image/png')]);
+      expect(Object.keys(store.newFilesToSearch)).toEqual(['c.docx', 'd.DOCX']);
+      expect(store.fileError).toEqual({ state: true, reason: 'BAD_EXTENSION' });
+    });
+
+    it('rejects an empty file', () => {
+      const store = useTutorStore();
+
+      store.addFiles([file('empty.pdf', PDF, 0)]);
+
+      expect(store.newFilesToSearch).toEqual({});
+      expect(store.fileError).toEqual({ state: true, reason: 'EMPTY_FILE' });
     });
 
     it('rejects a fourth file but accepts the same name again', () => {
@@ -159,6 +262,22 @@ describe('tutor store', () => {
       store.appendSource(doc('1'));
       expect(store.selectedSources.map((s) => s.id)).toEqual(['2']);
     });
+
+    it('compares sources by id, not by object, and falls back to the document id', () => {
+      const store = useTutorStore();
+      const noId = (documentId: string) =>
+        ({ id: null, payload: { document_id: documentId } }) as unknown as Document;
+
+      store.appendSource(doc('1'));
+      store.appendSource(noId('a'));
+      store.appendSource(noId('b'));
+      expect(store.selectedSources).toHaveLength(3);
+
+      // other copies of the same documents, as a new search result would give
+      store.appendSource(doc('1'));
+      store.appendSource(noId('a'));
+      expect(store.selectedSources.map((s) => s.payload.document_id)).toEqual(['b']);
+    });
   });
 
   describe('handleSummaryFiles', () => {
@@ -167,10 +286,10 @@ describe('tutor store', () => {
       store.setStep(3);
       store.selectedSources = [doc('1')];
 
-      await store.handleSummaryFiles();
+      expect(await store.handleSummaryFiles()).toBe(false);
 
-      expect(store.step).toBe(1);
-      expect(store.selectedSources).toEqual([]);
+      expect(store.step).toBe(3);
+      expect(store.selectedSources).toEqual([doc('1')]);
       expect(basePostAxios).not.toHaveBeenCalled();
     });
 
@@ -199,17 +318,58 @@ describe('tutor store', () => {
       expect(store.step).toBe(2);
     });
 
-    it('keeps the summaries when the files did not change', async () => {
+    it('keeps every later step when the files did not change (from step 4)', async () => {
       mockPost({ status: 200, data: { extracts: [{ summary: 's1' }] } });
       const store = useTutorStore();
       store.addFiles([file('a.pdf')]);
       await store.handleSummaryFiles();
       store.updateSummary(0, 'edited');
+      const result = search([doc('1'), doc('2')]);
+      store.tutorSearch = result;
+      store.appendSource(doc('2'));
+      store.syllabi = { source: 'PedagogicalEngineerAgent', content: 'my edited syllabus' };
+      store.setStep(4);
 
-      await store.handleSummaryFiles();
+      expect(await store.handleSummaryFiles()).toBe(true);
 
       expect(basePostAxios).toHaveBeenCalledOnce();
+      expect(store.step).toBe(4);
       expect(store.summaries).toEqual(['edited']);
+      expect(store.tutorSearch).toEqual(result);
+      expect(store.selectedSources).toEqual([doc('2')]);
+      expect(store.syllabi?.content).toBe('my edited syllabus');
+    });
+
+    it('moves on to the summaries when the same files are sent again from step 1', async () => {
+      mockPost({ status: 200, data: { extracts: [{ summary: 's1' }] } });
+      const store = useTutorStore();
+      store.addFiles([file('a.pdf')]);
+      await store.handleSummaryFiles();
+      store.setStep(1);
+
+      expect(await store.handleSummaryFiles()).toBe(true);
+
+      expect(basePostAxios).toHaveBeenCalledOnce();
+      expect(store.step).toBe(2);
+    });
+
+    it('starts over from the summaries when the files changed (from step 4)', async () => {
+      mockPost({ status: 200, data: { extracts: [{ summary: 's1' }] } });
+      mockPost({ status: 200, data: { extracts: [{ summary: 's2' }] } });
+      const store = useTutorStore();
+      store.addFiles([file('a.pdf')]);
+      await store.handleSummaryFiles();
+      store.tutorSearch = search();
+      store.appendSource(doc('found-1'));
+      store.setStep(4);
+
+      store.addFiles([file('b.pdf')]);
+      expect(await store.handleSummaryFiles()).toBe(false);
+
+      expect(basePostAxios).toHaveBeenCalledTimes(2);
+      expect(store.summaries).toEqual(['s2']);
+      expect(store.tutorSearch).toBeUndefined();
+      expect(store.selectedSources).toEqual([]);
       expect(store.step).toBe(2);
     });
 
@@ -255,6 +415,28 @@ describe('tutor store', () => {
       expect(store.hasSearchError).toBe(false);
       expect(store.isLoading).toBe(false);
       expect(store.step).toBe(3);
+    });
+
+    it('clears the selection made in the previous result', async () => {
+      mockPost({ status: 200, data: search([doc('new-1')]) });
+      const store = useTutorStore();
+      store.tutorSearch = search([doc('old-1'), doc('old-2')]);
+      store.appendSource(doc('old-1'));
+      store.appendSource(doc('old-2'));
+
+      await store.retrieveTutorSearch();
+
+      expect(store.selectedSources).toEqual([]);
+    });
+
+    it('keeps the selection when the search has to be retried', async () => {
+      mockPost({ status: 204 });
+      const store = useTutorStore();
+      store.appendSource(doc('old-1'));
+
+      await store.retrieveTutorSearch();
+
+      expect(store.selectedSources).toEqual([doc('old-1')]);
     });
 
     it('asks for a retry on a 204', async () => {
@@ -343,7 +525,7 @@ describe('tutor store', () => {
       expect(basePostAxios).not.toHaveBeenCalled();
     });
 
-    it('creates the syllabus from all found documents by default', async () => {
+    it('sends no WeLearn documents when none are selected', async () => {
       mockPost({
         data: { syllabus: [{ source: 'OtherAgent', content: 'x' }, pedagogical] }
       });
@@ -356,7 +538,7 @@ describe('tutor store', () => {
 
       const [url, body] = vi.mocked(basePostAxios).mock.calls[0];
       expect(url).toBe('/tutor/syllabus?lang=fr');
-      expect(body).toEqual({ ...search([doc('found-1')]), extracts: [] });
+      expect(body).toEqual({ ...search([doc('found-1')]), documents: [], extracts: [] });
       expect(store.syllabi).toEqual({
         source: 'PedagogicalEngineerAgent',
         content: '| a<br>b |\nline\nnext'
@@ -398,6 +580,26 @@ describe('tutor store', () => {
       expect(store.step).toBe(3);
     });
 
+    it.each([
+      ['no syllabus from the pedagogical engineer', [{ source: 'OtherAgent', content: 'x' }]],
+      ['an empty syllabus', [{ source: 'PedagogicalEngineerAgent', content: '' }]],
+      ['no syllabus at all', []]
+    ])('asks for a retry on %s', async (_, syllabus) => {
+      auth.isGuest = true;
+      mockPost({ data: { syllabus } });
+      const store = useTutorStore();
+      store.tutorSearch = search();
+
+      await store.handleCreateSyllabus();
+
+      expect(store.syllabi).toBeUndefined();
+      expect(store.shouldRetryAction).toBe(true);
+      // the retry modal shows while loading
+      expect(store.isLoading).toBe(true);
+      expect(store.step).toBe(3);
+      expect(track).toHaveBeenCalledWith('Tutor Step Failed', expect.objectContaining({ step: 3 }));
+    });
+
     it('returns false quietly when the syllabus request is cancelled', async () => {
       mockPostError(new axios.CanceledError());
       const store = useTutorStore();
@@ -415,10 +617,28 @@ describe('tutor store', () => {
       return store;
     };
 
-    it('throws without a search or a syllabus', async () => {
+    it('fails without a search or a syllabus, and sends nothing', async () => {
       const store = useTutorStore();
 
-      await expect(store.giveFeedback('more')).rejects.toThrow('Body is empty');
+      expect(await store.giveFeedback('more')).toBe(false);
+      expect(basePostAxios).not.toHaveBeenCalled();
+      expect(store.isLoading).toBe(false);
+    });
+
+    it('keeps loading when a newer request replaced the feedback', async () => {
+      const resolve = deferredPost();
+      vi.mocked(basePostAxios).mockImplementationOnce(
+        () => new Promise(() => {}) as ReturnType<typeof basePostAxios>
+      );
+      const store = ready();
+      const feedback = store.giveFeedback('shorter');
+      void store.retrieveSyllabus();
+
+      resolve({ data: { syllabus: [{ source: 'agent', content: 'late' }] } });
+
+      expect(await feedback).toBeUndefined();
+      expect(store.syllabi?.content).toBe('old');
+      expect(store.isLoading).toBe(true);
     });
 
     it('applies the feedback', async () => {
@@ -454,6 +674,36 @@ describe('tutor store', () => {
       expect(await store.giveFeedback('shorter')).toBeUndefined();
       expect(console.error).not.toHaveBeenCalled();
     });
+    // sent even when the browser knows none is left: the API refuses and records the refusal,
+    // and the text stays without an error
+    it('asks to sign up when the API refuses the change', async () => {
+      auth.isGuest = true;
+      useGuestQuotaStore().quota = guestQuota(0, 0);
+      vi.mocked(getGuestQuota).mockResolvedValue(guestQuota(0, 0));
+      mockPostError(quotaExceeded('feedback'));
+      const store = ready();
+
+      expect(await store.giveFeedback('shorter')).toBeUndefined();
+
+      expect(basePostAxios).toHaveBeenCalledTimes(1);
+      expect(auth.askToSignUp).toHaveBeenCalledWith('feedbackLimit');
+      expect(console.error).not.toHaveBeenCalled();
+      expect(store.syllabi?.content).toBe('old');
+      expect(store.isLoading).toBe(false);
+    });
+
+    it("reloads a guest's quota after a change", async () => {
+      auth.isGuest = true;
+      vi.mocked(getGuestQuota).mockResolvedValue(guestQuota(0, 1));
+      mockPost({ data: { syllabus: [{ source: 'agent', content: 'new' }] } });
+      const store = ready();
+
+      expect(await store.giveFeedback('shorter')).toBe(true);
+      await Promise.resolve();
+
+      expect(getGuestQuota).toHaveBeenCalledTimes(1);
+      expect(useGuestQuotaStore().remaining('feedback')).toBe(1);
+    });
   });
 
   describe('download and save', () => {
@@ -480,6 +730,21 @@ describe('tutor store', () => {
       expect(basePostAxios).toHaveBeenCalledWith('/metric/syllabus_downloaded');
     });
 
+    it('offers the self-evaluation once the syllabus is downloaded, not when it failed', async () => {
+      const offerPost = vi.spyOn(useSyllabusEvalStore(), 'offerPost');
+      const store = useTutorStore();
+      store.syllabi = { source: 'agent', content: '# Course' };
+
+      vi.mocked(convertMarkdownToDocx).mockRejectedValueOnce(new Error('docx'));
+      await store.handleDownloadSyllabus();
+      expect(offerPost).not.toHaveBeenCalled();
+
+      vi.mocked(convertMarkdownToDocx).mockResolvedValueOnce(new Blob(['docx']));
+      mockPost({});
+      await store.handleDownloadSyllabus();
+      expect(offerPost).toHaveBeenCalledOnce();
+    });
+
     it('still downloads when the metric fails', async () => {
       vi.mocked(convertMarkdownToDocx).mockResolvedValueOnce(new Blob(['docx']));
       mockPostError(new Error('boom'));
@@ -492,40 +757,98 @@ describe('tutor store', () => {
       expect(console.error).toHaveBeenCalledWith('Error during metrics update:', expect.any(Error));
     });
 
-    it('asks a guest who used their syllabus to sign up before uploading files', async () => {
+    it('shows an error and records nothing when the word file fails', async () => {
+      vi.mocked(convertMarkdownToDocx).mockRejectedValueOnce(new Error('docx'));
+      const store = useTutorStore();
+      store.syllabi = { source: 'agent', content: '# Course' };
+
+      await expect(store.handleDownloadSyllabus()).resolves.toBeUndefined();
+
+      expect(store.hasDownloadError).toBe(true);
+      expect(downloadDocx).not.toHaveBeenCalled();
+      expect(basePostAxios).not.toHaveBeenCalled();
+      expect(track).not.toHaveBeenCalled();
+    });
+
+    it('clears the download error on the next successful download', async () => {
+      vi.mocked(convertMarkdownToDocx).mockResolvedValueOnce(new Blob(['docx']));
+      mockPost({});
+      const store = useTutorStore();
+      store.syllabi = { source: 'agent', content: '# Course' };
+      store.hasDownloadError = true;
+
+      await store.handleDownloadSyllabus();
+
+      expect(store.hasDownloadError).toBe(false);
+    });
+
+    it('asks to sign up when the API refuses the file summaries', async () => {
       auth.isGuest = true;
-      localStorage.setItem('guestUsage', JSON.stringify({ chat: 0, syllabus: 1 }));
+      useGuestQuotaStore().quota = guestQuota(1);
+      mockPostError(quotaExceeded('files'));
       const store = useTutorStore();
       store.addFiles([file('a.pdf')]);
 
-      await store.handleSummaryFiles();
+      expect(await store.handleSummaryFiles()).toBe(false);
 
-      expect(auth.askToSignUp).toHaveBeenCalledWith('syllabusLimit');
-      expect(basePostAxios).not.toHaveBeenCalled();
+      expect(auth.askToSignUp).toHaveBeenCalledWith('filesLimit');
+      expect(store.shouldRetryAction).toBe(false);
+      expect(store.isLoading).toBe(false);
+      expect(console.error).not.toHaveBeenCalled();
     });
 
-    it('asks a guest who used their syllabus to sign up before generating another', async () => {
+    // sent even when the browser knows none is left: the API refuses and records the refusal
+    it('asks to sign up when the API refuses another syllabus', async () => {
       auth.isGuest = true;
-      localStorage.setItem('guestUsage', JSON.stringify({ chat: 0, syllabus: 1 }));
+      useGuestQuotaStore().quota = guestQuota(0);
+      mockPostError(quotaExceeded('syllabus'));
       const store = useTutorStore();
       store.tutorSearch = search();
 
       await store.handleCreateSyllabus();
 
+      expect(basePostAxios).toHaveBeenCalledTimes(1);
       expect(auth.askToSignUp).toHaveBeenCalledWith('syllabusLimit');
-      expect(basePostAxios).not.toHaveBeenCalled();
+      expect(store.shouldRetryAction).toBe(false);
+      expect(store.step).toBe(3);
+      expect(console.error).not.toHaveBeenCalled();
     });
 
-    it('counts a generated syllabus in the guest quota', async () => {
+    it('reloads the guest quota after generating a syllabus', async () => {
       auth.isGuest = true;
+      vi.mocked(getGuestQuota).mockResolvedValue(guestQuota(0));
       mockPost({ data: { syllabus: [pedagogical] } });
       const store = useTutorStore();
       store.tutorSearch = search();
 
       await store.handleCreateSyllabus();
+      await Promise.resolve();
 
       expect(store.step).toBe(4);
-      expect(useGuestQuotaStore().usage.syllabus).toBe(1);
+      expect(getGuestQuota).toHaveBeenCalledTimes(1);
+      expect(useGuestQuotaStore().remaining('syllabus')).toBe(0);
+    });
+
+    // another tab or device used it: the API refuses, retrying would not help
+    it('asks to sign up when the API refuses the syllabus of the day', async () => {
+      auth.isGuest = true;
+      vi.mocked(getGuestQuota).mockResolvedValue(guestQuota(0));
+      mockPostError({
+        response: {
+          status: 403,
+          data: { detail: { code: 'GUEST_QUOTA_EXCEEDED', feature: 'syllabus', retry_after: 60 } }
+        }
+      });
+      const store = useTutorStore();
+      store.tutorSearch = search();
+
+      await store.handleCreateSyllabus();
+
+      expect(auth.askToSignUp).toHaveBeenCalledWith('syllabusLimit');
+      expect(store.shouldRetryAction).toBe(false);
+      expect(store.isLoading).toBe(false);
+      expect(store.syllabi).toBeUndefined();
+      expect(store.step).toBe(3);
     });
 
     it('keeps a guest syllabus and asks to sign up instead of downloading', async () => {
@@ -537,32 +860,11 @@ describe('tutor store', () => {
 
       expect(auth.askToSignUp).toHaveBeenCalledWith('download');
       expect(convertMarkdownToDocx).not.toHaveBeenCalled();
-      expect(JSON.parse(localStorage.getItem('pendingSyllabus') || '')).toBe('# Course');
-    });
-
-    it('downloads the kept syllabus once the guest is logged in, only once', async () => {
-      localStorage.setItem('pendingSyllabus', JSON.stringify('# Course'));
-      vi.mocked(convertMarkdownToDocx).mockResolvedValueOnce(new Blob(['docx']));
-      mockPost({});
-      const store = useTutorStore();
-
-      await store.downloadPendingSyllabus();
-      await store.downloadPendingSyllabus();
-
-      expect(convertMarkdownToDocx).toHaveBeenCalledOnce();
-      expect(convertMarkdownToDocx).toHaveBeenCalledWith('# Course');
-      expect(downloadDocx).toHaveBeenCalledOnce();
-      expect(localStorage.getItem('pendingSyllabus')).toBeNull();
-    });
-
-    it('does not download the kept syllabus while still a guest', async () => {
-      auth.isGuest = true;
-      localStorage.setItem('pendingSyllabus', JSON.stringify('# Course'));
-
-      await useTutorStore().downloadPendingSyllabus();
-
-      expect(convertMarkdownToDocx).not.toHaveBeenCalled();
-      expect(localStorage.getItem('pendingSyllabus')).not.toBeNull();
+      expect(JSON.parse(localStorage.getItem('pendingSyllabus') || '').syllabus).toMatchObject({
+        kind: 'markdown',
+        markdown: '# Course',
+        fileName: 'syllabus.docx'
+      });
     });
 
     it('does not save without a syllabus', async () => {
@@ -635,9 +937,79 @@ describe('tutor store', () => {
       expect(store.hasSearchError).toBe(false);
       expect(store.fileError).toEqual({ state: false, reason: null });
     });
+
+    it('stops the running request and clears the loading and error states', () => {
+      let signal: AbortSignal | undefined;
+      vi.mocked(basePostAxios).mockImplementationOnce((_url, _body, options) => {
+        signal = options?.signal as AbortSignal;
+        return new Promise(() => {}) as ReturnType<typeof basePostAxios>;
+      });
+      const store = useTutorStore();
+      store.tutorSearch = search();
+      void store.retrieveSyllabus();
+      store.shouldRetryAction = true;
+      store.reloadError = true;
+      store.hasDownloadError = true;
+
+      store.restart();
+
+      expect(signal?.aborted).toBe(true);
+      expect(store.isLoading).toBe(false);
+      expect(store.shouldRetryAction).toBe(false);
+      expect(store.reloadError).toBe(false);
+      expect(store.hasDownloadError).toBe(false);
+    });
+
+    it.each([
+      [
+        'syllabus',
+        { data: { syllabus: [pedagogical] } },
+        (store: ReturnType<typeof useTutorStore>) => {
+          store.tutorSearch = search();
+          store.setStep(3);
+          return store.handleCreateSyllabus();
+        }
+      ],
+      [
+        'search',
+        { status: 200, data: search() },
+        (store: ReturnType<typeof useTutorStore>) => store.retrieveTutorSearch()
+      ],
+      [
+        'files',
+        { status: 200, data: { extracts: [{ summary: 'late' }] } },
+        (store: ReturnType<typeof useTutorStore>) => {
+          store.addFiles([file('a.pdf')]);
+          return store.handleSummaryFiles();
+        }
+      ]
+    ])('ignores a %s response that comes back after the restart', async (_, response, run) => {
+      const resolve = deferredPost();
+      const store = useTutorStore();
+      const pending = run(store);
+
+      store.restart();
+      resolve(response);
+      await pending;
+
+      expect(store.step).toBe(1);
+      expect(store.syllabi).toBeUndefined();
+      expect(store.tutorSearch).toBeUndefined();
+      expect(store.summaries).toEqual([]);
+      expect(store.searchedFiles).toEqual([]);
+      expect(store.isLoading).toBe(false);
+      expect(store.shouldRetryAction).toBe(false);
+      expect(console.error).not.toHaveBeenCalled();
+    });
   });
 
   describe('analytics', () => {
+    it('tracks the path the teacher chose', () => {
+      useTutorStore().choosePath('existing');
+
+      expect(track).toHaveBeenCalledWith('Syllabus Path Chosen', { path: 'existing' });
+    });
+
     it('tracks the files step with counts only', async () => {
       mockPost({ status: 200, data: { extracts: [{ summary: 's1' }, { summary: 's2' }] } });
       const store = useTutorStore();
@@ -690,6 +1062,7 @@ describe('tutor store', () => {
       mockPost({ data: { syllabus: [pedagogical] } });
       const store = useTutorStore();
       store.tutorSearch = search([doc('1')]);
+      store.appendSource(doc('1'));
 
       await store.handleCreateSyllabus();
       mockPostError(new Error('boom'));

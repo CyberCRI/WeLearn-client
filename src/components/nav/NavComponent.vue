@@ -34,10 +34,10 @@ const toolEntries = [
     isFeatureEnabled: featureFlip.isFeatureEnabled('tutor')
   },
   {
-    name: 'microlearning',
-    to: '/microlearning',
+    name: 'learn',
+    to: '/learn',
     icon: LinesLeaningIcon,
-    isFeatureEnabled: featureFlip.isFeatureEnabled('microlearning')
+    isFeatureEnabled: featureFlip.isFeatureEnabled('learn')
   },
   {
     name: 'search',
@@ -145,10 +145,7 @@ const utilityEntries = [
 
 .utilities {
   margin-left: auto;
-  padding-left: 0.5rem;
-  border-left: 1px solid var(--neutral-20);
   align-items: center;
-  gap: 0.25rem;
 }
 
 .router-link-form {

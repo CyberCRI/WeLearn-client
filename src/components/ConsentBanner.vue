@@ -1,40 +1,60 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import ButtonComponent from '@/components/ButtonComponent.vue';
-import { useUserStore } from '@/stores/user';
+import ConsentPurposeList from '@/components/ConsentPurposeList.vue';
+import { useConsentStore } from '@/stores/consent';
+import type { DeviceConsentPurpose } from '@/types';
 
-const user = useUserStore();
+const consent = useConsentStore();
+const isCustomizing = ref(false);
+const selected = ref<DeviceConsentPurpose[]>([]);
+
+const chooseAll = (granted: boolean) =>
+  consent.choose({ audience: granted, replay: granted }, 'banner');
+
+const saveSelected = () =>
+  consent.choose(
+    { audience: selected.value.includes('audience'), replay: selected.value.includes('replay') },
+    'banner'
+  );
 </script>
 
 <template>
   <section
-    v-if="user.shouldAskAnalyticsConsent"
+    v-if="consent.shouldAsk"
     class="consent-banner"
     role="dialog"
     aria-labelledby="consent-title"
     data-testid="consent-banner"
   >
     <div class="consent-content">
-      <p id="consent-title" class="has-text-weight-bold mb-1">{{ $t('consent.title') }}</p>
+      <p id="consent-title" class="has-text-weight-bold mb-1">
+        {{ $t('consent.title') }}
+      </p>
       <p class="is-size-7">
         {{ $t('consent.text') }}
         <router-link to="/terms">{{ $t('consent.policyLink') }}</router-link>
       </p>
+      <ConsentPurposeList v-if="isCustomizing" v-model="selected" class="mt-3" />
     </div>
-    <!-- CNIL: refusing must be as easy and as visible as accepting -->
+    <!-- refusing stays one click away, next to accepting; discreet on purpose (product choice) -->
     <div class="buttons consent-actions">
-      <ButtonComponent
-        color="primary"
-        data-testid="consent-refuse"
-        @click="user.setAnalyticsConsent(false)"
-      >
-        {{ $t('consent.refuse') }}
+      <ButtonComponent v-if="isCustomizing" data-testid="consent-save" @click="saveSelected">
+        {{ $t('consent.save') }}
+      </ButtonComponent>
+      <ButtonComponent v-else data-testid="consent-customize" @click="isCustomizing = true">
+        {{ $t('consent.customize') }}
       </ButtonComponent>
       <ButtonComponent
         color="primary"
-        data-testid="consent-accept"
-        @click="user.setAnalyticsConsent(true)"
+        is-discreet
+        data-testid="consent-refuse"
+        @click="chooseAll(false)"
       >
-        {{ $t('consent.accept') }}
+        {{ $t('consent.refuseAll') }}
+      </ButtonComponent>
+      <ButtonComponent color="primary" data-testid="consent-accept" @click="chooseAll(true)">
+        {{ $t('consent.acceptAll') }}
       </ButtonComponent>
     </div>
   </section>
@@ -49,6 +69,8 @@ const user = useUserStore();
   /* above the welcome modal, so both stay usable */
   z-index: 50;
   width: min(48rem, calc(100% - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -63,7 +85,8 @@ const user = useUserStore();
 }
 
 .consent-actions {
-  flex-wrap: nowrap;
+  flex-direction: column;
+  align-items: stretch;
   margin-bottom: 0;
 }
 
@@ -71,14 +94,6 @@ const user = useUserStore();
   .consent-banner {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .consent-actions {
-    justify-content: stretch;
-  }
-
-  .consent-actions .button {
-    flex: 1;
   }
 }
 </style>
