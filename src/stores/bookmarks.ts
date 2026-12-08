@@ -9,11 +9,7 @@ import {
 } from '@/utils/fetch';
 import { track } from '@/utils/analytics';
 import { useAuthStore } from '@/stores/auth';
-import { apiErrorCode, apiRetryAfter, isAccountRequired, isRateLimited } from '@/utils/apiErrors';
-
-// a rate limited load waits this long before its one retry, unless the api says how long
-const RATE_LIMIT_WAIT_S = 1;
-const RATE_LIMIT_MAX_WAIT_S = 5;
+import { apiErrorCode, isAccountRequired, retryOnceIfRateLimited } from '@/utils/apiErrors';
 
 export const useBookmarksStore = defineStore('bookmarks', () => {
   const sourcesBookmarked: Ref<Document[]> = ref([]);
@@ -94,33 +90,11 @@ export const useBookmarksStore = defineStore('bookmarks', () => {
   };
 
   // the bookmarks load with the rest of the boot, and right after a login that burst goes over the
-  // api's rate limit: the load is refused for about a second, so it is tried once more
+  // api's rate limit: the load is tried once more
   // the load in progress: a newer load or a reset cancels it, its wait before the retry included
   let loadController: AbortController | null = null;
 
-  const waitBeforeRetry = (seconds: number, signal: AbortSignal) =>
-    new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(resolve, seconds * 1000);
-      signal.addEventListener(
-        'abort',
-        () => {
-          clearTimeout(timer);
-          reject(signal.reason);
-        },
-        { once: true }
-      );
-    });
-
-  const fetchBookmarks = async (signal: AbortSignal) => {
-    try {
-      return await getAllBookmarks();
-    } catch (error) {
-      if (!isRateLimited(error)) throw error;
-      const seconds = Math.min(apiRetryAfter(error) ?? RATE_LIMIT_WAIT_S, RATE_LIMIT_MAX_WAIT_S);
-      await waitBeforeRetry(seconds, signal);
-      return getAllBookmarks();
-    }
-  };
+  const fetchBookmarks = (signal: AbortSignal) => retryOnceIfRateLimited(getAllBookmarks, signal);
 
   const cancelLoad = () => {
     loadController?.abort();

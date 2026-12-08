@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
 import type { Document, ChatMessage, ChatProcessingMetadata } from '@/types';
-import { baseGetAxios, deleteChatThread, fetchStream } from '@/utils/fetch';
+import { baseGetAxios, deleteChatThread, fetchStream, getChatThreadDocs } from '@/utils/fetch';
 import { getQueryParamValue } from '@/utils/urlsUtils';
 import {
   getFromStorage,
@@ -25,6 +25,8 @@ import type { ApiResponse } from '@/types/api';
 export const CHAT_STATUS = {
   ERROR: 'ERROR',
   EMPTY: 'EMPTY',
+  // a chat opened again (history panel, reload, login): its history is on its way
+  LOADING_THREAD: 'LOADING_THREAD',
   REFORMULATED: 'REFORMULATED',
   REFORMULATING: 'REFORMULATING',
   SEARCHING: 'SEARCHING',
@@ -37,17 +39,23 @@ export const CHAT_STATUS = {
 
 type CHAT_STATUSES_TYPE = keyof typeof CHAT_STATUS;
 
-// every other status means an answer is on its way (SEARCHED and FORMULATED_ANSWER included)
+// every other status means an answer is on its way (SEARCHED and FORMULATED_ANSWER included).
+// a chat being loaded is settled: a question asked meanwhile replaces it
 const SETTLED_STATUSES = [
   CHAT_STATUS.EMPTY,
+  CHAT_STATUS.LOADING_THREAD,
   CHAT_STATUS.DONE,
   CHAT_STATUS.ERROR,
   CHAT_STATUS.NO_RESULTS
 ];
 
-// the sources of the last answer, kept for this tab only with the thread they belong to: the
-// history from the api has the messages but not their sources
+// the sources of the last answer, kept for this tab only with the thread they belong to, so a
+// reload shows them without asking the api again
 const SOURCES_KEY = 'chatSources';
+
+// the chats opened again in this tab keep their sources in memory, so going back to one does not
+// ask the api again; only the last few, as a tab may open many
+const MAX_REMEMBERED_SOURCES = 10;
 
 const readStoredSources = (threadId: string | null): Document[] => {
   const stored = getFromSessionStorage(SOURCES_KEY);
@@ -67,6 +75,8 @@ export const useChatStore = defineStore('chat', () => {
   const reformulatedQuery: Ref<string | null> = ref(null);
   // the server id of the last answer, for the clicks on its sources (metrics store)
   const lastMessageId: Ref<string | null> = ref(null);
+  // the sources of a chat opened again, asked after its history is shown
+  const isLoadingSources: Ref<boolean> = ref(false);
 
   const isChatEmpty: ComputedRef<Boolean> = computed(() => chatMessagesList.value.length === 0);
   const chatStatus: Ref<(typeof CHAT_STATUS)[CHAT_STATUSES_TYPE]> = ref(CHAT_STATUS.EMPTY);
@@ -79,6 +89,16 @@ export const useChatStore = defineStore('chat', () => {
   // must not write into the current conversation
   let generation = 0;
   let streamController: AbortController | null = null;
+  // thread id → its sources, the last used last
+  const rememberedSources = new Map<string, Document[]>();
+
+  function rememberSources(threadId: string, docs: Document[]) {
+    rememberedSources.delete(threadId);
+    rememberedSources.set(threadId, docs);
+    if (rememberedSources.size > MAX_REMEMBERED_SOURCES) {
+      rememberedSources.delete(rememberedSources.keys().next().value!);
+    }
+  }
 
   const processingStatusLabel: ComputedRef<string> = computed(() => {
     const metadata = processingMetadata.value;
@@ -115,34 +135,82 @@ export const useChatStore = defineStore('chat', () => {
     chatStatus.value = CHAT_STATUS.FORMULATING_ANSWER;
   };
 
-  // loads a thread's history into the chat. a reset, a new question or another thread opened
-  // meanwhile starts a new generation, and the history is then dropped
+  // the sources of the thread's last search: this tab's copy when it has one (a reload, a chat
+  // opened before), else the api's. a failure only loses the sources, the conversation stays
+  async function retrieveThreadDocs(threadId: string): Promise<Document[]> {
+    if (sourcesList.value.length) {
+      return sourcesList.value;
+    }
+    const remembered = rememberedSources.get(threadId);
+    if (remembered) {
+      return remembered;
+    }
+    try {
+      const { docs } = await getChatThreadDocs(threadId);
+      return docs as Document[];
+    } catch (error) {
+      console.error(error);
+      return [];
+    }
+  }
+
+  // loads a thread's history into the chat, then its sources. a reset, a new question or another
+  // thread opened meanwhile starts a new generation, and what arrives late is then dropped
   const loadHistory = async (threadId: string) => {
     const startedGeneration = generation;
+    // a chat still on screen (the page opened again in the same visit) is refreshed quietly
+    if (isChatEmpty.value) {
+      chatStatus.value = CHAT_STATUS.LOADING_THREAD;
+    }
+    // nothing came: the empty chat is shown again
+    const stopLoading = () => {
+      if (chatStatus.value === CHAT_STATUS.LOADING_THREAD) {
+        chatStatus.value = CHAT_STATUS.EMPTY;
+      }
+    };
 
     try {
       const chatThread = await baseGetAxios<ChatMessage[]>(
         `/qna/chat/history?thread_id=${encodeURIComponent(threadId)}`
       );
-      if (startedGeneration !== generation || !Array.isArray(chatThread)) {
+      if (startedGeneration !== generation) {
+        return;
+      }
+      if (!Array.isArray(chatThread)) {
+        stopLoading();
         return;
       }
 
-      if (chatThread.length > 0) {
-        chatStatus.value = CHAT_STATUS.DONE;
+      chatMessagesList.value = chatThread;
+      // a thread with no message had no search
+      if (!chatThread.length) {
+        stopLoading();
+        return;
       }
 
-      chatMessagesList.value = chatThread;
+      // the conversation can be read and continued at once, its sources follow
+      chatStatus.value = CHAT_STATUS.DONE;
+      isLoadingSources.value = true;
+      const sources = await retrieveThreadDocs(threadId);
+      // a newer action already stopped the loading
+      if (startedGeneration !== generation) {
+        return;
+      }
+      isLoadingSources.value = false;
+      sourcesList.value = sources;
+      saveSources();
     } catch (error) {
+      if (startedGeneration !== generation) {
+        return;
+      }
       if (isThreadNotFound(error)) {
         // the conversation can't be continued, so a follow-up would be answered without it
-        if (startedGeneration === generation) {
-          startNewChat();
-        }
+        startNewChat();
         return;
       }
       // the thread stays stored: a follow-up still continues it, and a reload tries again
       console.error(error);
+      stopLoading();
     }
   };
 
@@ -205,6 +273,7 @@ export const useChatStore = defineStore('chat', () => {
   // the thread id may come after the sources in the stream: saved again once it is known
   function saveSources() {
     if (storedThreadId.value && sourcesList.value.length) {
+      rememberSources(storedThreadId.value, sourcesList.value);
       saveToSessionStorage(SOURCES_KEY, {
         threadId: storedThreadId.value,
         docs: sourcesList.value
@@ -513,8 +582,9 @@ export const useChatStore = defineStore('chat', () => {
     const controller = new AbortController();
     streamController = controller;
     chatStatus.value = CHAT_STATUS.FORMULATING_ANSWER;
-    // the error of the previous answer is not about this one
+    // the error of the previous answer is not about this one, nor the sources being loaded
     hasChatAnswerError.value = false;
+    isLoadingSources.value = false;
 
     const { sdgFilters, sourcesFilters } = useFiltersStore();
     track('Chat Question Sent', {
@@ -540,7 +610,9 @@ export const useChatStore = defineStore('chat', () => {
       if (guestQuota.handleQuotaError(error)) {
         dropLastUserMessage(message);
         clearProcessingMetadata();
-        chatStatus.value = previousStatus;
+        // the chat that was loading was dropped by this question
+        chatStatus.value =
+          previousStatus === CHAT_STATUS.LOADING_THREAD ? CHAT_STATUS.EMPTY : previousStatus;
         return false;
       }
       clearProcessingMetadata();
@@ -590,6 +662,7 @@ export const useChatStore = defineStore('chat', () => {
     clearProcessingMetadata();
     chatStatus.value = CHAT_STATUS.EMPTY;
     hasChatAnswerError.value = false;
+    isLoadingSources.value = false;
   }
 
   function clearConversation() {
@@ -634,6 +707,7 @@ export const useChatStore = defineStore('chat', () => {
     }
 
     useChatHistoryStore().forgetThread(threadId);
+    rememberedSources.delete(threadId);
     try {
       await deleteChatThread(threadId);
     } catch (error) {
@@ -689,8 +763,11 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
-  // kept for the stores that reset every user's data (user.ts)
-  const $reset = startNewChat;
+  // for the stores that reset every user's data (user.ts): the sources of their chats go too
+  function $reset() {
+    startNewChat();
+    rememberedSources.clear();
+  }
 
   const currentThreadId = computed(() => storedThreadId.value);
 
@@ -708,6 +785,7 @@ export const useChatStore = defineStore('chat', () => {
     sourcesList,
     reformulatedQuery,
     lastMessageId,
+    isLoadingSources,
     onSendMessage,
     clearInput,
     setReformulatedQuery,

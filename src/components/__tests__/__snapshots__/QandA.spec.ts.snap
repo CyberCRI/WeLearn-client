@@ -20,6 +20,7 @@ exports[`QandA > renders properly 1`] = `
       <!--v-if-->
       <!-- v-if: ModalComponent only reads isOpen on mount -->
       <!--v-if-->
+      <!-- a chat being loaded has nothing on screen yet: laid out like the empty chat -->
       <div
         class="chat-component hidden-scroll"
         data-v-69ac69ea=""
@@ -55,6 +56,8 @@ exports[`QandA > renders properly 1`] = `
             
             
           </div>
+          <!-- until the history is in: the sources then load in the sources list -->
+          <!--v-if-->
           <!--v-if-->
           
         </div>
@@ -1064,6 +1067,7 @@ exports[`QandA > renders properly 1`] = `
       <div
         data-v-eedbfc9b=""
       >
+        <!--v-if-->
         <!--v-if-->
         <!--v-if-->
       </div>

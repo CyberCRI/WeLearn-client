@@ -5,15 +5,18 @@ const storedKeys = (page: import('@playwright/test').Page) =>
   page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) }));
 
 test.describe('after a reload', () => {
-  test('the chat comes back from the API, with its sources while the tab is open', async ({
-    page
-  }) => {
+  test('the chat comes back from the API, with its sources', async ({ page }) => {
     await page.goto('/q-and-a');
     await page.fill('textarea', 'How do forests store carbon?');
     await page.keyboard.press('Enter');
     await expect(page.getByText('An answer from the API')).toBeVisible();
     await expect(page.getByText('Document one test')).toBeVisible();
 
+    // this tab still has the sources: they are not asked again
+    const docsRequests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/qna/chat/threads/e2e-thread/docs')) docsRequests.push('docs');
+    });
     const history = page.waitForRequest((request) =>
       request.url().includes('/qna/chat/history?thread_id=e2e-thread')
     );
@@ -29,12 +32,56 @@ test.describe('after a reload', () => {
       expect(local).not.toContain(key);
     }
     expect(session).toContain('chatSources');
+    expect(docsRequests).toEqual([]);
 
-    // the tab closed: the history still comes back, its sources do not
+    // the tab closed: the sources come back from the API too
+    await page.evaluate(() => sessionStorage.clear());
+    const threadDocs = page.waitForRequest((request) =>
+      request.url().includes('/qna/chat/threads/e2e-thread/docs')
+    );
+    await page.reload();
+    await threadDocs;
+    await expect(page.getByText('An answer from the API')).toBeVisible();
+    await expect(page.getByText('Document one test')).toBeVisible();
+  });
+
+  test('says the chat is loading, then its sources', async ({ page }) => {
+    await page.goto('/q-and-a');
+    await page.fill('textarea', 'How do forests store carbon?');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Document one test')).toBeVisible();
+
+    // the tab closed, and the api is slow to give the history, then the sources, back
+    const hold = () => {
+      let release!: () => void;
+      const held = new Promise<void>((resolve) => (release = resolve));
+      return { held, release };
+    };
+    const history = hold();
+    const threadDocs = hold();
+    await page.route('**/qna/chat/history**', async (route) => {
+      await history.held;
+      await route.fallback();
+    });
+    await page.route('**/qna/chat/threads/*/docs', async (route) => {
+      await threadDocs.held;
+      await route.fallback();
+    });
     await page.evaluate(() => sessionStorage.clear());
     await page.reload();
+
+    const chatLoading = page.getByText('Chargement de la conversation...');
+    const sourcesLoading = page.getByText('Chargement des sources...');
+    await expect(chatLoading).toBeVisible();
+
+    history.release();
     await expect(page.getByText('An answer from the API')).toBeVisible();
-    await expect(page.getByText('Document one test')).toHaveCount(0);
+    await expect(chatLoading).toHaveCount(0);
+    await expect(sourcesLoading).toBeVisible();
+
+    threadDocs.release();
+    await expect(page.getByText('Document one test')).toBeVisible();
+    await expect(sourcesLoading).toHaveCount(0);
   });
 
   test('the search stays while the tab is open, not after', async ({ page }) => {

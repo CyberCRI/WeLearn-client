@@ -222,7 +222,11 @@ export interface paths {
     get: operations['qna-get_chat_threads'];
     put?: never;
     post?: never;
-    delete?: never;
+    /**
+     * Delete All Chat Threads
+     * @description Delete every chat the caller owns: their LangGraph checkpoints, blobs and writes, chats from before the list included, then the list of chats. deleted counts the chats taken off the list. 0 without a session.
+     */
+    delete: operations['qna-delete_chat_threads'];
     options?: never;
     head?: never;
     patch?: never;
@@ -263,6 +267,26 @@ export interface paths {
      * @description Delete a thread owned by the caller: its LangGraph checkpoints, blobs and writes, and its entry in the list of chats. 404 when the thread does not exist, has no recorded owner or belongs to another user.
      */
     delete: operations['qna-delete_chat_thread'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/qna/chat/threads/{thread_id}/docs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Chat Thread Documents
+     * @description Gets the list of last documents tied to the chat thread, empty when it had none. 404 when the thread belongs to another user.
+     */
+    get: operations['qna-get_chat_thread_docs'];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1336,6 +1360,21 @@ export interface components {
        */
       thread_id: string;
     };
+    /** ChatThreadDocsResponse */
+    ChatThreadDocsResponse: {
+      /**
+       * Docs
+       * @description Documents of the chat's last search, empty when it had none.
+       */
+      docs: components['schemas']['EnhancedDocumentSlice'][];
+      /**
+       * Thread Id
+       * Format: uuid
+       * @description Id of the thread the documents come from.
+       * @example 6fca8d02-0bc2-48a5-9c95-4942ca57e651
+       */
+      thread_id: string;
+    };
     /** ChatThreadRead */
     ChatThreadRead: {
       /**
@@ -1363,6 +1402,15 @@ export interface components {
        * @description When its last message was sent.
        */
       updated_at: string;
+    };
+    /** ChatThreadsDeletedResponse */
+    ChatThreadsDeletedResponse: {
+      /**
+       * Deleted
+       * @description Number of chats taken off the caller's list.
+       * @example 3
+       */
+      deleted: number;
     };
     /** ChatThreadsResponse */
     ChatThreadsResponse: {
@@ -3076,6 +3124,35 @@ export interface operations {
       };
     };
   };
+  'qna-delete_chat_threads': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChatThreadsDeletedResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   'qna-get_latest_chat_thread': {
     parameters: {
       query?: never;
@@ -3123,6 +3200,46 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ChatThreadDeletedResponse'];
+        };
+      };
+      /** @description Thread not found or owned by another user (code THREAD_NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'qna-get_chat_thread_docs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        thread_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChatThreadDocsResponse'];
         };
       };
       /** @description Thread not found or owned by another user (code THREAD_NOT_FOUND) */

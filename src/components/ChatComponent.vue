@@ -97,7 +97,8 @@ const clearChat = () => {
         </ButtonComponent>
       </template>
     </ModalComponent>
-    <ChatArea :isEmpty="computedStatus === CHAT_STATUS.EMPTY">
+    <!-- a chat being loaded has nothing on screen yet: laid out like the empty chat -->
+    <ChatArea :isEmpty="[CHAT_STATUS.EMPTY, CHAT_STATUS.LOADING_THREAD].includes(computedStatus)">
       <template #message-list>
         <ChatEmptyContent
           :defaultMessages="[$t('defaultQueues[0]'), $t('defaultQueues[1]')]"
@@ -114,6 +115,13 @@ const clearChat = () => {
             :shouldDisable="computedStatus !== CHAT_STATUS.DONE"
           />
         </div>
+        <!-- until the history is in: the sources then load in the sources list -->
+        <Loading
+          v-if="computedStatus === CHAT_STATUS.LOADING_THREAD"
+          class="thread-loading"
+          :label="$t('loadingChat')"
+          data-testid="chat-loading-thread"
+        />
         <ChatError v-if="store.hasChatAnswerError" />
       </template>
       <template #loading>
@@ -228,6 +236,11 @@ const clearChat = () => {
 .bubbles-wrapper {
   width: 80%;
   overflow-x: auto;
+}
+
+/* room for the dots to bounce */
+.thread-loading {
+  padding-top: 1rem;
 }
 
 .phone {

@@ -179,6 +179,19 @@ The coding rules are in [CLAUDE.md](CLAUDE.md). It is written for AI agents, but
 - Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `build`, `ci`.
 - Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 
+### Which version is deployed
+
+Each environment serves `/version.json`, written when the Docker image is built:
+
+```bash
+curl https://welearn.k8s.lp-i.dev/version.json # dev
+curl https://welearn.k8s.lp-i.xyz/version.json # staging
+```
+
+- `version`: the release tag (`v0.9.0`) for an image built from a tag; otherwise the commit SHA.
+- `commit`: always the commit SHA the image was built from.
+- A local `docker build` without build-args gives `dev` / `unknown`.
+
 ## Contact
 
 If you have any questions or need further information, feel free to reach out at:
