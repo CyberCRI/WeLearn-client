@@ -29,6 +29,26 @@ describe('ChatComponent', () => {
     expect(wrapper.find('[data-testid="ai-generated-notice"]').text()).toBe('aiNotice.chat');
   });
 
+  it('says a chat is loading until its history is in', async () => {
+    const store = useChatStore();
+    store.chatStatus = CHAT_STATUS.LOADING_THREAD;
+    const wrapper = mountChat();
+
+    expect(wrapper.find('[data-testid="chat-loading-thread"]').text()).toContain('loadingChat');
+    expect(wrapper.findComponent(ChatEmptyContent).exists()).toBe(false);
+    expect(wrapper.find('.queues-wrapper').exists()).toBe(false);
+    // centred like the empty chat, not at the top under the toolbar
+    expect(wrapper.find('.chat-area-wrapper').classes()).toContain('empty-chat');
+
+    // the history is in, the sources still on their way: they load in the sources list
+    store.chatMessagesList = [{ role: 'user', content: 'hi' }];
+    store.chatStatus = CHAT_STATUS.DONE;
+    store.isLoadingSources = true;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-testid="chat-loading-thread"]').exists()).toBe(false);
+    expect(wrapper.find('.chat-area-wrapper').classes()).not.toContain('empty-chat');
+  });
+
   describe('sending a message', () => {
     let store: ReturnType<typeof useChatStore>;
     beforeEach(() => {

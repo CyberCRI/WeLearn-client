@@ -42,6 +42,7 @@ onBeforeMount(() => {
         "
         :isSourcesError="computedStatus === CHAT_STATUS.ERROR"
         :isFetchingSources="computedStatus === CHAT_STATUS.SEARCHING"
+        :isLoadingSources="chatstore.isLoadingSources"
         :fetchingAnswer="computedStatus === CHAT_STATUS.FORMULATING_ANSWER"
         :noResults="computedStatus === CHAT_STATUS.NO_RESULTS"
         errorCode="UNKNOWN_ERROR"

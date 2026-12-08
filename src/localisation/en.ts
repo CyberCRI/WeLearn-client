@@ -142,6 +142,7 @@ export const en = {
   filterSDG: 'Filter by SDG',
   filteredBySDG: 'Filtered by SDG: | Filtered by SDGs:',
   genSyllabus: 'Generate syllabus',
+  loadingChat: 'Loading the conversation...',
   goToSources: 'View sources',
   goToTop: 'Back to top',
   gotIt: 'Got it!',
@@ -440,6 +441,7 @@ export const en = {
   sourcesList: {
     fetching: 'Searching across {docs_nb} documents...',
     formulatingAnswer: 'Preparing your answer...',
+    loading: 'Loading the sources...',
     exportBibliography: 'Export bibliography',
     exportingBibliography: 'Exporting...'
   },

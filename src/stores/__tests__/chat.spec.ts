@@ -4,14 +4,22 @@ import { CHAT_STATUS, useChatStore } from '../chat';
 import { useFiltersStore } from '../filters';
 import { useGuestQuotaStore } from '../guestQuota';
 import { useChatHistoryStore } from '../chatHistory';
-import { baseGetAxios, deleteChatThread, fetchStream, getGuestQuota } from '@/utils/fetch';
+import {
+  baseGetAxios,
+  deleteChatThread,
+  fetchStream,
+  getChatThreadDocs,
+  getGuestQuota
+} from '@/utils/fetch';
 import i18n from '@/localisation/i18n';
 import { track } from '@/utils/analytics';
+import type { Document } from '@/types';
 
 vi.mock('@/utils/fetch', () => ({
   baseGetAxios: vi.fn(),
   deleteChatThread: vi.fn(),
   fetchStream: vi.fn(),
+  getChatThreadDocs: vi.fn(),
   getGuestQuota: vi.fn()
 }));
 
@@ -92,6 +100,11 @@ const chatQuotaExceeded = () =>
 describe('chat store', () => {
   beforeEach(() => {
     vi.mocked(getGuestQuota).mockResolvedValue(guestQuota(5));
+    // by default a thread had no search
+    vi.mocked(getChatThreadDocs).mockImplementation(async (threadId) => ({
+      thread_id: threadId,
+      docs: []
+    }));
     auth.isGuest = false;
     auth.isAuthenticated = false;
     auth.askToSignUp.mockReset();
@@ -104,6 +117,7 @@ describe('chat store', () => {
     vi.mocked(fetchStream).mockReset();
     vi.mocked(baseGetAxios).mockReset();
     vi.mocked(deleteChatThread).mockReset();
+    vi.mocked(getChatThreadDocs).mockReset();
     vi.mocked(track).mockReset();
     vi.restoreAllMocks();
   });
@@ -154,6 +168,23 @@ describe('chat store', () => {
       await store.initializeChat();
 
       expect(baseGetAxios).not.toHaveBeenCalled();
+    });
+
+    it('does not ask for the sources again when this tab still has them', async () => {
+      const docs = [{ id: 'doc-1' }];
+      localStorage.setItem('chatThreadId', 'thread-1');
+      sessionStorage.setItem('chatSources', JSON.stringify({ threadId: 'thread-1', docs }));
+      vi.mocked(baseGetAxios).mockResolvedValue([
+        { role: 'user', content: 'hi' },
+        { role: 'assistant', content: 'hello' }
+      ]);
+      const store = useChatStore();
+
+      await store.initializeChat();
+
+      expect(getChatThreadDocs).not.toHaveBeenCalled();
+      expect(store.sourcesList).toEqual(docs);
+      expect(store.chatStatus).toBe(CHAT_STATUS.DONE);
     });
 
     it('loads the history of the stored thread', async () => {
@@ -982,6 +1013,27 @@ describe('chat store', () => {
       expect(localStorage.getItem('chat')).toBeNull();
     });
 
+    it('shows the sources of the reopened thread and keeps them for this tab', async () => {
+      const docs = [{ id: 'doc-1' }, { id: 'doc-2' }] as Document[];
+      vi.mocked(baseGetAxios).mockResolvedValue([
+        { role: 'user', content: 'hi' },
+        { role: 'assistant', content: 'hello' }
+      ]);
+      vi.mocked(getChatThreadDocs).mockResolvedValue({ thread_id: 'thread-1', docs });
+      const store = useChatStore();
+
+      await store.openThread('thread-1');
+
+      expect(getChatThreadDocs).toHaveBeenCalledWith('thread-1');
+      expect(store.sourcesList).toEqual(docs);
+      expect(store.chatStatus).toBe(CHAT_STATUS.DONE);
+      // a reload of this tab shows them without asking the api again
+      expect(JSON.parse(sessionStorage.getItem('chatSources')!)).toEqual({
+        threadId: 'thread-1',
+        docs
+      });
+    });
+
     it('drops the previous conversation, its sources and its reformulated query', async () => {
       mockStream([
         sse({ content: 'Old', docs: [{ id: 'doc-1' }], thread_id: 'old', message_id: 'm' })
@@ -997,7 +1049,7 @@ describe('chat store', () => {
       expect(store.chatMessagesList).toEqual([]);
       expect(store.sourcesList).toEqual([]);
       expect(store.reformulatedQuery).toBeNull();
-      expect(store.chatStatus).toBe(CHAT_STATUS.EMPTY);
+      expect(store.chatStatus).toBe(CHAT_STATUS.LOADING_THREAD);
       expect(sessionStorage.getItem('chatSources')).toBeNull();
       expect(store.lastMessageId).toBeNull();
       answerHistory([{ role: 'user', content: 'hi' }]);
@@ -1059,6 +1111,239 @@ describe('chat store', () => {
 
       expect(store.chatMessagesList).toEqual([]);
       expect(localStorage.getItem('chatThreadId')).toBeNull();
+    });
+
+    // a thread with no message had no search, and a thread not found has nothing to show
+    it('asks no sources for an empty history or a thread not found', async () => {
+      const store = useChatStore();
+
+      vi.mocked(baseGetAxios).mockResolvedValue([]);
+      await store.openThread('empty-thread');
+      expect(store.chatStatus).toBe(CHAT_STATUS.EMPTY);
+
+      vi.mocked(baseGetAxios).mockRejectedValue(apiError(404, 'THREAD_NOT_FOUND'));
+      await store.openThread('gone-thread');
+
+      expect(getChatThreadDocs).not.toHaveBeenCalled();
+      expect(store.sourcesList).toEqual([]);
+    });
+
+    // the sources are a bonus: the conversation can still be read and continued without them
+    it('keeps the history when the sources cannot be loaded', async () => {
+      const history = [
+        { role: 'user', content: 'hi' },
+        { role: 'assistant', content: 'hello' }
+      ];
+      vi.mocked(baseGetAxios).mockResolvedValue(history);
+      const error = apiError(500, 'INTERNAL_ERROR');
+      vi.mocked(getChatThreadDocs).mockRejectedValue(error);
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const store = useChatStore();
+
+      await store.openThread('thread-1');
+
+      expect(store.chatMessagesList).toEqual(history);
+      expect(store.chatStatus).toBe(CHAT_STATUS.DONE);
+      expect(store.sourcesList).toEqual([]);
+      expect(store.isLoadingSources).toBe(false);
+      expect(localStorage.getItem('chatThreadId')).toBe('thread-1');
+      expect(consoleError).toHaveBeenCalledWith(error);
+    });
+
+    it('shows the conversation as soon as it is in, and loads its sources after', async () => {
+      const history = [{ role: 'user', content: 'hi' }];
+      const docs = [{ id: 'doc-1' }] as Document[];
+      vi.mocked(baseGetAxios).mockResolvedValue(history);
+      let answerDocs!: (body: { thread_id: string; docs: Document[] }) => void;
+      vi.mocked(getChatThreadDocs).mockReturnValue(
+        new Promise((resolve) => (answerDocs = resolve))
+      );
+      const store = useChatStore();
+
+      const opening = store.openThread('thread-1');
+      expect(store.chatStatus).toBe(CHAT_STATUS.LOADING_THREAD);
+      expect(store.isLoadingSources).toBe(false);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(store.chatMessagesList).toEqual(history);
+      expect(store.chatStatus).toBe(CHAT_STATUS.DONE);
+      expect(store.isLoadingSources).toBe(true);
+      expect(store.sourcesList).toEqual([]);
+      answerDocs({ thread_id: 'thread-1', docs });
+      await opening;
+      expect(store.sourcesList).toEqual(docs);
+      expect(store.isLoadingSources).toBe(false);
+    });
+
+    it('stops loading the sources when a question is asked or a new chat started', async () => {
+      vi.mocked(baseGetAxios).mockResolvedValue([{ role: 'user', content: 'hi' }]);
+      vi.mocked(getChatThreadDocs).mockReturnValue(new Promise(() => {}));
+      mockStream([sse({ content: 'Answer', docs: [{ id: 'streamed-doc' }] })]);
+      const store = useChatStore();
+
+      void store.openThread('thread-1');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(store.isLoadingSources).toBe(true);
+      await store.onSendMessage('a question');
+      expect(store.isLoadingSources).toBe(false);
+      expect(store.sourcesList).toEqual([{ id: 'streamed-doc' }]);
+
+      void store.openThread('thread-2');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(store.isLoadingSources).toBe(true);
+      store.startNewChat();
+      expect(store.isLoadingSources).toBe(false);
+    });
+
+    it('shows the empty chat again when the history cannot be loaded', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.mocked(baseGetAxios).mockRejectedValue(new Error('network'));
+      const store = useChatStore();
+
+      await store.openThread('thread-1');
+
+      expect(store.chatStatus).toBe(CHAT_STATUS.EMPTY);
+      // a follow-up still continues it
+      expect(localStorage.getItem('chatThreadId')).toBe('thread-1');
+    });
+
+    it('lets a question be asked while a chat loads, and drops the chat', async () => {
+      let answerHistory!: (history: unknown) => void;
+      vi.mocked(baseGetAxios).mockReturnValue(new Promise((resolve) => (answerHistory = resolve)));
+      mockStream([sse({ content: 'Answer' })]);
+      const store = useChatStore();
+
+      const opening = store.openThread('thread-1');
+      expect(store.isAnswering).toBe(false);
+      expect(await store.onSendMessage('a question')).toBe(true);
+      answerHistory([{ role: 'user', content: 'old' }]);
+      await opening;
+
+      expect(store.chatMessagesList).toEqual([
+        { role: 'user', content: 'a question' },
+        { role: 'assistant', content: 'Answer' }
+      ]);
+      expect(store.chatStatus).toBe(CHAT_STATUS.DONE);
+    });
+
+    it('shows the empty chat when a question asked while a chat loads is refused', async () => {
+      vi.mocked(baseGetAxios).mockReturnValue(new Promise(() => {}));
+      vi.mocked(fetchStream).mockRejectedValue(chatQuotaExceeded());
+      const store = useChatStore();
+
+      void store.openThread('thread-1');
+      expect(await store.onSendMessage('a question')).toBe(false);
+
+      expect(store.chatStatus).toBe(CHAT_STATUS.EMPTY);
+    });
+
+    describe('sources remembered in this tab', () => {
+      const docsOf = (threadId: string) => [{ id: `doc-of-${threadId}` }] as Document[];
+
+      beforeEach(() => {
+        vi.mocked(baseGetAxios).mockResolvedValue([{ role: 'user', content: 'hi' }]);
+        vi.mocked(getChatThreadDocs).mockImplementation(async (threadId) => ({
+          thread_id: threadId,
+          docs: docsOf(threadId)
+        }));
+      });
+
+      const docsAskedFor = (threadId: string) =>
+        vi.mocked(getChatThreadDocs).mock.calls.filter(([id]) => id === threadId).length;
+
+      it('does not ask the sources of a chat opened before again', async () => {
+        const store = useChatStore();
+
+        await store.openThread('thread-1');
+        await store.openThread('thread-2');
+        await store.openThread('thread-1');
+
+        expect(docsAskedFor('thread-1')).toBe(1);
+        expect(store.sourcesList).toEqual(docsOf('thread-1'));
+        expect(store.chatStatus).toBe(CHAT_STATUS.DONE);
+      });
+
+      it('remembers the sources of an answer of this tab', async () => {
+        const docs = [{ id: 'streamed-doc' }];
+        mockStream([sse({ content: 'Answer', docs, thread_id: 'thread-1' })]);
+        const store = useChatStore();
+        await store.onSendMessage('a question');
+
+        await store.openThread('thread-2');
+        await store.openThread('thread-1');
+
+        expect(docsAskedFor('thread-1')).toBe(0);
+        expect(store.sourcesList).toEqual(docs);
+      });
+
+      it('keeps the sources of the last 10 chats only', async () => {
+        const store = useChatStore();
+
+        for (let index = 1; index <= 11; index++) {
+          await store.openThread(`thread-${index}`);
+        }
+        await store.openThread('thread-2');
+        await store.openThread('thread-1');
+
+        expect(docsAskedFor('thread-2')).toBe(1);
+        expect(docsAskedFor('thread-1')).toBe(2);
+      });
+
+      it('asks again for the sources the api could not give', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        vi.mocked(getChatThreadDocs).mockRejectedValueOnce(new Error('network'));
+        const store = useChatStore();
+
+        await store.openThread('thread-1');
+        await store.openThread('thread-2');
+        await store.openThread('thread-1');
+
+        expect(docsAskedFor('thread-1')).toBe(2);
+        expect(store.sourcesList).toEqual(docsOf('thread-1'));
+      });
+
+      it('forgets them for an erased chat and for another user', async () => {
+        vi.mocked(deleteChatThread).mockResolvedValue({} as never);
+        const store = useChatStore();
+
+        await store.openThread('thread-1');
+        await store.deleteCurrentChat();
+        await store.openThread('thread-1');
+        expect(docsAskedFor('thread-1')).toBe(2);
+
+        store.$reset();
+        await store.openThread('thread-1');
+        expect(docsAskedFor('thread-1')).toBe(3);
+      });
+    });
+
+    it('drops sources that arrive after another thread was opened', async () => {
+      const oldDocs = [{ id: 'old-doc' }] as Document[];
+      const newDocs = [{ id: 'new-doc' }] as Document[];
+      vi.mocked(baseGetAxios).mockImplementation(async (url) => [
+        { role: 'user', content: url.includes('thread-1') ? 'first' : 'second' }
+      ]);
+      let answerOldDocs!: (body: { thread_id: string; docs: Document[] }) => void;
+      vi.mocked(getChatThreadDocs).mockReturnValueOnce(
+        new Promise((resolve) => (answerOldDocs = resolve))
+      );
+      vi.mocked(getChatThreadDocs).mockResolvedValueOnce({ thread_id: 'thread-2', docs: newDocs });
+      const store = useChatStore();
+
+      const first = store.openThread('thread-1');
+      // the history of thread-1 is in, its sources are still on their way
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(getChatThreadDocs).toHaveBeenCalledWith('thread-1');
+      await store.openThread('thread-2');
+      answerOldDocs({ thread_id: 'thread-1', docs: oldDocs });
+      await first;
+
+      expect(store.chatMessagesList).toEqual([{ role: 'user', content: 'second' }]);
+      expect(store.sourcesList).toEqual(newDocs);
+      expect(JSON.parse(sessionStorage.getItem('chatSources')!)).toEqual({
+        threadId: 'thread-2',
+        docs: newDocs
+      });
     });
   });
 
