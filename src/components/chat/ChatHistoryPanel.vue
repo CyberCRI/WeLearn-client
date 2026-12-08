@@ -10,6 +10,7 @@ import LoadingComponent from '@/components/LoadingComponent.vue';
 import ModalComponent from '@/components/ModalComponent.vue';
 import ToasterComponent from '@/components/ToasterComponent.vue';
 import EditIcon from '@/components/icons/EditIcon.vue';
+import TrashIcon from '@/components/icons/TrashIcon.vue';
 
 const props = defineProps<{ isOpen: boolean }>();
 const emit = defineEmits<{ close: [] }>();
@@ -139,6 +140,19 @@ const handleOpen = (thread: ChatThread) => {
         </section>
       </template>
     </div>
+
+    <!-- at the bottom, away from "new conversation": it can't be undone -->
+    <div v-if="historyStore.threads.length" class="history-footer">
+      <ButtonComponent
+        class="is-small is-fullwidth delete-all"
+        :disabled="history.isLocked.value"
+        data-testid="chat-history-delete-all"
+        @click="history.askToDeleteAll"
+      >
+        <span class="icon is-small"><TrashIcon /></span>
+        <span>{{ $t('chatHistory.deleteAll') }}</span>
+      </ButtonComponent>
+    </div>
   </aside>
   <!-- outside the panel: its transform would trap a fixed modal. v-if: ModalComponent only reads isOpen on mount -->
   <ModalComponent
@@ -168,6 +182,31 @@ const handleOpen = (thread: ChatThread) => {
         @click="history.confirmDelete"
       >
         {{ $t('chatHistory.deleteChat') }}
+      </ButtonComponent>
+    </template>
+  </ModalComponent>
+  <ModalComponent
+    v-if="history.isDeleteAllAsked.value"
+    isOpen
+    size="small"
+    :title="$t('chatHistory.confirmDeleteAll')"
+    :message="$t('cannotBeUndone')"
+    :onClose="history.cancelDeleteAll"
+  >
+    <template #actions>
+      <ButtonComponent
+        isDiscreet
+        data-testid="chat-history-cancel-delete-all"
+        @click="history.cancelDeleteAll"
+      >
+        {{ $t('cancel') }}
+      </ButtonComponent>
+      <ButtonComponent
+        class="is-danger is-light"
+        data-testid="chat-history-confirm-delete-all"
+        @click="history.confirmDeleteAll"
+      >
+        {{ $t('chatHistory.deleteAll') }}
       </ButtonComponent>
     </template>
   </ModalComponent>
@@ -228,6 +267,18 @@ const handleOpen = (thread: ChatThread) => {
 
 .history-notice {
   margin: 0.5rem 1rem 0;
+}
+
+.history-footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--neutral-15);
+}
+
+.delete-all {
+  color: var(--tertiary);
+  &:hover:not(:disabled) {
+    color: var(--tertiary-hover);
+  }
 }
 
 .history-list {

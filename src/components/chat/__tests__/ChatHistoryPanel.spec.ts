@@ -187,6 +187,47 @@ describe('ChatHistoryPanel', () => {
     });
   });
 
+  describe('deleting all the chats', () => {
+    it('asks first, then deletes them all and starts on a blank chat', async () => {
+      const removeAllThreads = vi.spyOn(historyStore, 'removeAllThreads').mockResolvedValue(true);
+      const reset = vi.spyOn(chatStore, '$reset');
+      const wrapper = mountPanel();
+
+      await wrapper.get('[data-testid="chat-history-delete-all"]').trigger('click');
+      expect(wrapper.get('.modal.is-active').text()).toContain('chatHistory.confirmDeleteAll');
+      expect(removeAllThreads).not.toHaveBeenCalled();
+      await wrapper.get('[data-testid="chat-history-confirm-delete-all"]').trigger('click');
+      await flushPromises();
+
+      expect(removeAllThreads).toHaveBeenCalledOnce();
+      expect(reset).toHaveBeenCalledOnce();
+      expect(wrapper.find('.modal').exists()).toBe(false);
+    });
+
+    it('can be cancelled', async () => {
+      const removeAllThreads = vi.spyOn(historyStore, 'removeAllThreads');
+      const wrapper = mountPanel();
+
+      await wrapper.get('[data-testid="chat-history-delete-all"]').trigger('click');
+      await wrapper.get('[data-testid="chat-history-cancel-delete-all"]').trigger('click');
+
+      expect(wrapper.find('.modal').exists()).toBe(false);
+      expect(removeAllThreads).not.toHaveBeenCalled();
+    });
+
+    it('is not offered without a chat, nor while an answer streams', async () => {
+      chatStore.chatStatus = CHAT_STATUS.SEARCHED;
+      const wrapper = mountPanel();
+      const deleteAll = wrapper.get('[data-testid="chat-history-delete-all"]');
+
+      expect(deleteAll.attributes()).toHaveProperty('disabled');
+
+      historyStore.$reset();
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find('[data-testid="chat-history-delete-all"]').exists()).toBe(false);
+    });
+  });
+
   describe('states', () => {
     it('shows the empty state', () => {
       historyStore.$reset();

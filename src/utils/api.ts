@@ -13,8 +13,9 @@ const getSessionIdFromStorage = () => {
   }
 };
 
-const API_BASE = import.meta.env.VITE_API_BASE;
-const API_VERSION = import.meta.env.VITE_API_VERSION || '/api/v1';
+// without its trailing slash, which would give urls like https://api.example//api/v1
+export const API_BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/+$/, '');
+export const API_VERSION = import.meta.env.VITE_API_VERSION || '/api/v1';
 const WL_API_KEY = import.meta.env.VITE_WL_API_KEY;
 
 // refreshes the keycloak token if needed: shared by the axios instance and fetchStream

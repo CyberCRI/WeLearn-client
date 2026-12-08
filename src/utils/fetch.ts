@@ -1,5 +1,5 @@
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
-import http, { getAuthHeaders, handleUnauthorized } from './api';
+import http, { API_BASE, API_VERSION, getAuthHeaders, handleUnauthorized } from './api';
 import { apiErrorCode } from './apiErrors';
 import type { ApiRequestBody, ApiResponse } from '@/types/api';
 
@@ -85,8 +85,6 @@ export const getSearch = async (
   return result;
 };
 
-const API_BASE = import.meta.env.VITE_API_BASE;
-const API_VERSION = import.meta.env.VITE_API_VERSION || '/api/v1';
 const WL_API_KEY = import.meta.env.VITE_WL_API_KEY;
 
 // same shape as an AxiosError, so stores read `error.response.data.detail.code` the usual way
@@ -191,6 +189,14 @@ export const getChatThreads = async () =>
 export const deleteChatThread = async (threadId: string) =>
   baseDeleteAxios<ApiResponse<'/qna/chat/threads/{thread_id}', 'delete'>>(
     `/qna/chat/threads/${encodeURIComponent(threadId)}`
+  );
+
+export const deleteAllChatThreads = async () =>
+  baseDeleteAxios<ApiResponse<'/qna/chat/threads', 'delete'>>('/qna/chat/threads');
+
+export const getChatThreadDocs = async (threadId: string) =>
+  baseGetAxios<ApiResponse<'/qna/chat/threads/{thread_id}/docs'>>(
+    `/qna/chat/threads/${encodeURIComponent(threadId)}/docs`
   );
 
 export const exportBibliography = async (documentsIds: string[]) => {

@@ -175,4 +175,23 @@ describe('useChatHistory', () => {
       expect(removeThread).not.toHaveBeenCalled();
     });
   });
+
+  describe('deleting all the chats', () => {
+    it('asks first, then deletes them all and starts on a blank chat', async () => {
+      const removeAllThreads = vi.spyOn(historyStore, 'removeAllThreads').mockResolvedValue(true);
+      // the chat store's reset also forgets the sources it remembers for each chat
+      const reset = vi.spyOn(chatStore, '$reset');
+      const history = useChatHistory();
+
+      history.askToDeleteAll();
+      expect(history.isDeleteAllAsked.value).toBe(true);
+      expect(removeAllThreads).not.toHaveBeenCalled();
+      await history.confirmDeleteAll();
+
+      expect(history.isDeleteAllAsked.value).toBe(false);
+      expect(removeAllThreads).toHaveBeenCalledOnce();
+      expect(reset).toHaveBeenCalledOnce();
+      expect(track).toHaveBeenCalledWith('Chat All Deleted', { threadsCount: 3 });
+    });
+  });
 });

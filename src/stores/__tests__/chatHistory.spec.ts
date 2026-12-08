@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { CHAT_TITLE_MAX_LENGTH, toChatTitle, useChatHistoryStore } from '../chatHistory';
-import { deleteChatThread, getChatThreads } from '@/utils/fetch';
+import { deleteAllChatThreads, deleteChatThread, getChatThreads } from '@/utils/fetch';
 import type { ChatThread } from '@/types';
 
 vi.mock('@/utils/fetch', () => ({
+  deleteAllChatThreads: vi.fn(),
   deleteChatThread: vi.fn(),
   getChatThreads: vi.fn()
 }));
@@ -49,6 +50,7 @@ describe('chat history store', () => {
   afterEach(() => {
     vi.mocked(getChatThreads).mockReset();
     vi.mocked(deleteChatThread).mockReset();
+    vi.mocked(deleteAllChatThreads).mockReset();
     vi.restoreAllMocks();
   });
 
@@ -79,13 +81,35 @@ describe('chat history store', () => {
 
     it('flags a load error', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.mocked(getChatThreads).mockRejectedValue(new Error('down'));
+      vi.mocked(getChatThreads).mockRejectedValue(apiError(500, 'INTERNAL_ERROR'));
       const store = useChatHistoryStore();
 
       await store.fetchThreads();
 
+      expect(getChatThreads).toHaveBeenCalledOnce();
       expect(store.hasLoadError).toBe(true);
       expect(store.isLoading).toBe(false);
+    });
+
+    // the api ingress's 429 after a login has no cors header: axios throws without a response
+    it('tries once more when the list is rate limited', async () => {
+      vi.mocked(getChatThreads)
+        .mockRejectedValueOnce(new Error('Network Error'))
+        .mockResolvedValueOnce({ threads: [OLDER] });
+      const store = useChatHistoryStore();
+
+      vi.useFakeTimers();
+      try {
+        const loading = store.fetchThreads();
+        await vi.runAllTimersAsync();
+        await loading;
+      } finally {
+        vi.useRealTimers();
+      }
+
+      expect(getChatThreads).toHaveBeenCalledTimes(2);
+      expect(store.threads.map(({ thread_id }) => thread_id)).toEqual(['older']);
+      expect(store.hasLoadError).toBe(false);
     });
   });
 
@@ -138,6 +162,46 @@ describe('chat history store', () => {
 
       await expect(store.removeThread('unknown')).resolves.toBe(false);
       expect(deleteChatThread).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('removeAllThreads', () => {
+    it('empties the list before the api answers, and deletes every chat in it', async () => {
+      let answer!: () => void;
+      vi.mocked(deleteAllChatThreads).mockReturnValue(
+        new Promise((resolve) => (answer = () => resolve({ data: { deleted: 2 } } as never)))
+      );
+      const store = await loaded([OLDER, NEWER]);
+
+      const removing = store.removeAllThreads();
+      expect(store.threads).toEqual([]);
+      answer();
+
+      await expect(removing).resolves.toBe(true);
+      expect(deleteAllChatThreads).toHaveBeenCalledOnce();
+      expect(store.threads).toEqual([]);
+      expect(store.hasDeleteError).toBe(false);
+    });
+
+    // another tab emptied the list meanwhile, or only chats from before the list were left
+    it('counts an api with nothing left to take off the list as done', async () => {
+      vi.mocked(deleteAllChatThreads).mockResolvedValue({ data: { deleted: 0 } } as never);
+      const store = await loaded([OLDER]);
+
+      await expect(store.removeAllThreads()).resolves.toBe(true);
+      expect(store.threads).toEqual([]);
+      expect(store.hasDeleteError).toBe(false);
+    });
+
+    it('puts the chats back when the api refuses', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.mocked(deleteAllChatThreads).mockRejectedValue(apiError(500, 'INTERNAL_ERROR'));
+      const store = await loaded([OLDER, NEWER]);
+
+      await expect(store.removeAllThreads()).resolves.toBe(false);
+
+      expect(store.threads.map(({ thread_id }) => thread_id)).toEqual(['newer', 'older']);
+      expect(store.hasDeleteError).toBe(true);
     });
   });
 
