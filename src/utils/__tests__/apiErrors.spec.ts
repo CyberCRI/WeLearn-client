@@ -1,11 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   apiErrorCode,
   apiErrorDetail,
   apiRetryAfter,
+  errorMessageKey,
   isAborted,
   isAccountRequired,
   isRateLimited,
+  retryOnceIfRateLimited,
   isThreadNotFound,
   isUnreachable
 } from '../apiErrors';
@@ -76,6 +78,97 @@ describe('isRateLimited', () => {
   });
 });
 
+describe('retryOnceIfRateLimited', () => {
+  // what axios throws for the api ingress's 429, which has no cors header: no response
+  const rateLimited = () => new Error('Network Error');
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('answers at once when the request goes through', async () => {
+    const request = vi.fn().mockResolvedValue('ok');
+
+    expect(await retryOnceIfRateLimited(request)).toBe('ok');
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it('tries once more a second after a rate limited request', async () => {
+    const request = vi.fn().mockRejectedValueOnce(rateLimited()).mockResolvedValue('ok');
+
+    const answer = retryOnceIfRateLimited(request);
+    await vi.advanceTimersByTimeAsync(999);
+    expect(request).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect(await answer).toBe('ok');
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits what the api asks, five seconds at most', async () => {
+    const tooMany = (seconds: number) => ({
+      response: { status: 429, data: { detail: { retry_after: seconds } } }
+    });
+    const request = vi.fn().mockRejectedValueOnce(tooMany(30)).mockResolvedValue('ok');
+
+    const answer = retryOnceIfRateLimited(request);
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(request).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect(await answer).toBe('ok');
+  });
+
+  it('throws the second refusal', async () => {
+    const second = rateLimited();
+    const request = vi.fn().mockRejectedValueOnce(rateLimited()).mockRejectedValueOnce(second);
+
+    const answer = retryOnceIfRateLimited(request);
+    const failed = expect(answer).rejects.toBe(second);
+    await vi.runAllTimersAsync();
+
+    await failed;
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it('throws any other error without trying again', async () => {
+    const serverError = { response: { status: 500 } };
+    const request = vi.fn().mockRejectedValue(serverError);
+
+    await expect(retryOnceIfRateLimited(request)).rejects.toBe(serverError);
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it('stops waiting when aborted, without trying again', async () => {
+    const controller = new AbortController();
+    const request = vi.fn().mockRejectedValueOnce(rateLimited()).mockResolvedValue('ok');
+
+    const answer = retryOnceIfRateLimited(request, controller.signal);
+    const failed = expect(answer).rejects.toThrow('aborted');
+    await vi.advanceTimersByTimeAsync(0);
+    controller.abort(new Error('aborted'));
+
+    await failed;
+    await vi.runAllTimersAsync();
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it('does not wait when already aborted', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const request = vi.fn().mockRejectedValue(rateLimited());
+
+    await expect(retryOnceIfRateLimited(request, controller.signal)).rejects.toBe(
+      controller.signal.reason
+    );
+    expect(request).toHaveBeenCalledOnce();
+  });
+});
+
 describe('isThreadNotFound', () => {
   const error = (status: number, code: string) => ({
     response: { status, data: { detail: { message: 'nope', code } } }
@@ -86,5 +179,23 @@ describe('isThreadNotFound', () => {
     expect(isThreadNotFound(error(404, 'OTHER'))).toBe(false);
     expect(isThreadNotFound(error(500, 'THREAD_NOT_FOUND'))).toBe(false);
     expect(isThreadNotFound(new Error('network'))).toBe(false);
+  });
+});
+
+describe('errorMessageKey', () => {
+  it('returns the message key of a known error code', () => {
+    expect(errorMessageKey('COLL_NOT_FOUND')).toBe('error.COLL_NOT_FOUND');
+  });
+
+  it('falls back to the unknown error for a code with no message', () => {
+    expect(errorMessageKey('NOT_A_REAL_CODE')).toBe('error.UNKNOWN_ERROR');
+  });
+
+  it('falls back to the unknown error for an empty code', () => {
+    expect(errorMessageKey('')).toBe('error.UNKNOWN_ERROR');
+  });
+
+  it('falls back to the unknown error when there is no code', () => {
+    expect(errorMessageKey(undefined)).toBe('error.UNKNOWN_ERROR');
   });
 });
