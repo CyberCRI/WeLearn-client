@@ -101,8 +101,10 @@ jobs:
       image-name: welearn-client
       image-tag: ${{ github.sha }}
       # <ref>_deploy, empty when the image is not pushed. needs the extra-tags input of
-      # build-push.yaml (pinned to the extratags branch of CyberCRI/github-workflows: back to @main once merged)
-      extra-tags: ${{ needs.deploy-target.outputs.extra-tags }}
+      # build-push.yaml (pinned to the extratags branch of CyberCRI/github-workflows: back to @main once merged).
+      # that input takes full references (registry/image:tag): a bare tag is read as an image of
+      # docker hub, and its push is refused
+      extra-tags: ${{ needs.deploy-target.outputs.extra-tags && format('{0}/welearn-client:{1}', vars.DOCKER_PROD_REGISTRY, needs.deploy-target.outputs.extra-tags) || '' }}
       recursive-submodule-checkout: true
       push: ${{ needs.deploy-target.outputs.deploy == 'true' }}
       build-args: |
