@@ -222,7 +222,11 @@ export interface paths {
     get: operations['qna-get_chat_threads'];
     put?: never;
     post?: never;
-    delete?: never;
+    /**
+     * Delete All Chat Threads
+     * @description Delete every chat the caller owns: their LangGraph checkpoints, blobs and writes, chats from before the list included, then the list of chats. deleted counts the chats taken off the list. 0 without a session.
+     */
+    delete: operations['qna-delete_chat_threads'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1398,6 +1402,15 @@ export interface components {
        * @description When its last message was sent.
        */
       updated_at: string;
+    };
+    /** ChatThreadsDeletedResponse */
+    ChatThreadsDeletedResponse: {
+      /**
+       * Deleted
+       * @description Number of chats taken off the caller's list.
+       * @example 3
+       */
+      deleted: number;
     };
     /** ChatThreadsResponse */
     ChatThreadsResponse: {
@@ -3098,6 +3111,35 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ChatThreadsResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'qna-delete_chat_threads': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChatThreadsDeletedResponse'];
         };
       };
       /** @description Error */

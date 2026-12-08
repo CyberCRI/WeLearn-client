@@ -54,7 +54,9 @@ export const fr = {
     retry: 'Réessayer',
     deleteChat: 'Supprimer la conversation',
     confirmDelete: 'Supprimer cette conversation\u00a0?',
-    deleteError: 'La conversation n’a pas pu être supprimée. Réessayez.',
+    deleteAll: 'Supprimer toutes les conversations',
+    confirmDeleteAll: 'Supprimer toutes vos conversations\u00a0?',
+    deleteError: 'La suppression n’a pas abouti. Réessayez.',
     groups: {
       today: 'Aujourd’hui',
       week: '7 derniers jours',

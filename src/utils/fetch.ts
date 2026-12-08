@@ -191,6 +191,9 @@ export const deleteChatThread = async (threadId: string) =>
     `/qna/chat/threads/${encodeURIComponent(threadId)}`
   );
 
+export const deleteAllChatThreads = async () =>
+  baseDeleteAxios<ApiResponse<'/qna/chat/threads', 'delete'>>('/qna/chat/threads');
+
 export const getChatThreadDocs = async (threadId: string) =>
   baseGetAxios<ApiResponse<'/qna/chat/threads/{thread_id}/docs'>>(
     `/qna/chat/threads/${encodeURIComponent(threadId)}/docs`

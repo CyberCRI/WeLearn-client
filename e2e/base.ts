@@ -159,8 +159,14 @@ export const test = base.extend<Fixtures>({
       }
     });
 
-    // the list of chats, latest used first
+    // the list of chats, latest used first; a DELETE empties it
     await page.route(/\/qna\/chat\/threads(\?.*)?$/, async (route) => {
+      if (route.request().method() === 'DELETE') {
+        const deleted = chatThreads.size;
+        chatThreads.clear();
+        await route.fulfill({ json: { deleted } });
+        return;
+      }
       const threads = [...chatThreads]
         .map(([id, { question, updatedAt }]) => ({
           thread_id: id,

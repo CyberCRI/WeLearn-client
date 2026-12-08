@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref, type Ref } from 'vue';
 import type { ChatThread } from '@/types';
-import { deleteChatThread, getChatThreads } from '@/utils/fetch';
+import { deleteAllChatThreads, deleteChatThread, getChatThreads } from '@/utils/fetch';
 import { isThreadNotFound, retryOnceIfRateLimited } from '@/utils/apiErrors';
 import { parseApiDate } from '@/utils/time';
 
@@ -65,6 +65,21 @@ export const useChatHistoryStore = defineStore('chatHistory', () => {
     }
   }
 
+  async function removeAllThreads(): Promise<boolean> {
+    hasDeleteError.value = false;
+    const removed = threadsList.value;
+    threadsList.value = [];
+    try {
+      await deleteAllChatThreads();
+      return true;
+    } catch (error) {
+      hasDeleteError.value = true;
+      threadsList.value = removed;
+      console.error(error);
+      return false;
+    }
+  }
+
   // off the list only, for a chat the chat store deletes itself
   function forgetThread(threadId: string) {
     threadsList.value = threadsList.value.filter((thread) => thread.thread_id !== threadId);
@@ -100,6 +115,7 @@ export const useChatHistoryStore = defineStore('chatHistory', () => {
     hasDeleteError,
     fetchThreads,
     removeThread,
+    removeAllThreads,
     forgetThread,
     touchThread,
     $reset

@@ -53,7 +53,9 @@ export const en = {
     retry: 'Try again',
     deleteChat: 'Delete conversation',
     confirmDelete: 'Delete this conversation?',
-    deleteError: "The conversation couldn't be deleted. Try again.",
+    deleteAll: 'Delete all conversations',
+    confirmDeleteAll: 'Delete all your conversations?',
+    deleteError: "The deletion didn't go through. Try again.",
     groups: {
       today: 'Today',
       week: 'Last 7 days',

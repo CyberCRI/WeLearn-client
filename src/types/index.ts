@@ -244,6 +244,7 @@ export type AnalyticsEvents = {
   'Chat New': Record<string, never>;
   'Chat Opened': { threadsCount: number };
   'Chat Deleted': { isCurrent: boolean };
+  'Chat All Deleted': { threadsCount: number };
   'Source Opened': { origin: SourceOrigin };
   'Search Performed': {
     queryLength: number;
