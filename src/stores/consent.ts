@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import i18n from '@/localisation/i18n';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 import { grantAnalyticsConsent, revokeAnalyticsConsent } from '@/utils/analytics';
+import { retryOnceIfRateLimited } from '@/utils/apiErrors';
 import { getConsents, postConsents } from '@/utils/fetch';
 import { PRIVACY_POLICY_VERSION } from '@/utils/privacyPolicy';
 import { getFromStorage, isOlderThan, saveToStorage } from '@/utils/storage';
@@ -94,7 +95,7 @@ export const useConsentStore = defineStore('consent', () => {
     if (!isAnalyticsEnabled) return;
     if (consents.value?.isPending) return sendPending();
     try {
-      recorded.value = await getConsents();
+      recorded.value = await retryOnceIfRateLimited(getConsents);
       const { audience, replay } = recorded.value.purposes;
       const local = consents.value;
       if (audience) {
@@ -126,7 +127,7 @@ export const useConsentStore = defineStore('consent', () => {
   // for the choices page; false when the API can't be read
   const loadRecorded = async () => {
     try {
-      recorded.value = await getConsents();
+      recorded.value = await retryOnceIfRateLimited(getConsents);
       return true;
     } catch (error) {
       console.error('Failed to read the consent choices:', error);

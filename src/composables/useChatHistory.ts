@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, ref, type Ref } from 'vue';
 import i18n from '@/localisation/i18n';
 import { useChatStore } from '@/stores/chat';
 import { useChatHistoryStore } from '@/stores/chatHistory';
@@ -17,6 +17,7 @@ import {
 export function useChatHistory() {
   const chatStore = useChatStore();
   const historyStore = useChatHistoryStore();
+  const isDeleteAllAsked: Ref<boolean> = ref(false);
 
   const isLocked = computed(() => chatStore.isAnswering);
 
@@ -72,6 +73,24 @@ export function useChatHistory() {
     if (wasCurrent) chatStore.startNewChat();
   }
 
+  function askToDeleteAll() {
+    if (!isLocked.value) isDeleteAllAsked.value = true;
+  }
+
+  async function confirmDeleteAll() {
+    isDeleteAllAsked.value = false;
+    const threadsCount = historyStore.threads.length;
+    const isDeleted = await historyStore.removeAllThreads();
+    if (isDeleted) {
+      track('Chat All Deleted', { threadsCount });
+      chatStore.$reset();
+    }
+  }
+
+  function cancelDeleteAll() {
+    isDeleteAllAsked.value = false;
+  }
+
   return {
     isLocked,
     groupedThreads,
@@ -82,6 +101,10 @@ export function useChatHistory() {
     threadToDelete,
     askToDelete,
     cancelDelete,
-    confirmDelete
+    confirmDelete,
+    isDeleteAllAsked,
+    askToDeleteAll,
+    confirmDeleteAll,
+    cancelDeleteAll
   };
 }

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 
 const keycloakMock = vi.hoisted(() => ({
@@ -148,5 +148,23 @@ describe('response interceptor', () => {
 
     expect(error.response.status).toBe(500);
     expect(logout).not.toHaveBeenCalled();
+  });
+});
+
+describe('api base url', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it('drops a trailing slash of VITE_API_BASE, so urls have a single slash before the version', async () => {
+    vi.stubEnv('VITE_API_BASE', 'https://api.example.org/');
+    vi.stubEnv('VITE_API_VERSION', '/api/v1');
+    vi.resetModules();
+
+    const api = await import('../api');
+
+    expect(api.API_BASE).toBe('https://api.example.org');
+    expect(api.default.defaults.baseURL).toBe('https://api.example.org/api/v1');
   });
 });

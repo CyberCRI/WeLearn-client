@@ -1,4 +1,14 @@
 import axios from 'axios';
+import i18n from '@/localisation/i18n';
+
+const UNKNOWN_ERROR_KEY = 'error.UNKNOWN_ERROR';
+
+export const errorMessageKey = (errorCode: string | undefined) => {
+  if (!errorCode) return UNKNOWN_ERROR_KEY;
+  const errorKey = `error.${errorCode}`;
+
+  return i18n.global.te(`${errorKey}.title`) ? errorKey : UNKNOWN_ERROR_KEY;
+};
 
 // the `detail` of an API error. Axios errors and fetchStream's StreamResponseError share
 // `error.response.data`; domain errors answer { detail: { message, code, ... } }
@@ -48,6 +58,40 @@ export const isAccountRequired = (error: unknown): boolean =>
 export const isRateLimited = (error: unknown): boolean => {
   const response = (error as { response?: { status?: number } })?.response;
   return !response || response.status === 429;
+};
+
+// a rate limited request waits this long before its one retry, unless the api says how long
+const RATE_LIMIT_WAIT_S = 1;
+const RATE_LIMIT_MAX_WAIT_S = 5;
+
+const waitBeforeRetry = (seconds: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason);
+    const timer = setTimeout(resolve, seconds * 1000);
+    signal?.addEventListener(
+      'abort',
+      () => {
+        clearTimeout(timer);
+        reject(signal.reason);
+      },
+      { once: true }
+    );
+  });
+
+// the boot sends a burst of requests, and right after a login it goes over the api's rate limit:
+// a request is refused for about a second, so it is tried once more. an abort stops the wait
+export const retryOnceIfRateLimited = async <T>(
+  request: () => Promise<T>,
+  signal?: AbortSignal
+): Promise<T> => {
+  try {
+    return await request();
+  } catch (error) {
+    if (!isRateLimited(error)) throw error;
+    const seconds = Math.min(apiRetryAfter(error) ?? RATE_LIMIT_WAIT_S, RATE_LIMIT_MAX_WAIT_S);
+    await waitBeforeRetry(seconds, signal);
+    return request();
+  }
 };
 
 // 404 THREAD_NOT_FOUND: the chat thread is gone or belongs to someone else, for example a guest

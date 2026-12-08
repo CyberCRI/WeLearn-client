@@ -67,6 +67,22 @@ const recorded = (
   };
 };
 const apiDate = (iso: string) => iso.replace(/Z$/, '');
+// an error the API answered: not retried
+const serverError = () => ({ response: { status: 500 } });
+// what axios throws for the api ingress's 429, which has no cors header: no response
+const rateLimited = () => new Error('Network Error');
+
+// runs an action with the wait before its retry run out
+const withRetry = async <T>(action: () => Promise<T>): Promise<T> => {
+  vi.useFakeTimers();
+  try {
+    const running = action();
+    await vi.runAllTimersAsync();
+    return await running;
+  } finally {
+    vi.useRealTimers();
+  }
+};
 
 describe('consent store', () => {
   beforeEach(() => {
@@ -336,11 +352,37 @@ describe('consent store', () => {
     it('keeps the device choice when the API can not be read', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
       storeOnDevice(deviceConsents());
-      vi.mocked(getConsents).mockRejectedValue(new Error('down'));
+      vi.mocked(getConsents).mockRejectedValue(serverError());
       const store = useConsentStore();
 
       await store.syncWithApi();
 
+      expect(store.consents?.purposes).toEqual({ audience: true, replay: false });
+      expect(console.error).toHaveBeenCalled();
+    });
+
+    it('reads the API once more when the boot burst was rate limited', async () => {
+      const createdAt = daysAgo(1);
+      vi.mocked(getConsents)
+        .mockRejectedValueOnce(rateLimited())
+        .mockResolvedValue(recorded({ granted: true, created_at: apiDate(createdAt) }, true));
+      const store = useConsentStore();
+
+      await withRetry(() => store.syncWithApi());
+
+      expect(getConsents).toHaveBeenCalledTimes(2);
+      expect(store.consents?.purposes).toEqual({ audience: true, replay: true });
+    });
+
+    it('keeps the device choice when the retry is rate limited too', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      storeOnDevice(deviceConsents());
+      vi.mocked(getConsents).mockRejectedValue(rateLimited());
+      const store = useConsentStore();
+
+      await withRetry(() => store.syncWithApi());
+
+      expect(getConsents).toHaveBeenCalledTimes(2);
       expect(store.consents?.purposes).toEqual({ audience: true, replay: false });
       expect(console.error).toHaveBeenCalled();
     });
@@ -356,9 +398,18 @@ describe('consent store', () => {
       expect(store.recorded).toEqual(recorded(null));
     });
 
+    it('reads what the API keeps once more after a rate limit', async () => {
+      vi.mocked(getConsents).mockRejectedValueOnce(rateLimited()).mockResolvedValue(recorded(null));
+      const store = useConsentStore();
+
+      expect(await withRetry(() => store.loadRecorded())).toBe(true);
+
+      expect(getConsents).toHaveBeenCalledTimes(2);
+    });
+
     it('says so when the API can not be read', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.mocked(getConsents).mockRejectedValue(new Error('down'));
+      vi.mocked(getConsents).mockRejectedValue(serverError());
 
       expect(await useConsentStore().loadRecorded()).toBe(false);
     });

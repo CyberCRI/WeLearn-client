@@ -143,13 +143,30 @@ export const test = base.extend<Fixtures>({
         await route.fulfill({ json: { thread_id: threadId } });
       } else if (request.url().includes('/threads/latest')) {
         await route.fulfill({ json: { thread_id: null } });
+      } else if (request.url().endsWith('/docs')) {
+        // every question was answered with the two docs, so they are the docs of its thread
+        const threadId = decodeURIComponent(new URL(request.url()).pathname.split('/').at(-2)!);
+        await route.fulfill(
+          chatThreads.has(threadId)
+            ? { json: { thread_id: threadId, docs } }
+            : {
+                status: 404,
+                json: { detail: { code: 'THREAD_NOT_FOUND', message: 'Thread not found' } }
+              }
+        );
       } else {
         await route.continue();
       }
     });
 
-    // the list of chats, latest used first
+    // the list of chats, latest used first; a DELETE empties it
     await page.route(/\/qna\/chat\/threads(\?.*)?$/, async (route) => {
+      if (route.request().method() === 'DELETE') {
+        const deleted = chatThreads.size;
+        chatThreads.clear();
+        await route.fulfill({ json: { deleted } });
+        return;
+      }
       const threads = [...chatThreads]
         .map(([id, { question, updatedAt }]) => ({
           thread_id: id,

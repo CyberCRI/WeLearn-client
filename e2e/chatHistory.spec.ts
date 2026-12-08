@@ -42,7 +42,11 @@ test.describe('Chat history', () => {
     await expect(rows(page).first()).toContainText('What is a circular economy?');
     await expect(rows(page).first()).toHaveClass(/is-current/);
 
-    // the first chat comes back from the api
+    // the first chat comes back from the api, with its sources: this tab still has them in memory
+    const docsAsked: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/docs')) docsAsked.push(request.url());
+    });
     const history = page.waitForRequest((request) =>
       request.url().includes('/qna/chat/history?thread_id=e2e-thread')
     );
@@ -54,6 +58,8 @@ test.describe('Chat history', () => {
     await history;
     await expect(page.getByTestId('chat-history-panel')).not.toHaveClass(/is-open/);
     await expect(messages(page).getByText('How do forests store carbon?')).toBeVisible();
+    await expect(page.getByText('Document one test')).toBeVisible();
+    expect(docsAsked).toEqual([]);
 
     // the other chat is deleted in the api, the open one stays
     await openHistory(page);
@@ -77,6 +83,38 @@ test.describe('Chat history', () => {
     await expect(page.getByText('Aucune conversation pour l’instant')).toBeVisible();
     await page.getByTestId('chat-history-panel').press('Escape');
     await expect(messages(page).getByText('How do forests store carbon?')).toHaveCount(0);
+  });
+
+  test('deletes all the chats at once, after asking', async ({ page }) => {
+    await page.goto('/q-and-a?preview=chatHistory');
+    await ask(page, 'How do forests store carbon?');
+    await page.getByTestId('chat-new').click();
+    await ask(page, 'What is a circular economy?');
+    await openHistory(page);
+    await expect(rows(page)).toHaveCount(2);
+
+    // cancelled: nothing goes
+    await page.getByTestId('chat-history-delete-all').click();
+    await page.getByTestId('chat-history-cancel-delete-all').click();
+    await expect(rows(page)).toHaveCount(2);
+
+    const deleted = page.waitForRequest(
+      (request) => request.method() === 'DELETE' && /\/qna\/chat\/threads$/.test(request.url())
+    );
+    await page.getByTestId('chat-history-delete-all').click();
+    await page.getByTestId('chat-history-confirm-delete-all').click();
+    await deleted;
+
+    await expect(rows(page)).toHaveCount(0);
+    await expect(page.getByText('Aucune conversation pour l’instant')).toBeVisible();
+    await expect(page.getByTestId('chat-history-delete-all')).toHaveCount(0);
+    await page.getByTestId('chat-history-panel').press('Escape');
+    await expect(messages(page).getByText('What is a circular economy?')).toHaveCount(0);
+
+    // gone in the api too: a reload lists nothing
+    await page.reload();
+    await openHistory(page);
+    await expect(page.getByText('Aucune conversation pour l’instant')).toBeVisible();
   });
 
   test('comes back from the api after a reload', async ({ page }) => {
