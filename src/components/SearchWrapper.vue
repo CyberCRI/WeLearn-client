@@ -3,6 +3,9 @@
     <div class="text-area">
       <slot name="textArea"></slot>
     </div>
+    <div class="sdgslist">
+      <slot name="sdgsList"></slot>
+    </div>
     <div class="filters">
       <slot name="filters"> </slot>
     </div>
@@ -17,22 +20,6 @@
   margin-bottom: 1rem;
 }
 
-.text-area {
-  transition: all 0.5s ease;
-}
-
-.search-container:hover {
-  & > .text-area {
-    height: 19em;
-  }
-}
-
-.search-container:not(:hover) {
-  & > .text-area:has(.textarea:not([value=''])) {
-    height: 5em;
-  }
-}
-
 .filters {
   position: relative;
   display: flex;
@@ -42,7 +29,7 @@
   display: flex;
 }
 
-@media screen and (max-width: 768px) {
+@media (max-width: 768px) {
   .filters {
     height: 2.5rem;
   }

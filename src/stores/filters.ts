@@ -45,6 +45,21 @@ export const useFiltersStore = defineStore('filters', () => {
     }
   };
 
+  // "Select all" for one category: untick all if every source is ticked, otherwise tick the missing ones
+  const toggleCategorySources = (names: Corpus['name'][]) => {
+    if (names.every((name) => sourcesFilters.value.includes(name))) {
+      sourcesFilters.value = sourcesFilters.value.filter((item) => !names.includes(item));
+    } else {
+      sourcesFilters.value = [...new Set([...sourcesFilters.value, ...names])];
+    }
+  };
+
+  // UI layout of the filter panel, shared by Chat and Search so it survives tab switches (in memory, resets on reload)
+  // narrow screens start collapsed: the panel sits above the search results there
+  const panelOpen = ref(window.matchMedia?.('(min-width: 992px)').matches ?? true);
+  const openSections = ref({ sources: true, sdgs: true, languages: true });
+  const foldedCategories = ref<Record<string, boolean>>({});
+
   const handleResetFilters = () => {
     sdgFilters.value = [];
     sourcesFilters.value = [];
@@ -58,9 +73,13 @@ export const useFiltersStore = defineStore('filters', () => {
     sourcesFilters,
     handleSdgFilterChange,
     handleSourcesFilterChange,
+    toggleCategorySources,
     handleLanguageFilterChange,
     languageList,
     languageFilters,
-    handleResetFilters
+    handleResetFilters,
+    panelOpen,
+    openSections,
+    foldedCategories
   };
 });

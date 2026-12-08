@@ -6,55 +6,75 @@ import { getQueryParamValue } from '@/utils/urlsUtils';
 import { RELEVANCE_FACTOR } from '@/utils/constants';
 import i18n from '@/localisation/i18n';
 import { useFiltersStore } from '@/stores/filters';
+import {
+  getFromSessionStorage,
+  saveToSessionStorage,
+  clearFromSessionStorage
+} from '@/utils/storage';
+import { track } from '@/utils/analytics';
+
+const MIN_SEARCH_WORDS = 5;
+const MIN_SEARCH_CHARS = 50;
 
 export const useSearchStore = defineStore('search', () => {
   const allCorpus: Ref<Corpus['name'][]> = ref([]);
   const hasPartialResult = ref(false);
   const hasSourcesError = ref(false);
   const isFetchingSources = ref(false);
-  const sdgsQuery: Ref<string[]> = ref([]);
-  const searchInput: Ref<string> = ref('');
+  const sdgsQuery: Ref<number[]> = ref([]);
+  const searchInput: Ref<string> = ref(getFromSessionStorage('searchInput') || '');
   const displayNoResult: Ref<boolean> = ref(false);
   const errorCode: Ref<string> = ref('');
-  const searchResults: Ref<Document[] | null> = ref(null);
+  const searchResults: Ref<Document[] | null> = ref(getFromSessionStorage('searchResults') || null);
+  // the server id of the last search, for the clicks on its results (metrics store)
+  const lastMessageId: Ref<string | null> = ref(null);
 
   const hasError = computed(() => hasSourcesError.value);
 
   const shouldDisplaySubjects = computed(() => i18n.global.locale.value == 'en');
   const shouldDisplayScore = computed(() => getQueryParamValue('score') === 'true');
 
-  const isSearchDisabled =
-    computed(() => searchInput.value.split(/(\s)/).length <= 5) ||
-    searchInput.value.split('').length <= 50;
+  // enough words or enough characters, either one is enough to search
+  const isSearchDisabled = computed(() => {
+    const input = searchInput.value.trim();
+    const wordCount = input ? input.split(/\s+/).length : 0;
+    return wordCount <= MIN_SEARCH_WORDS && input.length <= MIN_SEARCH_CHARS;
+  });
 
   const fetchSources = async () => {
     if (isSearchDisabled.value || isFetchingSources.value) {
       return;
     }
     const { sdgFilters, sourcesFilters, languageFilters } = useFiltersStore();
+    const searchMetrics = {
+      queryLength: searchInput.value.length,
+      sdgFilterCount: sdgFilters.length,
+      corpusFilterCount: sourcesFilters.length
+    };
     setFetchingSourcesState();
 
     try {
-      const promises = [
+      const [sdgsFromQuery, { data, status }] = await Promise.all([
         getSDGsFromQuery(searchInput.value),
-        getSearch(100, {
-          query: searchInput.value,
-          lang: languageFilters,
-          sdg_filter: sdgFilters,
-          corpora: sourcesFilters,
-          relevance_factor: RELEVANCE_FACTOR
-        })
-      ];
-      const [sdgsFromQuery, { data, status }] = await Promise.all(promises);
+        getSearch(
+          100,
+          {
+            query: searchInput.value,
+            lang: languageFilters,
+            sdg_filter: sdgFilters,
+            corpora: sourcesFilters
+          },
+          { relevanceFactor: RELEVANCE_FACTOR }
+        )
+      ]);
 
-      sdgsQuery.value = sdgsFromQuery as string[];
+      sdgsQuery.value = sdgsFromQuery;
 
       isFetchingSources.value = false;
-      searchResults.value = data.length ? data : data.docs;
-
-      if (data?.search_message_id) {
-        localStorage.setItem('searchMessageId', data.search_message_id);
-      }
+      searchResults.value = (data.docs ?? []) as Document[];
+      saveToSessionStorage('searchInput', searchInput.value);
+      saveToSessionStorage('searchResults', searchResults.value);
+      lastMessageId.value = data?.search_message_id ?? null;
 
       if (status === 206) {
         hasPartialResult.value = true;
@@ -62,10 +82,23 @@ export const useSearchStore = defineStore('search', () => {
       if (status === 204) {
         displayNoResult.value = true;
       }
+      track('Search Performed', {
+        ...searchMetrics,
+        resultsCount: searchResults.value.length,
+        sdgCount: sdgsFromQuery.length,
+        hasError: false
+      });
     } catch (error: unknown) {
       setSourcesError();
       const currError = error as ErrorDetails;
-      errorCode.value = currError.response.data.detail.code || 'UNKNOWN_ERROR';
+      errorCode.value = currError.response?.data?.detail?.code || 'UNKNOWN_ERROR';
+      track('Search Performed', {
+        ...searchMetrics,
+        resultsCount: 0,
+        sdgCount: 0,
+        hasError: true,
+        errorCode: errorCode.value
+      });
     }
   };
 
@@ -98,6 +131,9 @@ export const useSearchStore = defineStore('search', () => {
     hasSourcesError.value = false;
     isFetchingSources.value = false;
     sdgsQuery.value = [];
+    lastMessageId.value = null;
+    clearFromSessionStorage('searchInput');
+    clearFromSessionStorage('searchResults');
   }
 
   return {
@@ -118,6 +154,7 @@ export const useSearchStore = defineStore('search', () => {
     clearInput,
     sdgsQuery,
     searchResults,
+    lastMessageId,
     $reset
   };
 });

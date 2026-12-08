@@ -1,18 +1,44 @@
 <script setup lang="ts">
 import { useChatStore } from '@/stores/chat';
 import SendIcon from './icons/SendIcon.vue';
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 const store = useChatStore();
 const parent = ref<HTMLElement | null>(null);
-const props = defineProps<{ action: (arg: string) => void }>();
+// true when the question is accepted: the text is cleared only then
+const props = defineProps<{ action: (question: string) => boolean | Promise<boolean> }>();
 
-const onSend = (value: string) => {
-  if (value.replace(/(\r\n|\n|\r)/gm, '').trim().length === 0) {
+const isBlank = (value: string) => value.replace(/(\r\n|\n|\r)/gm, '').trim().length === 0;
+// the user can type the next question while an answer streams, only sending waits
+const canSend = computed(() => !store.isAnswering && !isBlank(store.chatInput));
+
+// the hidden copy in the wrapper sizes the textarea, so it follows every change of the text
+watch(
+  () => store.chatInput,
+  (value) => {
+    if (parent.value) {
+      parent.value.dataset.replicatedValue = value;
+    }
+  },
+  { flush: 'post' }
+);
+
+const handleSend = async () => {
+  if (!canSend.value) {
     return;
   }
-  props.action(value);
+  const question = store.chatInput;
+  const result = props.action(question);
+  if (result === false) {
+    return;
+  }
+  // the store refuses a question synchronously, but its promise only settles once the answer has
+  // streamed: clear now so the next question can be typed meanwhile, and put the text back if it
+  // was refused (the guest quota is used up) and nothing new was typed
   store.clearInput();
+  if (result !== true && !(await result) && store.chatInput === '') {
+    store.chatInput = question;
+  }
 };
 </script>
 
@@ -21,24 +47,41 @@ const onSend = (value: string) => {
     <div class="grow-wrap" ref="parent">
       <textarea
         class="chat-input"
-        auto-grow
-        type="text-area"
         :placeholder="$t('chatInputPlaceholder')"
+        :aria-label="$t('chatInputLabel')"
         v-model="store.chatInput"
-        @keydown.enter.exact="[onSend(store.chatInput), $event.preventDefault()]"
-        @input="parent.dataset.replicatedValue = store.chatInput"
+        @keydown.enter.exact.prevent="handleSend"
       ></textarea>
     </div>
-    <div class="action">
-      <SendIcon @click="onSend(store.chatInput)" />
-    </div>
+    <button
+      type="button"
+      class="action"
+      :aria-label="$t('chatSendButton')"
+      :disabled="!canSend"
+      @click="handleSend"
+    >
+      <SendIcon />
+    </button>
   </div>
 </template>
 
 <style scoped>
 .action {
-  cursor: pointer;
   display: flex;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.action:focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 .chat-input-wrapper {
   display: flex;
@@ -110,7 +153,7 @@ textarea:focus:-ms-input-placeholder {
   color: transparent;
 }
 
-@media screen and (max-width: 950px) {
+@media (max-width: 950px) {
   .grow-wrap {
     /* easy way to plop the elements on top of each other and have them both sized based on the tallest one's height */
     padding-top: 0.25rem;

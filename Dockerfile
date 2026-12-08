@@ -1,8 +1,12 @@
-FROM node:20 AS builder
+FROM node:24 AS builder
 
 ARG VITE_API_BASE
 ARG VITE_ENVIRONMENT
 ARG VITE_WL_API_KEY
+ARG VITE_MIXPANEL_TOKEN
+ARG VITE_KEYCLOAK_URL
+ARG VITE_KEYCLOAK_REALM
+ARG VITE_KEYCLOAK_CLIENT_ID
 
 WORKDIR /app
 COPY package.json yarn.lock /app/
@@ -11,7 +15,11 @@ RUN yarn install --pure-lockfile --non-interactive &&\
     rm -rf /usr/local/share/.cache
 
 COPY . .
-RUN npm run build-only
+RUN yarn build-only
+# declared after the install: a new commit must not invalidate the cached yarn install
+ARG APP_VERSION=dev
+ARG APP_COMMIT=unknown
+RUN printf '{"version":"%s", "commit":"%s"}\n' "$APP_VERSION" "$APP_COMMIT" > dist/version.json
 
 FROM nginx:1.25.2-alpine
 
@@ -19,6 +27,8 @@ RUN apk add --no-cache bash
 
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY welearn.conf /etc/nginx/conf.d/default.conf
+# .inc, not .conf: only welearn.conf includes it, nginx.conf must not load it at http level
+COPY security-headers.conf /etc/nginx/conf.d/security-headers.inc
 
 EXPOSE 8080
 

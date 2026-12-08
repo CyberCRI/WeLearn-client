@@ -6,17 +6,22 @@ import CardSimpleComponent from '@/components/CardSimpleComponent.vue';
 import Card from '@/components/CardComponent.vue';
 import ModalWrapper from '@/components/ModalWrapper.vue';
 defineProps<{
+  id_number?: number;
   sources?: Document[];
   disabled?: boolean;
   visible?: boolean;
   appendSource: (source: Document) => void;
   selectedSources: Document[];
-  action: () => void;
+  action: () => Promise<void>;
   actionText?: string;
 }>();
 </script>
 <template>
-  <div id="target-3" class="wrapper" :class="{ disabled: disabled, visible: visible }">
+  <div
+    :id="`target-${id_number || 3}`"
+    class="wrapper"
+    :class="{ disabled: disabled, visible: visible }"
+  >
     <div class="sources-wrapper" v-if="sources && sources.length">
       <h1 data-testId="documents-list-title" class="title is-4 is-size-5-mobile mt-4">
         3 - {{ $t('tutor.secondStep.title') }}
@@ -27,12 +32,13 @@ defineProps<{
           class="source"
           @click="appendSource(source)"
           v-for="source in sources"
-          :key="source.id"
+          :key="source.id ?? source.payload.document_id"
           :class="{ selected: selectedSources.includes(source) }"
         >
           <CardSimpleComponent
             :title="source.payload.document_title"
             :corpus="source.payload.document_corpus"
+            :subCorpus="source.payload.document_sub_corpus"
             :url="source.payload.document_url"
             :details="source.payload.document_details"
             :sdg="source.payload.document_sdg"
@@ -51,10 +57,12 @@ defineProps<{
                   :sdg="source.payload.document_sdg"
                   :details="source.payload.document_details"
                   :corpus="source.payload.document_corpus"
+                  :subCorpus="source.payload.document_sub_corpus"
                   :score="source.score"
                   :toggleBookmark="() => {}"
                   :isBookmarked="false"
                   :slice="source.payload.slice_content"
+                  :externalId="source.payload.document_external_id"
                   hasFullDescription
                 />
               </ModalWrapper>
@@ -63,7 +71,7 @@ defineProps<{
         </div>
       </div>
       <div class="is-flex is-justify-content-end mt-4">
-        <a class="button is-primary" href="#" @click="action()">
+        <a class="button is-primary" href="#" @click="action">
           <ChevronDown />
           {{ $t(`${actionText || 'next'}`) }}
         </a>
@@ -71,7 +79,7 @@ defineProps<{
     </div>
     <div v-else class="has-text-centered mt-6">
       <p class="title is-4">{{ $t('tutor.secondStep.noSources') }}</p>
-      <p class="subtitle is-6 mt-6">{{ $t('tutor.secondStep.noSourcesDescription') }}</p>
+      <p class="subtitle is-6">{{ $t('tutor.secondStep.noSourcesDescription') }}</p>
       <img class="image" src="@/assets/no-sources.svg" alt="No sources found" />
     </div>
   </div>

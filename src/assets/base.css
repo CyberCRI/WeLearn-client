@@ -12,19 +12,32 @@
 
   --lpi-yellow: #ffcc00;
   --lpi-violet: #d6a2ff;
+
+  --lpi-yellow-lighter: #fdf4ce;
+  --lpi-violet-lighter: #f0e1fc;
+
+  --primary-lighter: #e0f5f0;
   --primary-light: #b2f4e4;
   --primary: #00dba7;
   --primary-hover: #03b188;
   --primary-dark: #007055;
   --secondary-light: #c4eeff;
+  --secondary-lighter: #dfeff5;
   --secondary: #6dd5ff;
   --tertiary-light: #ffd4c7;
+  --tertiary-lighter: #fce8e2;
+
   --tertiary: #ff9473;
   --tertiary-hover: #d37558;
   --info-10: #e7f3ff;
   --info-20: #b8daff;
   --info-100: #004085;
 
+  /* learn modules: the three sustainability dimensions and the four GreenComp areas */
+  --learn-green: #2e9e5b;
+  --learn-blue: #3b7dd8;
+  --learn-violet: #8a5cc7;
+  --learn-orange: #d9822b;
   --warning-10: #fff3cd;
   --warning-20: #ffeeba;
   --warning-100: #856404;
@@ -61,9 +74,10 @@
 
   --bulma-primary: var(--primary);
   --bulma-danger-h: 348;
-  --bulma-danger-s: 100%;
-  --bulma-danger-l: 73%;
-  --bulma-danger-base: hsla(vr(--bulma-danger-h), var(--bulma-danger-s), var(--bulma-danger-l), 1);
+  /* dark enough for white button text and red error text on white */
+  --bulma-danger-s: 70%;
+  --bulma-danger-l: 45%;
+  --bulma-danger-base: hsla(var(--bulma-danger-h), var(--bulma-danger-s), var(--bulma-danger-l), 1);
   --bulma-link-text: var(--primary-hover);
   .control,
   .input,
@@ -136,6 +150,7 @@ tbody {
 }
 body {
   height: 100vh;
+  height: 100dvh;
   color: var(--neutral-100);
   background: var(--neutral-0);
 
@@ -170,26 +185,6 @@ body {
   scroll-behavior: smooth;
 }
 
-*[data-category='science_communication_and_outreach'] {
-  background-color: var(--lpi-yellow);
-}
-
-*[data-category='expert_reports'] {
-  background-color: var(--tertiary);
-}
-
-*[data-category='academic_scientific_publications'] {
-  background-color: var(--lpi-violet);
-}
-
-*[data-category='teaching_resources'] {
-  background-color: var(--primary);
-}
-
-*[data-category='null'] {
-  background-color: var(--neutral-10);
-}
-
 html {
   scroll-behavior: smooth;
 }
@@ -219,7 +214,7 @@ html {
     font-weight: 600;
   }
 
-  @media screen and (max-width: 1280px) {
+  @media (max-width: 1280px) {
     h1 {
       font-size: 1.75rem;
       margin-bottom: 1rem;
@@ -239,4 +234,17 @@ html {
       font-weight: 600;
     }
   }
+}
+
+/* the one gap between a title and the subtitle right under it, everywhere in the app.
+   bulma 1.0 glues them together (margin 0) and `is-spaced` gives a second, larger gap: both are
+   replaced by this rule. :root wins over the cdn rules whatever the load order. pages don't set
+   this gap themselves (no mt- or mb- helpers, no is-spaced, no scoped margin on the pair): the
+   helpers are !important and would win over it */
+:root .title:has(+ .subtitle) {
+  margin-bottom: 0.75rem;
+}
+
+:root .title + .subtitle {
+  margin-top: 0;
 }

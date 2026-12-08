@@ -1,151 +1,83 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
-import CursusInfo from '@/components/tutor/CursusInfo.vue';
-import SummariesStep from '@/components/tutor/SummariesStep.vue';
-import SourcesList from '@/components/tutor/SecondStep.vue';
-import EditableSyllabus from '@/components/tutor/ThirdStep.vue';
-import StepsIndicator from '@/components/tutor/StepsIndicator.vue';
-import ErrorComponent from '@/components/ErrorComponent.vue';
+import { onMounted } from 'vue';
+import ScratchWizard from '@/components/tutor/ScratchWizard.vue';
+import ExistingCourseFlow from '@/components/tutor/ExistingCourseFlow.vue';
+import PathChoice from '@/components/tutor/PathChoice.vue';
+import GuestQuotaNotice from '@/components/GuestQuotaNotice.vue';
+import AutoEvaluationStart from '@/components/learn/discipline/AutoEvaluationStart.vue';
+import DraftResume from '@/components/tutor/draft/DraftResume.vue';
 import { useTutorStore } from '@/stores/tutor';
-import StatusModal from '@/components/tutor/StatusModal.vue';
-import { scrollToAnchor } from '@/utils/navigation';
+import { useFeatureFlipStore } from '@/stores/featureFlip';
+import { useSyllabusEvalStore } from '@/stores/syllabusEval';
+import { useCourseDraftStore } from '@/stores/courseDraft';
+import { downloadPendingSyllabus } from '@/utils/syllabusDownload';
+import type { CoursePath } from '@/types';
 
 const store = useTutorStore();
+const evaluation = useSyllabusEvalStore();
+// flag off, the page is the current syllabus creator and nothing else
+const isSyllabusV2 = useFeatureFlipStore().isFeatureEnabled('syllabusV2');
 
-const getI18nText = computed(() => {
-  // switch case for step 1, 2, 3
-  switch (store.step) {
-    case 1:
-      return {
-        title: 'tutor.loading.extract.title',
-        description: 'tutor.loading.extract.description'
-      };
-    case 2:
-      return {
-        title: 'tutor.loading.search.title',
-        description: 'tutor.loading.search.description'
-      };
-    case 3:
-      return {
-        title: 'tutor.loading.syllabus.title',
-        description: 'tutor.loading.syllabus.description'
-      };
-    default:
-      return {
-        title: 'tutor.loading.default.title',
-        description: 'tutor.loading.default.description'
-      };
-  }
-});
-
-const stepToAction: Record<1 | 2 | 3 | 4, (arg?: any) => Promise<void>> = {
-  1: store.handleSummaryFiles,
-  2: store.retrieveTutorSearch,
-  3: store.handleCreateSyllabus,
-  4: store.handleDownloadSyllabus
+const PATH_VIEWS: Record<CoursePath, typeof ScratchWizard | typeof ExistingCourseFlow> = {
+  scratch: ScratchWizard,
+  existing: ExistingCourseFlow
 };
 
+const draft = useCourseDraftStore();
+
 onMounted(() => {
-  scrollToAnchor(`target-${store.step}`);
+  // back from the login a guest started with the download button (never rejects)
+  void downloadPendingSyllabus();
+  // a draft kept in this browser is offered on the path question
+  if (isSyllabusV2 && !store.path) draft.check();
 });
 </script>
 <template>
-  <div class="content-centered-wrapper">
-    <div class="is-flex is-flex-wrap-wrap is-justify-content-center is-align-items-center mt-4">
-      <p class="subtitle has-text-weight-bold is-5 is-size-6-mobile mr-4 my-auto">
-        {{ $t('tutor.syllabusSteps') }}
-      </p>
-
-      <StepsIndicator
-        :step="store.step"
-        :setStep="store.setStep"
-        :advancement="store.step"
-        :stepsLength="4"
+  <ScratchWizard v-if="!isSyllabusV2" />
+  <component :is="PATH_VIEWS[store.path]" v-else-if="store.path">
+    <template #intro>
+      <PathChoice
+        :path="store.path"
+        :hasStarted="store.hasStartedCourse"
+        @reset="store.resetPath"
       />
-    </div>
-    <ErrorComponent v-if="store.reloadError" />
-    <StatusModal
-      :isLoading="store.isLoading"
-      :shouldRetryAction="store.shouldRetryAction"
-      :action="stepToAction[store.step]"
-      :stopAction="store.stopAction"
-      :title="$t(getI18nText.title)"
-      :description="$t(getI18nText.description)"
+    </template>
+  </component>
+  <!-- the first time only: where the teacher stands before using the tool -->
+  <div v-else-if="evaluation.isPreDue" class="path-question" data-testid="syllabus-eval-start">
+    <AutoEvaluationStart
+      :answers="evaluation.preAnswers"
+      :locked="false"
+      :linkQuestion="$t('autoEvaluation.syllabus.linkQuestion')"
+      nextLabel="next"
+      :showBack="false"
+      @start="evaluation.submitPre"
+      @skip="evaluation.skipPre"
     />
-
-    <div class="layout-flex">
-      <CursusInfo
-        :selectLang="store.selectSyllabusLanguage"
-        :storedLanguage="store.syllabusLanguage"
-        :searchError="store.hasSearchError"
-        :fileError="store.fileError"
-        v-model:courseTitle="store.courseTitle"
-        v-model:level="store.level"
-        v-model:duration="store.duration"
-        v-model:description="store.description"
-        data-test="fist-step"
-        :addFile="store.addFile"
-        :removeFile="store.removeFile"
-        :action="stepToAction[1]"
-        actionText="next"
-      />
-      <SummariesStep
-        :updateSummary="store.updateSummary"
-        :summaries="store.summaries"
-        :files="store.newFilesToSearch"
-        :action="stepToAction[2]"
-        :disabled="store.step < 2"
-        actionText="search"
-      />
-      <SourcesList
-        v-if="store.step >= 2"
-        data-test="second-step"
-        :disabled="store.step < 3"
-        :sources="store.tutorSearch?.documents"
-        :appendSource="store.appendSource"
-        :selectedSources="store.selectedSources"
-        :action="stepToAction[3]"
-        actionText="genSyllabus"
-      />
-      <EditableSyllabus
-        v-if="store.step >= 3"
-        :disabled="store.step < 4"
-        data-test="third-step"
-        :syllabus="store.syllabi"
-        :updateSyllabus="store.updateSyllabus"
-        :giveFeedback="store.giveFeedback"
-        :action="stepToAction[4]"
-        :restart="store.restart"
-        :updateSyllabusInDB="store.updateSyllabusInDB"
-      />
-    </div>
+  </div>
+  <div v-else class="path-question">
+    <!-- a guest sees what is left before choosing, as in the creator -->
+    <GuestQuotaNotice feature="syllabus" class="mb-3" />
+    <DraftResume />
+    <PathChoice :path="null" :hasStarted="false" @choose="store.choosePath" />
   </div>
 </template>
 
 <style scoped>
-.content-centered-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
-  overflow: hidden;
-}
-
-.layout-flex {
+.path-question {
   width: 100%;
-  overflow-y: auto;
   padding: 1rem 20%;
 }
 
-@media screen and (max-width: 1024px) {
-  .layout-flex {
+@media (max-width: 1024px) {
+  .path-question {
     padding-inline: 10%;
   }
 }
 
-@media screen and (max-width: 768px) {
-  .layout-flex {
-    padding-inline: 5%;
+@media (max-width: 768px) {
+  .path-question {
+    padding-inline: 1rem;
   }
 }
 </style>

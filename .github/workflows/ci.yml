@@ -1,5 +1,14 @@
-name: WeLearn
+name: CI
 run-name: ${{ github.actor }} is testing WeLearn 🚀
+
+# Lint and tests run on every push, and so does the image build: a broken Dockerfile shows
+# up in the PR, not after the merge. The image is pushed and deployed (<ref>_deploy tag)
+# only for the refs below; on any other ref the build job reads "Build image only (no push)",
+# the tag job is skipped and the run summary says why:
+#   - main and tags (releases);
+#   - a branch whose open PR carries the `preview` label. Adding the label triggers this
+#     workflow through workflow_dispatch (see preview.yml), and later pushes redeploy;
+#   - a manual run (workflow_dispatch) on any branch.
 on:
   push:
     branches:
@@ -7,23 +16,105 @@ on:
     tags:
       - '**'
       - '!**_deploy'
+  workflow_dispatch:
 
+# a new push cancels the run of the previous push. the run started by the `preview` label
+# (workflow_dispatch) gets its own group: in a shared group, the push run it cancelled kept
+# its reusable-workflow jobs waiting, and that waiting request cancelled the deploy run
 concurrency:
-  group: ${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
+  # decides whether this ref pushes its image and gets a deploy tag
+  deploy-target:
+    name: Decide push and deploy
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+      extra-tags: ${{ steps.docker-tag.outputs.extra-tags }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          deploy=true
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            reason="manual run"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            reason="release tag"
+          elif [ "$REF_NAME" = "main" ]; then
+            reason="main branch"
+          else
+            pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$REF_NAME" --state open \
+              --label preview --json number --jq '.[0].number // empty')
+            if [ -n "$pr" ]; then
+              reason="open PR #$pr has the preview label"
+            else
+              deploy=false
+              reason="no open PR with the preview label"
+            fi
+          fi
+          echo "deploy=$deploy" | tee -a "$GITHUB_OUTPUT"
+          if [ "$deploy" = "true" ]; then
+            echo "Image pushed and ${REF_NAME}_deploy tag created: $reason" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Image built only, not pushed, no deploy tag: $reason" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # the image also gets the <ref>_deploy tag, so it must be a valid docker tag:
+      # [A-Za-z0-9_][A-Za-z0-9._-]{0,127}. a branch like feat/x is refused here, with a clear
+      # error, instead of failing later in the push. only checked when the image is pushed
+      - id: docker-tag
+        env:
+          DEPLOY: ${{ steps.check.outputs.deploy }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$DEPLOY" != "true" ]; then
+            echo "extra-tags=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tag="${REF_NAME}_deploy"
+          if ! printf '%s' "$tag" | grep -Eq '^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$'; then
+            echo "::error::'$tag' is not a valid docker tag (allowed: letters, digits, '_', '.', '-'; max 128 characters; cannot start with '.' or '-'). Rename the branch, e.g. with '_' instead of '/'."
+            exit 1
+          fi
+          echo "extra-tags=$tag" >> "$GITHUB_OUTPUT"
+
+  # every push builds the image once the checks passed; only deploy targets push it.
+  # the name says which: the inner job of the shared workflow is always called build-push
   build-docker:
-    uses: CyberCRI/github-workflows/.github/workflows/build-push.yaml@main
+    name: ${{ needs.deploy-target.outputs.deploy == 'true' && 'Build and push image' || 'Build image only (no push)' }}
+    needs:
+      - lint-and-test
+      - deploy-target
+    # Dependabot runs only get Dependabot secrets: no registry or submodule access
+    if: github.actor != 'dependabot[bot]'
+    uses: CyberCRI/github-workflows/.github/workflows/build-push.yaml@extratags
     with:
       registry-name: ${{ vars.DOCKER_PROD_REGISTRY }}
       image-name: welearn-client
       image-tag: ${{ github.sha }}
+      # <ref>_deploy, empty when the image is not pushed. needs the extra-tags input of
+      # build-push.yaml (pinned to the extratags branch of CyberCRI/github-workflows: back to @main once merged)
+      extra-tags: ${{ needs.deploy-target.outputs.extra-tags }}
       recursive-submodule-checkout: true
+      push: ${{ needs.deploy-target.outputs.deploy == 'true' }}
       build-args: |
         VITE_API_BASE=$DOCKER_INJECT_VITE_API_BASE
         VITE_ENVIRONMENT=$DOCKER_INJECT_VITE_ENVIRONMENT
         VITE_WL_API_KEY=$DOCKER_INJECT_VITE_WL_API_KEY
+        VITE_MIXPANEL_TOKEN=$DOCKER_INJECT_VITE_MIXPANEL_TOKEN
+        VITE_KEYCLOAK_URL=$DOCKER_INJECT_VITE_KEYCLOAK_URL
+        VITE_KEYCLOAK_REALM=$DOCKER_INJECT_VITE_KEYCLOAK_REALM
+        VITE_KEYCLOAK_CLIENT_ID=$DOCKER_INJECT_VITE_KEYCLOAK_CLIENT_ID
+        APP_VERSION=${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+        APP_COMMIT=${{ github.sha }}
     secrets:
       registry-username: ${{ secrets.DOCKER_PROD_USERNAME }}
       registry-password: ${{ secrets.DOCKER_PROD_PASSWORD }}
@@ -34,37 +125,120 @@ jobs:
   lint-and-test:
     timeout-minutes: 60
     runs-on: wlc-lint-and-test-runner
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
       - name: Install Yarn
-        run: npm install -g yarn
+        run: command -v yarn || npm install -g yarn
+
+      # setup-node's own yarn cache needs yarn before it runs, so the cache is set up here
+      - name: Locate the yarn cache
+        id: yarn-cache
+        run: echo "dir=$(yarn cache dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.yarn-cache.outputs.dir }}
+          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+          restore-keys: yarn-${{ runner.os }}-
       - name: Install dependencies
+        id: install
         run: yarn install --frozen-lockfile
 
-      - name: Run linter and formatter
+      # every check below runs even when an earlier one failed, so one run reports them all
+      - name: Run linter
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn lint:check
+
+      - name: Run formatter check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn format:check
+
+      # vue-tsc needs about 500 MB of heap, right at the runner's default limit
+      - name: Run type check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          NODE_OPTIONS: --max-old-space-size=1024
+        run: yarn type-check
+
+      - name: Run unit tests with coverage
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn test:coverage
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      # docs/features.md is generated from src/featureEnvironments.json: fail when a flag changed
+      # without the page
+      - name: Check the feature flags doc is up to date
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn docs:features:check
+
+      # the API types in src/types/generated come from the API's committed openapi.json:
+      # fail when they no longer match the API's main branch
+      - name: Check generated API types are up to date
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
-          yarn lint
-          yarn format:check
+          status=$(curl -s -o /dev/null -w "%{http_code}" https://raw.githubusercontent.com/CyberCRI/WeLearn-api/main/openapi.json)
+          if [ "$status" = "404" ]; then
+            echo "No openapi.json on WeLearn-api main yet, skipping."
+            exit 0
+          fi
+          yarn gen:api
+          git diff --exit-code src/types/generated || {
+            echo "::error::src/types/generated is out of date with WeLearn-api main, run 'yarn gen:api' and fix the type errors"
+            exit 1
+          }
 
-      - name: Run unit tests
-        run: yarn test:unit
-
-      - name: Install Playwright Browsers
-        run: yarn playwright install --with-deps
+      # the e2e projects only use chromium. the browser is cached per playwright version,
+      # its system libraries are not, so they are installed on every run
+      - name: Get the Playwright version
+        id: playwright
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: echo "version=$(yarn -s playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: playwright-cache
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Playwright browser
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.playwright-cache.outputs.cache-hit != 'true' }}
+        run: yarn playwright install --with-deps chromium
+      - name: Install Playwright system dependencies
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.playwright-cache.outputs.cache-hit == 'true' }}
+        run: yarn playwright install-deps chromium
       - name: Run Playwright tests
+        id: e2e
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: yarn playwright test
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() && steps.e2e.outcome == 'failure' }}
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 30
 
+      # report only: production dependencies with high or critical advisories.
+      # ponytail: non-blocking until the current advisories are fixed, then drop continue-on-error
+      - name: Audit production dependencies
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        continue-on-error: true
+        run: yarn audit --groups dependencies --level high
+
   tag-deploy:
+    name: Create ${{ github.ref_name }}_deploy tag
     needs:
       - lint-and-test
       - build-docker
+      - deploy-target
+    # build-docker now runs on every push: only deploy targets get a deploy tag
+    if: needs.deploy-target.outputs.deploy == 'true'
     uses: CyberCRI/github-workflows/.github/workflows/tag-deploy.yaml@main

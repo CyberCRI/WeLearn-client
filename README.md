@@ -1,11 +1,10 @@
 [![CC BY-NC-SA 4.0][cc-by-nc-sa-shield]][cc-by-nc-sa]
 
-
 ![https://welearn-demo.learningplanetinstitute.org](https://welearn-demo.learningplanetinstitute.org/assets/logo-fdaefaa7.png)
 
 ## About Us
 
-This repository is maintained by Learning Planet Institute, a non-governmental organization dedicated to The Learning Planet Institute is a global NGO dedicated to transforming education through innovative, collaborative, and inclusive approaches. It fosters the development of sustainable learning ecosystems, promotes lifelong learning, and empowers individuals and communities to actively contribute to solving global challenges. The institute connects diverse stakeholders to create a more equitable and impactful educational future.
+This repository is maintained by the Learning Planet Institute, a global NGO dedicated to transforming education through innovative, collaborative, and inclusive approaches. It fosters the development of sustainable learning ecosystems, promotes lifelong learning, and empowers individuals and communities to actively contribute to solving global challenges. The institute connects diverse stakeholders to create a more equitable and impactful educational future.
 
 # WELEARN CLIENT
 
@@ -15,92 +14,183 @@ WeLearn is a web app designed for university and undergraduate teachers to facil
 
 - [Introduction](#introduction)
 - [Features](#features)
+- [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
-- [Requirements](#requirements)
-- [License](#license)
+- [Development](#development)
 - [Contact](#contact)
+- [License](#license)
 
 ## Introduction
 
-This project is built with Vue.js and serves as SDG Expert to help teachers and students incorporate SDGs into their classes. While it is open-source, please note that **this project is not open to contributions** at the moment.
+This project is built with Vue 3 and TypeScript and serves as an SDG expert to help teachers and students incorporate SDGs into their classes. It is only a frontend: all data and language model calls go through the [WeLearn API](https://github.com/CyberCRI/WeLearn-api). While it is open-source, please note that **this project is not open to contributions** at the moment.
 
 ## Features
 
-- **Chat**: The chat uses GPT-4 Mini with Qdrant for similarity search, enabling teachers to create SDG-focused content. Teachers can filter results by SDG or source to access verified, relevant information for course development.
-- **Search**: The search feature uses Qdrant for similarity-based searching, enabling efficient retrieval of relevant, contextually similar content from a database of verified sources.
-- **Bookmark**: The bookmark page allows teachers to easily access and organize all documents they've saved from the search or chat features. It provides a centralized location to view and manage bookmarked resources, making it simple to revisit relevant materials for course development.
+- **Chat**: Teachers ask questions and get answers built from a database of verified sources, through the WeLearn API (language model + vector similarity search). Results can be filtered by SDG or by source, and cited sources can be bookmarked.
+- **Syllabus**: A step-by-step assistant that turns a teacher's own course files (PDF, TXT or DOCX) into a syllabus enriched with SDG-related resources. Teachers review the summaries, pick resources, edit the syllabus and download it as a Word document. On dev and staging (`syllabusV2` flag), teachers can also start from an existing course and get sustainability additions to it.
+- **Learn**: A hub of short learning modules. The discipline module (formerly Microlearning) shows how a subject connects to sustainability and how to bring it into class; the foundations and frameworks modules are on dev and staging only.
+- **Search**: Similarity-based search across the database of verified sources, with detection of the SDGs a text relates to.
+- **Bookmarks**: A central place to view and manage the documents saved from the search or chat features, with a bibliography export.
+- **Accounts**: Keycloak login and sign-up. Guests can use the tools within daily limits; bookmarks need an account.
 
-Requirements
+Where each feature is on (dev, staging, test, prod) is listed in [docs/features.md](docs/features.md), generated from `src/featureEnvironments.json`.
+
+## Requirements
+
 To run this project locally, you'll need:
 
-Node.js (version >= 14.x.x): You can download it from nodejs.org.
-Yarn (version >= 1.22.x): You can install it globally using the command:
-bash
-Copy
+- **Node.js 24** (the version in `.nvmrc`, used by CI and the Docker image). You can download it from [nodejs.org](https://nodejs.org/), or run `nvm use` in the project folder.
+- **Yarn 1.22.x or later**. Install it globally with:
+
+```bash
 npm install -g yarn
+```
 
 ## Installation
 
 To install and run this project locally, follow these steps:
 
-1. Clone the repository:
+1. Clone the repository (the `devops-toolbox/` submodule is only used to build the Docker image, you don't need it to run the app locally):
 
 ```bash
-   git clone https://github.com/your-username/project-name.git
+git clone https://github.com/CyberCRI/WeLearn-client.git
 ```
 
 2. Navigate into the project directory:
 
 ```bash
-  cd WeLearn-client
+cd WeLearn-client
 ```
 
-3. Copy and fill the env variables:
+3. Copy `.env.test` (the dummy values used by the tests) to `.env.local`, then fill in the real values:
 
 ```bash
-  cp .env.test .env.local
+cp .env.test .env.local
 ```
 
-4. Install dependencies using Yarn:
+| Variable                                                              | Purpose                                                                                  |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `VITE_API_BASE`, `VITE_API_VERSION`                                   | URL and version of the WeLearn API                                                       |
+| `VITE_WL_API_KEY`                                                     | API key sent with every request                                                          |
+| `VITE_ENVIRONMENT`                                                    | `dev`, `staging`, `test` or `prod`. Picks the feature flags: login is off only in `test` |
+| `VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM`, `VITE_KEYCLOAK_CLIENT_ID` | Keycloak authentication                                                                  |
+| `VITE_MIXPANEL_TOKEN`                                                 | Analytics token. Optional, analytics stay off without it                                 |
+
+4. Install dependencies using Yarn (this also enables the git pre-push hook, see [Development](#development)):
 
 ```bash
-  yarn install
+yarn install
 ```
 
 5. Run the development server:
 
 ```bash
-  yarn dev
+yarn dev
 ```
-
-6. For more details on scripts check the `./package.json` file
 
 ## Usage
 
-After setting up the project locally, you can begin using it by navigating to the appropriate URL in your browser at `http://localhost:5173/`.
+After setting up the project locally, open `http://localhost:5173/` in your browser.
 
 ### API Dependency
 
 This project relies on a REST API that handles all interactions with the database and the large language model (LLM) service. **Certain features of the application will only function correctly if the API is up and running.**
 
-If you're encountering issues with features not working or receiving errors, it’s possible that the API is down or unreachable. You find instructions for setting up the API by visiting the [API repository](https://github.com/CyberCRI/WeLearn-api).
+If you're encountering issues with features not working or receiving errors, it's possible that the API is down or unreachable. You can find instructions for setting up the API in the [API repository](https://github.com/CyberCRI/WeLearn-api).
 
 Ensure that you have the API running locally or connected to a live instance for full functionality. The app communicates with the API to fetch data and interact with the LLM service, so both need to be operational for a complete experience.
 
-### Project strucutre
+### Project structure
 
-The project follows a standard Vue 3 application structure. Here's an overview of the directory layout:
+The project follows a standard Vue 3 application structure:
 
-- **`src/`**: Contains all the source code for the web application, including components, views, and stores. This is where the main development of the app takes place.
+- **`src/`**: All the source code of the web application.
+  - `src/views/`: One view per page of the app.
+  - `src/components/`: Reusable Vue components, with feature subfolders (`tutor/`, `learn/`, `icons/`, ...).
+  - `src/stores/`: Pinia stores for state management, one per feature.
+  - `src/learn/`: The Learn hub's module list, progress and module structures.
+  - `src/composables/`: Reusable composition functions.
+  - `src/utils/`: API helpers, storage and other utilities.
+  - `src/localisation/`: English and French translations.
+  - `src/types/`: Shared TypeScript types. `src/types/generated/` is generated from the API contract, see below.
+- **Unit tests** live in `__tests__/` folders next to the code they test. `tests/` only holds the global test setup.
+- **`e2e/`**: End-to-end tests powered by Playwright. API calls are mocked in `e2e/base.ts`.
 
-  - `src/components/`: Contains reusable Vue components.
-  - `src/views/`: Contains the main views or pages of the app.
-  - `src/store/`: Contains Pinia store(s) for state management.
+## Development
 
-- **`tests/`**: Contains all the unit and integration test files for the application. This folder includes the test suite for the core functionality of the app.
+| Command              | What it does                                             |
+| -------------------- | -------------------------------------------------------- |
+| `yarn dev`           | Start the development server                             |
+| `yarn dev:prod-api`  | Start the development server against the production API  |
+| `yarn build`         | Type-check and build for production                      |
+| `yarn test:unit`     | Run the unit tests (Vitest) in watch mode                |
+| `yarn test:coverage` | Run the unit tests once with coverage                    |
+| `yarn test:e2e`      | Run the end-to-end tests (Playwright)                    |
+| `yarn lint`          | Lint and fix the code (ESLint)                           |
+| `yarn format`        | Format the code (Prettier)                               |
+| `yarn type-check`    | Check types (vue-tsc)                                    |
+| `yarn gen:api`       | Regenerate the API types from WeLearn-api's OpenAPI file |
+| `yarn docs:features` | Regenerate `docs/features.md` from the feature flags     |
 
-- **`e2e/`**: Contains end-to-end tests for the application. These tests are powered by Playwright, ensuring that the entire flow of the web app works as expected in real-world scenarios.
+See `package.json` for the full list of scripts.
+
+### Running against the production API
+
+Production CORS only allows the production front-end origins, never `localhost`. To test the local app against prod, `yarn dev:prod-api` sends the API calls through a Vite proxy (`vite.config.ts`). The browser only talks to `localhost:5173`, and Vite forwards `/prod-api/*` to `https://api.welearn.k8s.lp-i.org`.
+
+1. Create `.env.prodapi.local`. It is ignored by git and overrides `.env.local` in this mode:
+
+   ```bash
+   VITE_API_BASE=/prod-api
+   VITE_WL_API_KEY=<production API key>
+   ```
+
+2. Run `yarn dev:prod-api` and open `http://localhost:5173/`.
+
+Things to know:
+
+- **This is real production data.** A sign-up creates a real account and sends a real email, chat and tutor calls cost LLM credits, and bookmarks are written to the production database.
+- **Use guest mode.** Logging in only works if the production Keycloak client allows `http://localhost:5173` as a redirect URI.
+- **The dev API is still the default.** Use it for day-to-day work, because it allows `localhost` directly.
+
+### API types
+
+The types in `src/types/generated/` are generated from the `openapi.json` file of the [WeLearn API](https://github.com/CyberCRI/WeLearn-api) by `yarn gen:api`. Don't edit them by hand. Set `OPENAPI_SCHEMA=<path or url>` to generate them from a local file or another branch. CI fails if the committed types don't match the API's `main` branch.
+
+### Pre-push hook
+
+`yarn install` enables a git pre-push hook (`.githooks/pre-push`) that runs the same checks as CI before every push: lint, format, type check, unit tests with coverage, the feature flags doc check and the API contract check. End-to-end tests are left to CI. It also refuses to push:
+
+- to `main`;
+- when there are uncommitted or untracked files, because the checks run on the working tree.
+
+To skip the hook once, use `git push --no-verify`.
+
+### Code conventions
+
+The coding rules are in [CLAUDE.md](CLAUDE.md). It is written for AI agents, but the rules apply to everyone: formatting, naming, reusing components, API calls and types, stores, translations, styling and tests. Prettier and ESLint enforce the formatting and part of the rules. The rest is checked in review.
+
+### Git workflow
+
+- Never commit or push to `main`. Work on a branch and open a pull request, it reaches `main` through a squash merge.
+- Name branches `<type>_<short-description>`, with the description in kebab-case, for example `feat_bookmark-collections` or `fix_ui-filters-chat-nav`.
+- Write commit messages and PR titles as [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <summary>`, for example `feat(microlearning): adds form data collection`. The scope is optional and names the feature or area (`chat`, `tutor`, `ui`, `ci`, ...). The PR title becomes the commit on `main`.
+- Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `build`, `ci`.
+- Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
+
+### Which version is deployed
+
+Each environment serves `/version.json`, written when the Docker image is built:
+
+```bash
+curl https://welearn.k8s.lp-i.dev/version.json # dev
+curl https://welearn.k8s.lp-i.xyz/version.json # staging
+```
+
+- `version`: the release tag (`v0.9.0`) for an image built from a tag; otherwise the commit SHA.
+- `commit`: always the commit SHA the image was built from.
+- A local `docker build` without build-args gives `dev` / `unknown`.
 
 ## Contact
 

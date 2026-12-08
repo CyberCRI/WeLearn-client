@@ -1,28 +1,104 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import ChatArea from '@/components/ChatArea.vue';
 import ChatBuble from '@/components/ChatBuble.vue';
 import ChatInput from '@/components/ChatInput.vue';
+import AiNotice from '@/components/AiNotice.vue';
 import ChatError from '@/components/ChatError.vue';
 import ChatEmptyContent from '@/components/ChatEmptyContent.vue';
 import ChatQueuesPills from '@/components/ChatQueuesPills.vue';
 import Loading from '@/components/LoadingComponent.vue';
 import { useChatStore, CHAT_STATUS } from '@/stores/chat';
 import DeleteButton from '@/components/DeleteButton.vue';
+import ModalComponent from '@/components/ModalComponent.vue';
+import GuestQuotaNotice from '@/components/GuestQuotaNotice.vue';
+import { track } from '@/utils/analytics';
+import ButtonComponent from '@/components/ButtonComponent.vue';
+import ChatHistoryPanel from '@/components/chat/ChatHistoryPanel.vue';
+import ClockIcon from '@/components/icons/ClockIcon.vue';
+import EditIcon from '@/components/icons/EditIcon.vue';
+import { useChatHistoryStore } from '@/stores/chatHistory';
+import { useFeatureFlipStore } from '@/stores/featureFlip';
+import { useChatHistory } from '@/composables/useChatHistory';
 
 const store = useChatStore();
+const historyStore = useChatHistoryStore();
+// with the history, "new conversation" replaces "clear chat": the chat stays in the list, and is
+// deleted from there
+const hasHistory = useFeatureFlipStore().isFeatureEnabled('chatHistory');
+const history = useChatHistory();
+const isHistoryOpen = ref(false);
+
+onMounted(() => store.getRandomQuestionNumber());
+
 const computedStatus = computed(() => store.chatStatus);
+
+// plain hash jumps get lost in the nested scroll containers on phones, so scroll explicitly
+const scrollToSources = () =>
+  document.getElementById('sourcesAnchor')?.scrollIntoView({ behavior: 'smooth' });
+
+const confirmClear = ref(false);
+const clearChat = () => {
+  store.deleteCurrentChat();
+  track('Chat Reset', {});
+  confirmClear.value = false;
+};
 </script>
 <template>
   <div class="chat-template">
-    <div class="delete-button-wrapper">
+    <div v-if="hasHistory" class="chat-toolbar has-history">
+      <ButtonComponent
+        class="is-small"
+        :aria-label="$t('chatHistory.open')"
+        :aria-expanded="isHistoryOpen"
+        data-testid="chat-history-toggle"
+        @click="isHistoryOpen = !isHistoryOpen"
+      >
+        <span class="icon is-small"><ClockIcon /></span>
+        <span>{{ $t('chatHistory.title') }}</span>
+        <span v-if="historyStore.threads.length" class="tag is-rounded" data-testid="chat-count">
+          {{ historyStore.threads.length }}
+        </span>
+      </ButtonComponent>
+      <ButtonComponent
+        class="is-small"
+        :disabled="history.isLocked.value || computedStatus === CHAT_STATUS.EMPTY"
+        data-testid="chat-new"
+        @click="history.startNewChat"
+      >
+        <span class="icon is-small"><EditIcon /></span>
+        <span>{{ $t('chatHistory.newChat') }}</span>
+      </ButtonComponent>
+    </div>
+    <ChatHistoryPanel v-if="hasHistory" :isOpen="isHistoryOpen" @close="isHistoryOpen = false" />
+    <div class="chat-toolbar" v-else-if="computedStatus !== CHAT_STATUS.EMPTY">
+      <!-- disabled while an answer streams: one answer at a time, cleared once it is there -->
       <DeleteButton
-        v-if="computedStatus !== CHAT_STATUS.EMPTY"
-        :action="store.$reset"
+        :action="() => (confirmClear = true)"
         :delText="$t('clearChat')"
+        :disabled="store.isAnswering"
       />
     </div>
-    <ChatArea :isEmpty="computedStatus === CHAT_STATUS.EMPTY">
+    <!-- v-if: ModalComponent only reads isOpen on mount -->
+    <ModalComponent
+      v-if="confirmClear"
+      isOpen
+      size="small"
+      :title="$t('confirmClearChat')"
+      :message="$t('cannotBeUndone')"
+      :onClose="() => (confirmClear = false)"
+    >
+      <template #actions>
+        <ButtonComponent isDiscreet @click="confirmClear = false">{{
+          $t('cancel')
+        }}</ButtonComponent>
+        <ButtonComponent class="is-danger is-light" @click="clearChat">
+          {{ $t('clearChat') }}
+        </ButtonComponent>
+      </template>
+    </ModalComponent>
+    <!-- a chat being loaded has nothing on screen yet: laid out like the empty chat -->
+    <ChatArea :isEmpty="[CHAT_STATUS.EMPTY, CHAT_STATUS.LOADING_THREAD].includes(computedStatus)">
       <template #message-list>
         <ChatEmptyContent
           :defaultMessages="[$t('defaultQueues[0]'), $t('defaultQueues[1]')]"
@@ -31,15 +107,21 @@ const computedStatus = computed(() => store.chatStatus);
         />
         <div class="bubbles-wrapper">
           <ChatBuble
-            :key="JSON.stringify(content)"
+            :key="`${index}-${role}`"
             v-for="({ content, role }, index) in store.chatMessagesList"
             :message="content"
             :isUSer="role === 'user'"
-            :rephrase="store.fetchRephrase"
             :isLast="index === store.chatMessagesList.length - 1"
             :shouldDisable="computedStatus !== CHAT_STATUS.DONE"
           />
         </div>
+        <!-- until the history is in: the sources then load in the sources list -->
+        <Loading
+          v-if="computedStatus === CHAT_STATUS.LOADING_THREAD"
+          class="thread-loading"
+          :label="$t('loadingChat')"
+          data-testid="chat-loading-thread"
+        />
         <ChatError v-if="store.hasChatAnswerError" />
       </template>
       <template #loading>
@@ -52,33 +134,30 @@ const computedStatus = computed(() => store.chatStatus);
               CHAT_STATUS.FORMULATING_ANSWER
             ].includes(computedStatus)
           "
+          :label="store.processingStatusLabel"
         />
       </template>
       <template #queues>
         <div
-          v-if="[CHAT_STATUS.EMPTY, CHAT_STATUS.DONE].includes(computedStatus)"
-          :shouldDisable="computedStatus === CHAT_STATUS.FORMULATING_ANSWER"
-          :messageList="store.questionQueues || [$t('defaultQueues[0]'), $t('defaultQueues[1]')]"
-          :action="(content: string) => store.onSendMessage(content)"
+          v-if="CHAT_STATUS.EMPTY === computedStatus && store.questionNumbers"
           class="queues-wrapper"
         >
-          <p v-if="CHAT_STATUS.DONE === computedStatus" class="subtitle is-6 ml-4 mb-2">
-            {{ $t('hintForNewQuestions') }}
-          </p>
-
           <ChatQueuesPills
-            v-if="[CHAT_STATUS.EMPTY, CHAT_STATUS.DONE].includes(computedStatus)"
             :shouldDisable="computedStatus === CHAT_STATUS.FORMULATING_ANSWER"
-            :messageList="store.questionQueues || [$t('defaultQueues[0]'), $t('defaultQueues[1]')]"
-            :action="(content: string) => store.onSendMessage(content)"
+            :messageList="[
+              $t(`defaultQueues[${store.questionNumbers[0]}]`),
+              $t(`defaultQueues[${store.questionNumbers[1]}]`)
+            ]"
+            :action="(content: string) => store.onSendMessage(content, true)"
           />
         </div>
       </template>
     </ChatArea>
     <a
-      v-if="computedStatus !== CHAT_STATUS.DONE"
+      v-if="computedStatus === CHAT_STATUS.DONE && store.sourcesList.length"
       class="sourcesListLink phone"
       href="#sourcesAnchor"
+      @click.prevent="scrollToSources"
       >{{ $t('goToSources') }}</a
     >
 
@@ -89,20 +168,11 @@ const computedStatus = computed(() => store.chatStatus);
         :action="(content: string) => store.onSendMessage(content)"
       />
     </div>
+    <AiNotice feature="chat" class="chat-ai-notice mt-2" />
+    <GuestQuotaNotice feature="chat" class="quota-notice mt-2" />
   </div>
 </template>
 <style scoped>
-.desktop {
-  display: none;
-  & > .trash-icon {
-    display: none;
-  }
-}
-
-.chatIcon {
-  height: 1.5rem;
-}
-
 .chat-template {
   position: relative;
   display: flex;
@@ -112,11 +182,25 @@ const computedStatus = computed(() => store.chatStatus);
   height: 100%;
 }
 
-.delete-button-wrapper {
-  position: absolute;
-  right: 10%;
-  top: 1rem;
-  z-index: 1;
+.chat-toolbar {
+  width: 80%;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem 0;
+  margin-bottom: 0.5rem;
+}
+
+/* a bar across the chat, its buttons lined up with the messages (80% wide): the messages scroll
+   under its border instead of running into the buttons */
+.chat-toolbar.has-history {
+  flex-shrink: 0;
+  width: 100%;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0;
+  padding: 0.5rem 10%;
+  border-bottom: 1px solid var(--neutral-15);
+  background-color: var(--neutral-0);
 }
 
 .trash-icon {
@@ -125,6 +209,11 @@ const computedStatus = computed(() => store.chatStatus);
   &:hover {
     color: var(--tertiary-hover);
   }
+}
+
+.quota-notice,
+.chat-ai-notice {
+  width: 80%;
 }
 
 .input-area {
@@ -149,6 +238,11 @@ const computedStatus = computed(() => store.chatStatus);
   overflow-x: auto;
 }
 
+/* room for the dots to bounce */
+.thread-loading {
+  padding-top: 1rem;
+}
+
 .phone {
   display: none;
 
@@ -170,13 +264,11 @@ const computedStatus = computed(() => store.chatStatus);
   margin-top: auto;
 }
 
-@media screen and (max-width: 950px) {
-  .delete-button-wrapper {
-    position: absolute;
-    right: 0.5rem;
-    top: auto;
-    bottom: 2rem;
-    z-index: 1;
+@media (max-width: 950px) {
+  .chat-toolbar,
+  .chat-toolbar.has-history {
+    width: 100%;
+    padding-inline: 0.5rem;
   }
 
   .queues-wrapper {
@@ -188,10 +280,10 @@ const computedStatus = computed(() => store.chatStatus);
   }
 
   .input-area {
-    width: 85%;
+    width: calc(100% - 1rem);
     padding: 0.25rem 0.25rem;
     border-radius: 0.375rem;
-    margin: 0 1.5rem 0 0;
+    margin: 0 0.5rem;
 
     line-height: 1;
     height: fit-content;
