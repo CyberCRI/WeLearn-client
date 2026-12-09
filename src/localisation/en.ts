@@ -541,31 +541,34 @@ export const en = {
     },
     draft: {
       save: 'Save draft',
-      savedAt: 'Draft saved on this device at {time}',
-      what: 'What is kept?',
+      savedAt: 'Draft saved at {time}',
+      saving: 'Saving draft…',
+      notSaved: 'Not saved',
       explain:
-        'Your course as checked, the text read from your syllabus (needed for the complete Word document), the sustainability connections and the changes you accepted, with your wording and places. It stays in this browser on this device and is not sent to WeLearn or anyone else; the uploaded file itself is not kept. It is removed when you log out, and after 30 days. It replaces any draft kept before. You can remove it at any time.',
-      keptNote: 'Your work is kept as a draft in this browser on this device.',
-      foundTitle: 'Draft kept on this device:',
+        'The draft keeps your checked course, the text of your syllabus, your connections and your accepted changes. It stays in this browser and is not sent to anyone. The uploaded file is not kept. The draft is removed when you log out, or after 30 days. It replaces the previous draft.',
+      foundTitle: 'You have a draft in progress.',
       found: '{course} ({file}), saved {time}.',
       untitled: 'Untitled course',
       resume: 'Resume',
       startNew: 'Start a new syllabus',
       remove: 'Remove the draft',
       unusable:
-        'A draft kept on this device cannot be restored: it is incomplete, does not match its syllabus, or was saved by an earlier version of WeLearn. Nothing was restored.',
+        'The draft kept on this device cannot be restored. It is incomplete, does not match its syllabus, or comes from an earlier version of WeLearn.',
       problem: {
         unavailable:
           'This browser does not let WeLearn keep a draft (private browsing or blocked storage). Download your work before leaving.',
-        full: "This browser's storage is full: the draft could not be updated. Download your work before leaving."
+        full: "This browser's storage is full. The draft could not be updated. Download your work before leaving."
       }
     },
     start: {
       question: 'Do you already have a course?',
       yes: 'Yes, I have a course',
       no: "No, I'm starting from scratch",
-      working: 'Working from an existing course',
-      workingNew: 'Creating a course from scratch',
+      yesHint: 'Upload your syllabus. WeLearn reads it and suggests sustainability additions.',
+      noHint: 'Start from your course materials. WeLearn builds a syllabus with you.',
+      pathLabel: 'Path:',
+      working: 'from an existing course',
+      workingNew: 'from scratch',
       change: 'Change',
       changeTitle: 'Change path?',
       changeWarning: 'Changing will discard what you have added for this course.',
@@ -587,9 +590,8 @@ export const en = {
       individual_initiative: 'Individual initiative'
     },
     additions: {
-      title: 'Explore sustainability connections',
       intro:
-        'WeLearn has identified possible connections to your course. Review the ideas and supporting resources, then choose which ones you want to develop.',
+        'Here are possible connections between your course and sustainability. Keep the ones you like. For each, WeLearn will suggest a change to your syllabus, which you can accept or not.',
       courseChanged: 'Your course changed in step 2. Your connections and choices are kept.',
       findAgain: 'Look for new connections',
       thinking: 'Looking for meaningful connections in your course…',
@@ -597,7 +599,7 @@ export const en = {
       pending: 'Searching WeLearn for resources…',
       unavailable: 'WeLearn could not be reached. Please try again in a moment.',
       error:
-        'WeLearn could not suggest connections this time: its answer could not be used. This is a technical problem, not a judgement on your course.',
+        'WeLearn could not suggest connections this time. This is a technical problem, not a judgement on your course.',
       retry: 'Try again',
       noConnections:
         'WeLearn found no sustainability connection strong enough to suggest for this course.',
@@ -621,41 +623,45 @@ export const en = {
       leftOut:
         'WeLearn left out one idea it judged too loose for this discipline (an analogy, or a word used in another sense). | WeLearn left out {n} ideas it judged too loose for this discipline (analogies, or words used in another sense).',
       unsupportedTitle: 'Ideas without strong support from WeLearn resources ({count})',
-      select: 'Choose this connection',
-      selected: 'Connection chosen',
-      undo: 'Undo',
+      select: 'Keep this connection',
+      selected: 'Kept',
+      unselect: 'Remove',
       setAside: 'Not for my course',
       setAsideTitle: 'Set aside ({count})',
       bringBack: 'Bring back',
       selectedCount: 'No connection chosen yet | 1 connection chosen | {n} connections chosen',
-      develop: 'Develop this connection',
+      developAll: 'Suggest a change | Suggest a change | Suggest the changes',
+      needSelected: 'Keep at least one connection.',
+      needAccepted: 'Accept at least one change.',
+      acceptedShort: 'no change accepted | 1 change accepted | {n} changes accepted',
       contextTag: 'Related reading, not direct evidence',
       toUpdated: 'See the updated syllabus',
       acceptedCount:
         'No change accepted yet | 1 change accepted for your updated syllabus | {n} changes accepted for your updated syllabus',
       change: {
         thinking: 'WeLearn is preparing a concrete change for your course…',
-        unavailable: 'WeLearn could not be reached. Your choices are kept: try again.',
-        error: 'WeLearn could not propose a change this time. Your choices are kept: try again.',
+        unavailable: 'WeLearn could not be reached. Your choices are kept, you can try again.',
+        error:
+          'WeLearn could not propose a change this time. Your choices are kept, you can try again.',
         busy: 'WeLearn is still working on your other requests. Try again in a few seconds.',
         busyFor:
           'WeLearn is still working on your other requests. Try again in 1 second. | WeLearn is still working on your other requests. Try again in {n} seconds.',
         tooLarge:
           'Your course is too long for WeLearn to propose a change. Shorten it in step 2, then try again.',
         title: 'Suggested syllabus change',
-        whereLabel: 'Where does this fit in your course? Choose…',
+        whereLabel: 'Choose where to add it…',
         placement: 'Where it fits',
         revisesObjective: 'Revises learning objective {n}',
         revisesCompetency: 'Revises competency {n}',
         revises: 'Revises',
         notPlaced: 'Not placed yet',
         changePlace: 'Change place',
-        stalePlace:
-          'Its place, “{place}”, is no longer in your course as confirmed in step 2. Choose where it goes.',
+        stalePlace: '“{place}” is no longer in your course since step 2. Choose another place.',
         staleObjective:
-          'The objective it revises is no longer in your course as confirmed in step 2. Check it, or keep the original.',
-        afterLine: 'After “{line}”',
-        atEnd: 'At the end of the Word document, among the changes to place',
+          'The objective it revises is no longer in your course since step 2. Check the change, or keep the original.',
+        afterLine: 'Added after “{line}”',
+        atEnd:
+          'Added at the end of the Word document, because WeLearn could not find the exact line',
         kinds: {
           objective: 'Revised learning objective',
           topic: 'Addition to a topic',
@@ -663,27 +669,26 @@ export const en = {
           assessment: 'Assessment change'
         },
         suggested: 'Suggested wording',
-        why: 'Why this could be useful',
+        why: 'What it brings',
         basedOn: 'Sources and evidence',
         checkTitle: 'What the check of this change found',
         evidence: {
-          strong: 'Supported by the sources.',
+          strong: 'Supported by the sources',
           strongDetail:
-            'The cited sources directly back this wording. WeLearn checked the sources, not the science: review it as you would any suggestion.',
-          partial: 'Evidence is limited.',
+            'The cited sources directly back this wording. WeLearn checked the sources, not the science. Review it as you would any suggestion.',
+          partial: 'Limited evidence',
           partialDefault: 'The sources give context but do not directly support this wording.',
-          none: 'Not supported by WeLearn sources.',
-          noneDefault: 'No source backs this wording: check it before using it.',
-          unchecked: 'Evidence could not be checked.',
+          none: 'Not supported by the sources',
+          noneDefault: 'No source backs this wording. Check it before using it.',
+          unchecked: 'Evidence not checked',
           uncheckedDetail:
-            'A technical problem stopped the check: review this wording before using it.'
+            'A technical problem stopped the check. Review this wording before using it.'
         },
-        unchecked:
-          'Its claims could not be checked against the resources (a technical problem): check it before using it.',
-        unbackedNames: 'Named here but not found in a directly supporting resource: {names}.',
+        unchecked: 'A technical problem stopped the check of its claims. Check it before using it.',
+        unbackedNames: 'These names appear in no cited source: {names}.',
         notes: {
-          title: 'Pedagogical notes (optional)',
-          hint: 'To help you weigh this change. They are not part of it and are not added to your syllabus.',
+          title: 'Ideas for teaching it',
+          hint: 'Ideas for teaching this change. They are not added to your syllabus.',
           learning: 'Intended student learning',
           greencomp: 'GreenComp',
           teaching: 'Teaching idea',
@@ -692,26 +697,25 @@ export const en = {
         accept: 'Accept',
         keepOriginal: 'Keep original',
         skip: 'Skip',
-        skipped: 'Skipped: nothing is added to your syllabus.',
+        skipped: 'This change will not be added to your syllabus.',
         saveAndAccept: 'Save and accept',
-        accepted: 'Accepted for your updated syllabus',
-        kept: 'Original kept: your course stays as it is.'
+        accepted: 'Accepted. It will be added to your updated syllabus.',
+        reconsider: 'Change my decision',
+        kept: 'Original kept. This part of your syllabus stays as it is.'
       }
     },
     course: {
-      title: 'Your course',
       description: 'Upload your syllabus to get started.',
       dropzone: 'Drop your syllabus here or',
       limits: 'One file · PDF, DOCX or TXT · 5 MB max',
-      languageLabel: 'Language WeLearn answers in',
-      aiNotice:
-        "WeLearn uses AI to read your syllabus. You'll be able to review and correct the information before continuing.",
+      languageLabel: 'Language of the AI suggestions',
       noFile: 'Upload a syllabus to continue.',
       action: 'Continue',
       contextTitle: 'Teaching context',
       optional: '(optional)',
+      contextRead: '1 item read in your syllabus | {n} items read in your syllabus',
       contextHint:
-        'How the course is taught. Filled in from your syllabus where it says so; complete the rest if you wish.',
+        'How the course is taught. WeLearn filled in what your syllabus says. Complete the rest if you wish.',
       fields: {
         title: 'Course title',
         discipline: 'Discipline',
@@ -724,9 +728,7 @@ export const en = {
       },
       disciplinePlaceholder: 'e.g. Economics',
       choose: 'Choose…',
-      readByAi: 'Read by WeLearn AI: please check',
-      suggestedByAi: 'not stated in your syllabus: suggested by WeLearn from the course content',
-      fromSyllabus: 'From your syllabus',
+      fromSyllabus: 'From your syllabus · see the passage',
       levels: {
         l1: 'Bachelor, year 1',
         l2: 'Bachelor, year 2',
@@ -751,48 +753,43 @@ export const en = {
       }
     },
     updated: {
-      title: 'Your updated syllabus',
-      intro:
-        'Preview your course with the changes you approved, or list the changes alone. Your uploaded syllabus is not changed.',
-      approvedCount: 'no approved change | 1 approved change | {n} approved changes',
-      noChanges: 'No change approved yet: your course is unchanged.',
+      acceptedCount: 'no accepted change | 1 accepted change | {n} accepted changes',
+      noChanges: 'No change accepted yet. Your course is unchanged.',
       back: 'Back to sustainability connections',
       changesView: 'Changes only ({n})',
       courseView: 'Updated course',
-      copy: 'Copy approved changes',
+      copy: 'Copy accepted changes',
       copied: 'Copied',
-      copyError: 'Copy failed: select the text in the "Changes only" view instead.',
+      copyError: 'Copy failed. Select the text in the "Changes only" view instead.',
       download: 'Download outline and changes (Word)',
       downloadError: 'The Word document could not be made. Try again.',
       placementUnknown: 'Placement to choose',
       seeOriginal: 'See the original',
       outlineNote:
-        'Outline of your course as checked in step 2, with the approved changes in green.',
+        'Outline of your course as checked in step 2, with the accepted changes in green.',
       outlineNoteComplete:
-        'Preview of the Word document: your syllabus text in its order, with the approved changes in green. You can edit an approved change here.',
-      localNote:
-        'Your choices stay in this browser tab while you move between steps. They are lost if the page is reloaded: download or copy them first.',
+        'Preview of the Word document, with the accepted changes in green (you can still reword them here).',
       complete: {
         download: 'Download updated syllabus (Word)',
         layoutNote:
-          'The Word document includes your original syllabus content and approved changes, and you can keep editing it in Word. Formatting may differ from the original: tables and columns appear as plain text. | The Word document includes your original syllabus content and approved changes, and you can keep editing it in Word. Formatting may differ from the original: tables and columns appear as plain text. 1 change could not be placed and is listed at the end. | The Word document includes your original syllabus content and approved changes, and you can keep editing it in Word. Formatting may differ from the original: tables and columns appear as plain text. {n} changes could not be placed and are listed at the end.',
+          'Tables and columns become plain text. | Tables and columns become plain text. 1 change could not be placed and is listed at the end. | Tables and columns become plain text. {n} changes could not be placed and are listed at the end.',
         unavailable:
-          'The full text of this file could not be checked, so the Word document contains your course outline and approved changes.',
+          'The full text of this file could not be checked. The Word document will contain this outline.',
         title: '{title} — updated syllabus',
-        note: 'Complete text of the original syllabus, with the changes approved by the teacher marked in green. The layout of the original document (tables, columns) is not reproduced; the uploaded file itself is unchanged.',
-        change: 'Approved change',
+        note: 'Complete text of the original syllabus, with the changes accepted by the teacher marked in green. The layout of the original document (tables, columns) is not reproduced. The uploaded file itself is unchanged.',
+        change: 'Accepted change',
         toPlaceNote:
-          'These approved changes could not be placed reliably in the text above: add them where they fit.',
+          'These accepted changes could not be placed reliably in the text above. Add them where they fit.',
         fileSuffix: 'complete-updated'
       },
       appendix: {
-        choice: 'Add a pedagogical appendix (optional notes)',
-        title: 'Pedagogical appendix (optional)',
-        note: 'Optional notes linked to the approved changes, to help with teaching them. They are not learning objectives or assessment requirements, and they are not part of the syllabus.'
+        choice: 'Add an appendix with ideas for teaching these changes',
+        title: 'Ideas for teaching the changes',
+        note: 'Ideas for teaching the accepted changes. They are not learning objectives or assessment requirements, and they are not part of the syllabus.'
       },
       export: {
         documentTitle: 'Updated course',
-        note: 'Updated course outline built with WeLearn from the original syllabus and the changes approved by the teacher. Parts of the original syllabus that are not listed here are unchanged.',
+        note: 'Updated course outline built with WeLearn from the original syllabus and the changes accepted by the teacher. Parts of the original syllabus that are not listed here are unchanged.',
         overview: 'Overview',
         objectives: 'Learning objectives',
         competencies: 'Competencies',
@@ -804,25 +801,22 @@ export const en = {
         why: 'Why',
         sources: 'Sources',
         placement: 'Suggested placement',
-        changesTitle: 'Approved sustainability changes',
+        changesTitle: 'Accepted sustainability changes',
         placementUnknown: 'Placement to choose',
         context: 'context only',
         fileSuffix: 'updated'
       }
     },
     check: {
-      title: 'Check your course',
       description:
-        'Review what WeLearn understood from your syllabus. You can correct anything before exploring sustainability adaptations.',
-      showSubtopics: 'Show subtopics',
-      editField: 'Edit: {field}',
+        'Review what WeLearn understood from your syllabus. You can correct anything before exploring sustainability connections.',
+      editField: 'Edit {field}',
       editObjective: 'Edit this item',
       outlineName: 'course outline',
-      hideSubtopics: 'Hide subtopics',
       readingPartial:
         'Some course information may be missing. Please check the extracted topics and objectives against your syllabus.',
       notSyllabus:
-        'WeLearn is not sure this file is a syllabus (it looks like: {type}). Check what it read, or go back and add your syllabus.',
+        'WeLearn is not sure this file is a syllabus (it looks like {type}). Check what it read, or go back and add your syllabus.',
       topicsLabel: 'Main topics',
       addTopic: 'Add a topic',
       removeTopic: 'Remove {topic}',
@@ -847,7 +841,7 @@ export const en = {
       addCompetency: 'Add a competency',
       origin: {
         extracted: 'From your syllabus',
-        unverified: 'Not found word for word in your syllabus: please check',
+        unverified: 'Not found word for word in your syllabus. Please check.',
         unchecked: 'Read by WeLearn AI',
         edited: 'Corrected by you',
         added: 'Added by you'
@@ -859,32 +853,34 @@ export const en = {
       restore: 'Restore original',
       showMore: 'Show full text',
       showLess: 'Show less',
-      localNote: 'Your corrections stay in this browser tab.',
       openOriginal: 'Open the original',
-      notFoundOverview: 'Not identified by WeLearn:',
+      notFound: 'Not found in your syllabus',
+      add: 'Add',
+      why: {
+        aiRead: 'Inferred by WeLearn AI, not written as such in your syllabus.'
+      },
       tag: {
         check: 'To check'
       },
       noTopicsFound:
         'WeLearn did not identify main topics. Adding them helps WeLearn suggest connections that fit your course.',
       addTopics: 'Add main topics',
-      outlineTitle: 'Course outline ({n})',
+      outlineTitle: 'Course outline',
       outlineHint: 'One session, week or chapter per line.',
       showAll: 'Show all {n} objectives',
       showFewer: 'Show fewer',
       done: 'Done',
       overviewLabel: 'Overview',
       topicTitle: 'Topic',
-      subtopics: 'Subtopics, separated by commas',
       saveChanges: 'Save changes',
-      pleaseCheck: 'not found in your syllabus: please check',
+      subtopic: 'Subtopic',
       noObjectives:
         'No explicit learning objectives were found in your syllabus. You can continue using your course description and topics, or add objectives if you wish.',
       programmeAside: 'Degree-level objectives kept aside ({n})',
       programmeAsideHint:
-        'They concern the whole degree, not this course: WeLearn does not use them for your course.',
+        'They concern the whole degree, not this course. WeLearn does not use them.',
       moveToCourse: 'Move to course objectives',
-      unsortedTitle: 'To check: objectives WeLearn could not place ({n})',
+      unsortedTitle: 'Objectives to sort ({n})',
       unsortedHint:
         'Your syllabus does not say clearly whether these belong to this course or to the wider programme or institution. WeLearn does not use them until you sort them.',
       sortToCourse: 'Course objective',
@@ -901,6 +897,7 @@ export const en = {
       sent: 'Syllabus sent',
       reading: 'WeLearn is reading your course',
       elapsed: '{seconds} s',
+      slow: 'This is taking longer than usual. You can wait, or cancel and try again.',
       cancel: 'Cancel',
       unavailable: {
         title: 'WeLearn could not be reached',
