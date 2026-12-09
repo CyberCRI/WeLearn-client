@@ -45,7 +45,9 @@ describe('UpdatedSyllabus', () => {
     seedAccepted(TOPIC, REVISION);
     const wrapper = mount(UpdatedSyllabus);
     expect(text(wrapper, 'updated-count')).toContain('Macroeconomics');
-    expect(text(wrapper, 'outline-note')).toBe('tutor.updated.outlineNoteComplete');
+    expect(text(wrapper, 'outline-note')).toBe(
+      'tutor.updated.outlineNoteComplete tutor.updated.complete.layoutNote'
+    );
     expect(exists(wrapper, 'complete-document')).toBe(true);
     expect(text(wrapper, 'document-replaced')).toBe('Use indicators.');
     expect(exists(wrapper, 'download-complete')).toBe(true);
@@ -54,7 +56,9 @@ describe('UpdatedSyllabus', () => {
   it('shows the confirmed outline otherwise, and an edit there changes the change', async () => {
     const store = seedAccepted(TOPIC);
     const wrapper = mount(UpdatedSyllabus);
-    expect(text(wrapper, 'outline-note')).toBe('tutor.updated.outlineNote');
+    expect(text(wrapper, 'outline-note')).toBe(
+      'tutor.updated.outlineNote tutor.updated.complete.unavailable'
+    );
     expect(exists(wrapper, 'updated-outline')).toBe(true);
 
     await wrapper.find('[data-testid="edit-added"]').trigger('click');
