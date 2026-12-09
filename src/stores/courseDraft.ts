@@ -14,9 +14,9 @@ import {
   type SyllabusDraft
 } from '@/utils/courseDraft';
 
-// a draft of the "I have a course" path in this browser, for a logged-in teacher who asks for
-// it: from then on every change is saved, shortly after it is made, until they remove it. on
-// opening the page a saved draft is offered: resume it, start a new syllabus, or remove it
+// a draft of the "I have a course" path in this browser, for a logged-in teacher: kept as soon
+// as the course is read, then every change is saved shortly after it is made, until they remove
+// it. on opening the page a saved draft is offered: resume it, start a new syllabus, or remove it
 export type DraftProblem = 'unavailable' | 'full';
 
 const SAVE_DELAY = 800;
@@ -82,6 +82,7 @@ export const useCourseDraftStore = defineStore('courseDraft', () => {
 
   const discard = () => {
     clearTimeout(timer);
+    isDismissed.value = true;
     removeDraft();
     isOn.value = false;
     savedAt.value = null;
@@ -126,7 +127,26 @@ export const useCourseDraftStore = defineStore('courseDraft', () => {
     { flush: 'sync' }
   );
 
+  // saved on its own as soon as there is something to keep, unless the teacher removed it for
+  // this course, or a draft found on opening the page has not been resumed or set aside yet (it
+  // would be replaced without asking)
+  const isDismissed = ref(false);
+  watch(
+    () => [isSavable.value, course.reading] as const,
+    ([savable], [, previousReading]) => {
+      if (course.reading !== previousReading) isDismissed.value = false;
+      if (savable && !isOn.value && !isDismissed.value && !found.value && canStore()) keep();
+    }
+  );
+
   let timer: ReturnType<typeof setTimeout> | undefined;
+  // a change made just before the page is left or reloaded is saved at once, not lost with the delay
+  window.addEventListener('pagehide', () => {
+    if (!timer) return;
+    clearTimeout(timer);
+    timer = undefined;
+    save();
+  });
   watch(
     [() => course.$state, () => connections.$state],
     () => {
