@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import TooltipComponent from '@/components/TooltipComponent.vue';
 
-// a short note on where a value comes from or how sure it is ("To check"), its explanation on
-// hover or keyboard focus. keeps the AI's part and doubts visible without long sentences
+// the one way the syllabus path marks a doubt: a small "To check" badge, its reason on hover or
+// keyboard focus. without a label, only the ⓘ (an explanation, not a doubt)
 defineProps<{ label: string; detail: string }>();
 </script>
 
 <template>
-  <span class="ai-note" tabindex="0" :aria-label="`${label}: ${detail}`">
+  <span
+    class="ai-note"
+    :class="{ 'is-badge': label }"
+    tabindex="0"
+    :aria-label="`${label}: ${detail}`"
+  >
     {{ label }} <span class="info" aria-hidden="true">ⓘ</span>
     <TooltipComponent class="tltip" :tooltipText="detail" />
   </span>
@@ -24,6 +29,13 @@ defineProps<{ label: string; detail: string }>();
   color: var(--neutral-70);
   white-space: nowrap;
   cursor: help;
+  &.is-badge {
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--lpi-yellow-lighter);
+    color: var(--neutral-90);
+    font-weight: 600;
+  }
   &:hover .tltip,
   &:focus-visible .tltip {
     display: block;
