@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { evidenceState, placeInCourse, sourceLink, sourceName } from '@/utils/connections';
+import {
+  changeSupport,
+  evidenceState,
+  placeInCourse,
+  sourceLink,
+  sourceName
+} from '@/utils/connections';
+import { proposal } from '@/__tests__/coursePathFixtures';
 import type { ConnectionEvidence, Document } from '@/types';
 
 const doc = (details: Record<string, unknown> = {}, corpus = 'wikipedia'): Document =>
@@ -92,5 +99,42 @@ describe('connections: where a connection sits in the course', () => {
     });
     expect(placeInCourse('Travailler en équipe', course)).toMatchObject({ kind: 'competency' });
     expect(placeInCourse(null, course)).toBeNull();
+  });
+});
+
+describe('changeSupport', () => {
+  const KEY = 'tutor.additions.change.evidence';
+
+  it('says a strong support without a problem to quote', () => {
+    expect(changeSupport(proposal())).toEqual({
+      level: 'strong',
+      head: `${KEY}.strong`,
+      detail: `${KEY}.strongDetail`,
+      text: null
+    });
+  });
+
+  it('gives the first problem the check found as the reason of a limited support', () => {
+    const limited = proposal({
+      support: 'partial',
+      checks: { status: 'checked', problems: ['Not in the sources.', 'Other.'], unbacked_names: [] }
+    });
+    expect(changeSupport(limited)).toMatchObject({
+      level: 'partial',
+      head: `${KEY}.partial`,
+      detail: `${KEY}.partialDefault`,
+      text: 'Not in the sources.'
+    });
+    expect(changeSupport(proposal({ support: 'none', checks: null })).text).toBeNull();
+  });
+
+  it('says when the check could not be made, whatever the level', () => {
+    const unchecked = proposal({
+      checks: { status: 'unchecked', problems: [], unbacked_names: [] }
+    });
+    expect(changeSupport(unchecked)).toMatchObject({
+      level: 'unchecked',
+      head: `${KEY}.unchecked`
+    });
   });
 });

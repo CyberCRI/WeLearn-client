@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import ButtonComponent from '@/components/ButtonComponent.vue';
+import GenericPillComponent from '@/components/GenericPillComponent.vue';
 import ResourceList from '@/components/tutor/ResourceList.vue';
 import ConnectionDevelopment from '@/components/tutor/development/ConnectionDevelopment.vue';
 import { type Connection, useConnectionsStore } from '@/stores/connections';
 import { useCourseStore } from '@/stores/course';
-import { evidenceState, placeInCourse, sourceName } from '@/utils/connections';
+import {
+  evidenceState,
+  isDecided as isChangeDecided,
+  placeInCourse,
+  sourceName
+} from '@/utils/connections';
 import { courseOutline } from '@/utils/courseReview';
 
 // one suggested connection, read in four lines: what is suggested (its title), where it connects
@@ -32,10 +38,8 @@ const isNumbered = computed(
   () => place.value?.kind === 'objective' || place.value?.kind === 'competency'
 );
 
-// developed from its judged resources only: not while they are being searched or judged again
-const canDevelop = computed(
-  () => !props.connection.development && state.value !== 'pending' && !props.connection.isChecking
-);
+// once the teacher decided on its change, the card folds to the change and the decision
+const isDecided = computed(() => isChangeDecided(props.connection.development));
 
 const sourceNames = computed(() =>
   [...new Set(resources.value.map(({ document }) => sourceName(document)))].join(', ')
@@ -68,12 +72,12 @@ const sourceNames = computed(() =>
       </span>
     </div>
 
-    <div class="block">
+    <div v-if="!isDecided" class="block">
       <span class="label">{{ $t('tutor.additions.why') }}</span>
       <p class="why" data-testid="why">{{ why }}</p>
     </div>
 
-    <div class="block" data-testid="sources">
+    <div v-if="!isDecided" class="block" data-testid="sources">
       <span class="label">{{ $t('tutor.additions.sources') }}</span>
       <p v-if="state === 'pending'" class="muted" role="status" data-testid="pending">
         {{ $t('tutor.additions.pending') }}
@@ -116,23 +120,18 @@ const sourceNames = computed(() =>
     </div>
 
     <div v-if="connection.decision === 'selected'" class="actions">
-      <span class="selected-tag" data-testid="selected">{{ $t('tutor.additions.selected') }}</span>
+      <GenericPillComponent
+        :content="`✓ ${$t('tutor.additions.selected')}`"
+        tone="primary"
+        isFull
+        data-testid="selected"
+      />
       <ButtonComponent
         class="is-small is-text"
         data-testid="unselect"
         @click="store.reopen(connection.id)"
       >
-        {{ $t('tutor.additions.undo') }}
-      </ButtonComponent>
-      <ButtonComponent
-        v-if="!connection.development"
-        color="primary"
-        class="is-small develop"
-        :disabled="!canDevelop"
-        data-testid="develop"
-        @click="store.develop(connection.id)"
-      >
-        {{ $t('tutor.additions.develop') }}
+        {{ $t('tutor.additions.unselect') }}
       </ButtonComponent>
     </div>
     <div v-else class="actions">
@@ -264,15 +263,5 @@ details summary {
   align-items: center;
   gap: 0.5rem;
   margin-top: 1rem;
-}
-
-.develop {
-  margin-left: auto;
-}
-
-.selected-tag {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--primary-dark);
 }
 </style>

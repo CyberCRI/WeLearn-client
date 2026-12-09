@@ -2,9 +2,14 @@
 import { computed, onMounted } from 'vue';
 import ButtonComponent from '@/components/ButtonComponent.vue';
 import ConnectionCard from '@/components/tutor/ConnectionCard.vue';
+import StepFooter from '@/components/tutor/StepFooter.vue';
+import WaitingLine from '@/components/tutor/WaitingLine.vue';
 import { useConnectionsStore } from '@/stores/connections';
 import { useCourseStore } from '@/stores/course';
 import { evidenceState } from '@/utils/connections';
+import i18n from '@/localisation/i18n';
+
+const { t } = i18n.global;
 
 // step 3 "sustainability additions": a few sustainability connections WeLearn suggests for
 // the confirmed course, each backed by WeLearn resources and shown as soon as they are judged.
@@ -34,11 +39,28 @@ const unsupported = computed(() => shown.value.filter((c) => evidenceState(c) ==
 const setAside = computed(() => store.connections.filter((c) => c.decision === 'setAside'));
 // forced ideas are only counted
 const total = computed(() => store.connections.length - store.leftOut);
+
+// the teacher retains links first, then one click develops every retained one that is ready (its
+// resources judged); a link retained later is developed with the next click
+const toDevelop = computed(() =>
+  store.selectedConnections.filter(
+    (c) => !c.development && evidenceState(c) !== 'pending' && !c.isChecking
+  )
+);
+const developAll = () => toDevelop.value.forEach((connection) => store.develop(connection.id));
+
+// why the way to the updated syllabus waits, if it does
+const nextHint = computed(() => {
+  if (store.acceptedChanges.length) return undefined;
+  return store.selectedConnections.length
+    ? t('tutor.additions.needAccepted')
+    : t('tutor.additions.needSelected');
+});
 </script>
 
 <template>
   <section class="additions" data-testid="additions">
-    <h1 class="title is-4 is-size-5-mobile">{{ $t('tutor.additions.title') }}</h1>
+    <h1 class="title is-4 is-size-5-mobile">{{ $t('tutor.steps.additions') }}</h1>
     <p class="subtitle is-6">{{ $t('tutor.additions.intro') }}</p>
 
     <div
@@ -53,9 +75,17 @@ const total = computed(() => store.connections.length - store.leftOut);
       </ButtonComponent>
     </div>
 
-    <p v-if="store.status === 'thinking'" class="waiting" aria-live="polite" data-testid="thinking">
-      {{ $t('tutor.additions.thinking') }}
-    </p>
+    <div v-if="store.status === 'thinking'" data-testid="thinking">
+      <WaitingLine class="waiting">{{ $t('tutor.additions.thinking') }}</WaitingLine>
+      <!-- the shape of what is coming -->
+      <div class="connection-list" aria-hidden="true">
+        <div v-for="n in 3" :key="n" class="skeleton-card">
+          <span class="skeleton-line is-title" />
+          <span class="skeleton-line" />
+          <span class="skeleton-line is-short" />
+        </div>
+      </div>
+    </div>
 
     <div
       v-else-if="store.status === 'unavailable' || store.status === 'error'"
@@ -70,19 +100,14 @@ const total = computed(() => store.connections.length - store.leftOut);
     </div>
 
     <template v-else-if="isListed">
-      <p
-        v-if="store.status === 'searching'"
-        class="waiting"
-        aria-live="polite"
-        data-testid="searching"
-      >
+      <WaitingLine v-if="store.status === 'searching'" class="waiting" data-testid="searching">
         {{
           $t('tutor.additions.searching', {
             done: store.checkedCount,
             total: store.connections.length
           })
         }}
-      </p>
+      </WaitingLine>
       <p v-if="!store.connections.length" class="empty" data-testid="no-connections">
         {{ $t('tutor.additions.noConnections') }}
         <span v-if="store.noneReason" class="none-reason" data-testid="none-reason">
@@ -104,7 +129,13 @@ const total = computed(() => store.connections.length - store.leftOut);
         {{ $t('tutor.additions.leftOut', store.leftOut) }}
       </p>
 
-      <details v-if="unsupported.length" class="secondary" data-testid="unsupported-list">
+      <!-- open when they are all there is -->
+      <details
+        v-if="unsupported.length"
+        class="secondary"
+        :open="!main.length"
+        data-testid="unsupported-list"
+      >
         <summary>
           {{ $t('tutor.additions.unsupportedTitle', { count: unsupported.length }) }}
         </summary>
@@ -133,24 +164,36 @@ const total = computed(() => store.connections.length - store.leftOut);
         </ul>
       </details>
 
-      <p v-if="store.status === 'ready'" class="next" data-testid="selected-count">
-        {{ $t('tutor.additions.selectedCount', store.selectedConnections.length) }}
-        <template v-if="store.selectedConnections.some((c) => c.development)">
-          ·
-          <span data-testid="accepted-count">{{
-            $t('tutor.additions.acceptedCount', store.acceptedChanges.length)
-          }}</span>
+      <StepFooter :hint="toDevelop.length ? undefined : nextHint">
+        <template #status>
+          <span v-if="store.selectedConnections.length" class="counts" data-testid="selected-count">
+            {{ $t('tutor.additions.selectedCount', store.selectedConnections.length) }}
+            <template v-if="store.selectedConnections.some((c) => c.development)">
+              ·
+              <span data-testid="accepted-count">{{
+                $t('tutor.additions.acceptedShort', store.acceptedChanges.length)
+              }}</span>
+            </template>
+          </span>
         </template>
-      </p>
-      <ButtonComponent
-        v-if="store.acceptedChanges.length"
-        color="primary"
-        class="to-updated"
-        data-testid="to-updated"
-        @click="course.setStep(4)"
-      >
-        {{ $t('tutor.additions.toUpdated') }} →
-      </ButtonComponent>
+        <ButtonComponent
+          v-if="toDevelop.length"
+          color="primary"
+          data-testid="develop"
+          @click="developAll"
+        >
+          {{ $t('tutor.additions.developAll', toDevelop.length) }}
+        </ButtonComponent>
+        <ButtonComponent
+          v-else
+          color="primary"
+          :disabled="!store.acceptedChanges.length"
+          data-testid="to-updated"
+          @click="course.setStep(4)"
+        >
+          {{ $t('tutor.additions.toUpdated') }} →
+        </ButtonComponent>
+      </StepFooter>
     </template>
   </section>
 </template>
@@ -171,6 +214,41 @@ const total = computed(() => store.connections.length - store.leftOut);
 .waiting {
   margin-top: 1.25rem;
   font-weight: 600;
+}
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--neutral-20);
+  border-radius: 8px;
+}
+
+.skeleton-line {
+  height: 0.8rem;
+  border-radius: 4px;
+  background: var(--neutral-10);
+  animation: pulse 1.2s ease-in-out infinite;
+  &.is-title {
+    width: 55%;
+    height: 1.1rem;
+  }
+  &.is-short {
+    width: 35%;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line {
+    animation: none;
+  }
 }
 
 .problem {
@@ -229,12 +307,8 @@ const total = computed(() => store.connections.length - store.leftOut);
   color: var(--neutral-70);
 }
 
-.next {
-  margin-top: 1.5rem;
+.counts {
+  font-size: 0.9rem;
   font-weight: 600;
-}
-
-.to-updated {
-  margin-top: 0.75rem;
 }
 </style>

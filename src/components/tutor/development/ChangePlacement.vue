@@ -34,7 +34,11 @@ const LONG_ORIGINAL = 180;
 const isOriginalOpen = ref(false);
 const isLongOriginal = computed(() => (proposal.value?.original || '').length > LONG_ORIGINAL);
 
-const canChoosePlace = computed(() => !isRevision.value && course.coursePlaces.length > 0);
+// a skipped change goes nowhere: no place to choose
+const canChoosePlace = computed(
+  () =>
+    !isRevision.value && development.value?.decision !== 'kept' && course.coursePlaces.length > 0
+);
 const isChoosingPlace = ref(false);
 const isStale = computed(
   () => !!change.value?.placement && !course.courseParts.includes(change.value.placement)
@@ -109,11 +113,11 @@ const handlePlace = (event: Event) => {
 
     <div
       v-if="canChoosePlace && (isChoosingPlace || !change?.placement || isStale)"
-      class="select is-small place"
+      class="select is-small is-fullwidth place"
       data-testid="choose-place"
     >
       <select
-        :value="development?.placement || ''"
+        :value="change?.placement || ''"
         :aria-label="$t('tutor.additions.change.whereLabel')"
         @change="handlePlace"
       >
@@ -156,8 +160,11 @@ const handlePlace = (event: Event) => {
   line-clamp: 2;
 }
 
+/* a link in the line of text, on its baseline */
 .more {
-  padding-left: 0;
+  height: auto;
+  padding: 0;
+  vertical-align: baseline;
 }
 
 [data-testid='placement-part'] + .more {
@@ -179,12 +186,6 @@ const handlePlace = (event: Event) => {
 }
 
 .place {
-  display: block;
   margin-top: 0.4rem;
-  max-width: 100%;
-}
-
-.place select {
-  max-width: 100%;
 }
 </style>

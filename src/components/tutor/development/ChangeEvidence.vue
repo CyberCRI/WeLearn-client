@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { sourceLink } from '@/utils/connections';
+import { changeSupport, sourceLink } from '@/utils/connections';
 import type { AdaptationProposal } from '@/types';
 
-// how well a proposed change is supported, in one sentence from the real result of the check,
-// always visible before the teacher decides: the level the API gave it (never raised here) and,
-// when limited, the first problem the check found, in its own words. "supported" says the
-// sources back the wording, not that the science was verified. the sources, the passages behind
-// the change and every point of the check are one click away
+// why a proposed change has its support level (the badge above it, SupportBadge), one click away
+// with the sources, the passages behind the change and every point of the check. "supported"
+// says the sources back the wording, not that the science was verified
 const props = defineProps<{ proposal: AdaptationProposal }>();
 
 const checks = computed(() => props.proposal.checks);
@@ -20,41 +18,15 @@ const hasCheckNotes = computed(
       checks.value.unbacked_names.length > 0)
 );
 
-const summary = computed(() => {
-  if (isUnchecked.value) {
-    return {
-      level: 'unchecked',
-      head: 'tutor.additions.change.evidence.unchecked',
-      detail: 'tutor.additions.change.evidence.uncheckedDetail',
-      text: null
-    };
-  }
-  const { support } = props.proposal;
-  if (support === 'strong') {
-    return {
-      level: support,
-      head: 'tutor.additions.change.evidence.strong',
-      detail: 'tutor.additions.change.evidence.strongDetail',
-      text: null
-    };
-  }
-  return {
-    level: support,
-    head: `tutor.additions.change.evidence.${support}`,
-    detail: `tutor.additions.change.evidence.${support}Default`,
-    text: checks.value?.problems[0] || null
-  };
-});
+const summary = computed(() => changeSupport(props.proposal));
 </script>
 
 <template>
-  <p class="evidence" :class="`is-${summary.level}`" role="status" data-testid="evidence-summary">
-    <strong :data-testid="`support-${proposal.support}`">{{ $t(summary.head) }}</strong>
-    {{ summary.text ?? $t(summary.detail) }}
-  </p>
-
   <details class="evidence-details" data-testid="change-support">
     <summary>{{ $t('tutor.additions.change.basedOn') }}</summary>
+    <p class="evidence" :class="`is-${summary.level}`" data-testid="evidence-summary">
+      {{ summary.text ?? $t(summary.detail) }}
+    </p>
     <ul v-if="proposal.resources.length" class="based-on">
       <li
         v-for="resource in proposal.resources"
@@ -100,9 +72,9 @@ const summary = computed(() => {
 </template>
 
 <style scoped>
-/* the evidence in one sentence: a quiet line when supported, a clear note when not */
+/* why the level: a quiet line when supported, a clear note when not */
 .evidence {
-  margin-top: 0.75rem;
+  margin-top: 0.4rem;
   padding: 0.4rem 0.75rem;
   border-left: 3px solid var(--primary);
   font-size: 0.9rem;
@@ -117,7 +89,7 @@ const summary = computed(() => {
 }
 
 .evidence-details {
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
   font-size: 0.9rem;
   summary {
     font-weight: 600;
