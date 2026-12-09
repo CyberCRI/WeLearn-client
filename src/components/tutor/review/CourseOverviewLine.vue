@@ -6,20 +6,25 @@ import { useCourseStore } from '@/stores/course';
 import { overviewKind as kindOf } from '@/utils/courseReview';
 
 // the overview: WeLearn's short summary; without one, the syllabus's own description when it is
-// a clear one. a description that holds more (programme information) stays in the store, unshown
+// a clear one. a description that holds more (programme information) stays in the store, unshown.
+// without either, the line says so and offers to add one
 const store = useCourseStore();
 
 const overviewKind = computed(() => kindOf(store.courseSummary, store.courseDescription));
 </script>
 
 <template>
-  <ReviewLine
-    v-if="overviewKind"
-    :label="$t('tutor.check.overviewLabel')"
-    data-testid="description-part"
-  >
+  <ReviewLine :label="$t('tutor.check.overviewLabel')" data-testid="description-part">
     <ReviewField
-      v-if="overviewKind === 'summary'"
+      v-if="!overviewKind"
+      :field="null"
+      :missingText="$t('tutor.check.notFound')"
+      :addLabel="'+ ' + $t('tutor.check.add')"
+      data-testid="add-overview-description"
+      @save="store.setDescription"
+    />
+    <ReviewField
+      v-else-if="overviewKind === 'summary'"
       :field="store.courseSummary"
       isCollapsible
       :editLabel="$t('tutor.check.editField', { field: $t('tutor.check.overviewLabel') })"

@@ -238,7 +238,7 @@ describe('objective items', () => {
 
   it('notes only a change by the teacher or a real doubt', () => {
     expect(noteOf(fromSyllabus('A', 'verified'))).toBeNull();
-    expect(noteOf(fromSyllabus('A', 'unverified'))).toBe('tutor.check.pleaseCheck');
+    expect(noteOf(fromSyllabus('A', 'unverified'))).toBe('tutor.check.origin.unverified');
     expect(noteOf({ value: 'A', origin: 'added' })).toBe('tutor.check.origin.added');
   });
 });

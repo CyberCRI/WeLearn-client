@@ -39,6 +39,17 @@ describe('ReadingProgress', () => {
     expect(wrapper.find('[data-testid="elapsed"]').text()).toBe('tutor.reading.elapsed');
   });
 
+  it('says a long reading is still going after two minutes', async () => {
+    vi.useFakeTimers();
+    const wrapper = mountProgress({ phase: 'reading', startedAt: Date.now() });
+    vi.advanceTimersByTime(119_000);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-testid="reading-slow"]').exists()).toBe(false);
+    vi.advanceTimersByTime(2000);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-testid="reading-slow"]').text()).toBe('tutor.reading.slow');
+  });
+
   it('can be cancelled', async () => {
     const wrapper = mountProgress();
     await wrapper.find('[data-testid="cancel-reading"]').trigger('click');

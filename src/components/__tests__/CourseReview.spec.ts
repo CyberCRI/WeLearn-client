@@ -45,8 +45,11 @@ describe('CourseReview (screen "Check your course")', () => {
         .map((item) => item.text().replace(/\s+/g, ' '));
     expect(items('objective')).toEqual([
       'Define GDP.',
-      'Explain inflation. (tutor.check.pleaseCheck)'
+      'Explain inflation. tutor.check.tag.check ⓘ'
     ]);
+    expect(wrapper.find('[data-testid="item-note"]').attributes('aria-label')).toBe(
+      'tutor.check.tag.check: tutor.check.origin.unverified'
+    );
     // competencies folded apart
     expect(items('competency')).toEqual(['Work in a team.']);
     expect(wrapper.find('[data-testid="list-competency"]').element.tagName).toBe('DETAILS');
@@ -89,28 +92,27 @@ describe('CourseReview (screen "Check your course")', () => {
     expect(store.courseSummary?.value).toBe('A course on GDP.');
   });
 
-  it('shows the topics the AI named, their subtopics one click away, saying once they are its own', async () => {
+  it('shows the topics the AI named with their subtopics, marking only the ungrounded', () => {
     const store = readCourse();
     store.courseTopics = [
       { ...fromSyllabus('Le PIB', 'verified'), isSummary: true, subtopics: ['Mesure'] },
       { ...fromSyllabus('Croissance', 'unverified'), isSummary: true }
     ];
     const wrapper = mountCheck();
-    const topics = wrapper
-      .findAll('[data-testid="topic"]')
-      .map((t) => t.text().replace(/\s+/g, ' '));
-    // titles first; the subtopics, all of them, on request
-    expect(topics[0]).toBe('Le PIB');
-    await wrapper.find('[data-testid="toggle-subtopics"]').trigger('click');
-    expect(wrapper.find('[data-testid="subtopics"]').text()).toBe('Mesure');
-    expect(wrapper.find('[data-testid="toggle-subtopics"]').text()).toBe(
-      'tutor.check.hideSubtopics'
-    );
+    const topics = wrapper.findAll('[data-testid="topic"]');
+    expect(topics.map((topic) => topic.find('.topic-title').text())).toEqual([
+      'Le PIB',
+      'Croissance'
+    ]);
+    // the subtopics always under their topic, no toggle
+    expect(wrapper.findAll('[data-testid="subtopics"]')).toHaveLength(1);
+    expect(topics[0].find('[data-testid="subtopics"]').text()).toBe('Mesure');
+    expect(wrapper.find('[data-testid="toggle-subtopics"]').exists()).toBe(false);
     // a topic WeLearn could not ground stays marked to check; no other origin label
-    expect(topics[1]).toContain('Croissance');
-    expect(wrapper.find('[data-testid="topic-note"]').text()).toBe('tutor.check.tag.check ⓘ');
-    expect(wrapper.find('[data-testid="topic-note"]').attributes('aria-label')).toBe(
-      'tutor.check.tag.check: tutor.check.pleaseCheck'
+    expect(topics[0].find('[data-testid="topic-note"]').exists()).toBe(false);
+    expect(topics[1].find('[data-testid="topic-note"]').text()).toBe('tutor.check.tag.check ⓘ');
+    expect(topics[1].find('[data-testid="topic-note"]').attributes('aria-label')).toBe(
+      'tutor.check.tag.check: tutor.check.origin.unverified'
     );
     expect(wrapper.find('[data-testid="topics-note"]').exists()).toBe(false);
   });
@@ -159,6 +161,7 @@ describe('CourseReview (screen "Check your course")', () => {
       fromSyllabus('Dette', 'verified')
     ];
     const wrapper = mountCheck();
+    expect(wrapper.find('[data-testid="subtopics"]').text()).toBe('Mesure · Causes');
     expect(wrapper.find('[data-testid="topic-title"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="remove-topic"]').exists()).toBe(false);
 
@@ -171,11 +174,27 @@ describe('CourseReview (screen "Check your course")', () => {
     await wrapper.find('[data-testid="edit-topics"]').trigger('click');
     const titles = wrapper.findAll('[data-testid="topic-title"]');
     expect((titles[0].element as HTMLInputElement).value).toBe('Inflation');
-    expect(
-      (wrapper.find('[data-testid="topic-subtopics"]').element as HTMLInputElement).value
-    ).toBe('Mesure, Causes');
+    // subtopics as tags, removed one by one; a new one added on Enter
+    const tags = () =>
+      wrapper
+        .findAll('[data-testid="topic-draft"]')[0]
+        .findAll('.tag')
+        .map((tag) => tag.text());
+    expect(tags()).toEqual(['Mesure', 'Causes']);
     await titles[0].setValue("L'inflation");
-    await wrapper.find('[data-testid="topic-subtopics"]').setValue('Mesure, Effets ,');
+    const subtopic = wrapper.find('[data-testid="topic-subtopics"]');
+    await subtopic.setValue(' Effets ');
+    await subtopic.trigger('keydown', { key: 'Enter' });
+    expect(tags()).toEqual(['Mesure', 'Causes', 'Effets']);
+    expect((subtopic.element as HTMLInputElement).value).toBe('');
+    await wrapper
+      .findAll('[data-testid="topic-draft"]')[0]
+      .findAll('.tag .delete')[1]
+      .trigger('click');
+    expect(tags()).toEqual(['Mesure', 'Effets']);
+    // typed but not added yet: kept on save
+    await subtopic.setValue('Impact');
+    expect(wrapper.find('[data-testid="save-topics"]').text()).toBe('tutor.check.save');
     await wrapper.findAll('[data-testid="remove-topic"]')[1].trigger('click');
     await wrapper.find('[data-testid="add-topic"]').trigger('click');
     await wrapper.findAll('[data-testid="topic-title"]')[1].setValue('Croissance');
@@ -185,18 +204,22 @@ describe('CourseReview (screen "Check your course")', () => {
         value: "L'inflation",
         original: 'Inflation',
         origin: 'edited',
-        subtopics: ['Mesure', 'Effets']
+        subtopics: ['Mesure', 'Effets', 'Impact']
       }),
       { value: 'Croissance', origin: 'added', subtopics: [] }
     ]);
     expect(wrapper.find('[data-testid="topic-title"]').exists()).toBe(false);
   });
 
-  it('says in one line what WeLearn did not identify, each added on request', async () => {
+  it('says on its own line what WeLearn did not identify, each added on request', async () => {
     const store = readCourse();
     const wrapper = mountCheck();
-    const missing = wrapper.find('[data-testid="overview-missing"]');
-    expect(missing.text()).toContain('tutor.check.notFoundOverview');
+    // every line of the course card stays in place, "not found" where nothing was read
+    for (const key of ['title', 'discipline', 'level']) {
+      expect(wrapper.find(`[data-testid="missing-${key}"]`).text()).toBe('tutor.check.notFound');
+      expect(wrapper.find(`[data-testid="add-overview-${key}"]`).text()).toBe('+ tutor.check.add');
+    }
+    const missing = wrapper.find('[data-testid="overview-title"]');
     // missing topics are said in their own row, with why they matter
     expect(wrapper.find('[data-testid="no-topics"]').text()).toBe('tutor.check.noTopicsFound');
     await missing.find('[data-testid="add-overview-title"]').trigger('click');
@@ -206,7 +229,7 @@ describe('CourseReview (screen "Check your course")', () => {
     expect(wrapper.find('[data-testid="topic-title"]').exists()).toBe(true);
   });
 
-  it('shows the course outline folded and correctable, unless it only repeats the topics', async () => {
+  it('shows the course outline in the course card, correctable, unless it only repeats the topics', async () => {
     const store = readCourse();
     store.courseTopics = [fromSyllabus('GDP', 'verified'), fromSyllabus('Inflation', 'verified')];
     store.coursePlan = ['Week 1 – GDP', 'Week 2 – Inflation'];
@@ -215,7 +238,9 @@ describe('CourseReview (screen "Check your course")', () => {
     store.coursePlan = ['Week 1 – GDP', 'Week 2', 'Week 3 – Inflation'];
     const wrapper = mountCheck();
     const outline = wrapper.find('[data-testid="course-plan"]');
-    expect(outline.element.tagName).toBe('DETAILS');
+    // a line of the course card, always visible
+    expect(outline.element.tagName).not.toBe('DETAILS');
+    expect(wrapper.find('[data-testid="course"] [data-testid="course-plan"]').exists()).toBe(true);
     expect(outline.findAll('li').map((li) => li.text())).toEqual(store.coursePlan);
     await outline.find('[data-testid="edit-outline"]').trigger('click');
     await wrapper
@@ -257,7 +282,7 @@ describe('CourseReview (screen "Check your course")', () => {
       wrapper.find('[data-testid="overview-discipline"] [data-testid="overview-value"]').text()
     ).toBe('Économie');
     expect(store.teachingContext.discipline).toBe('économie');
-    expect(wrapper.find('[data-testid="reading-partial"]').classes()).toContain('note');
+    expect(wrapper.find('[data-testid="reading-partial"]').classes()).toContain('detected');
   });
 
   it('says what is missing', () => {
@@ -322,6 +347,7 @@ describe('CourseReview (screen "Check your course")', () => {
     );
     const wrapper = mountCheck();
     const unsorted = wrapper.find('[data-testid="group-unsorted"]');
+    expect((unsorted.element as HTMLDetailsElement).open).toBe(true);
     expect(unsorted.findAll('[data-testid="unsorted-item"]')).toHaveLength(2);
     expect(wrapper.findAll('[data-testid="list-objective"] li')).toHaveLength(2);
     expect(store.courseToUpdate.objectives).toHaveLength(2);
@@ -339,7 +365,7 @@ describe('CourseReview (screen "Check your course")', () => {
     store.courseTopics = [fromSyllabus('Incentives', 'verified')];
     const wrapper = mountCheck();
     expect(wrapper.find('[data-testid="no-objectives"]').text()).toBe('tutor.check.noObjectives');
-    expect(wrapper.find('[data-testid="need-objective"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="footer-hint"]').exists()).toBe(false);
     await wrapper.find('[data-testid="confirm-course"]').trigger('click');
     expect(store.step).toBe(3);
 
@@ -357,7 +383,7 @@ describe('CourseReview (screen "Check your course")', () => {
     store.courseSummary = null;
     const empty = mountCheck();
     expect(empty.find('[data-testid="confirm-course"]').attributes('disabled')).toBeDefined();
-    expect(empty.find('[data-testid="need-objective"]').text()).toBe('tutor.check.needObjective');
+    expect(empty.find('[data-testid="footer-hint"]').text()).toBe('tutor.check.needObjective');
   });
 
   it('continues only with a course objective or competency', async () => {
@@ -365,7 +391,7 @@ describe('CourseReview (screen "Check your course")', () => {
     store.courseObjectives = [fromSyllabus('Graduates master economics.', 'verified', 'programme')];
     const wrapper = mountCheck();
     expect(wrapper.find('[data-testid="confirm-course"]').attributes('disabled')).toBeDefined();
-    expect(wrapper.find('[data-testid="need-objective"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="footer-hint"]').text()).toBe('tutor.check.needObjective');
     await editObjectives(wrapper);
     await wrapper.find('[data-testid="move-to-course"]').trigger('click');
     await wrapper.find('[data-testid="confirm-course"]').trigger('click');
@@ -385,7 +411,7 @@ describe('CourseReview (screen "Check your course")', () => {
     // read by the AI but not found word for word: a short note, its explanation on demand
     expect(wrapper.find('[data-testid="ai-filled"]').text()).toBe('tutor.check.tag.check ⓘ');
     expect(wrapper.find('[data-testid="ai-filled"]').attributes('aria-label')).toBe(
-      'tutor.check.tag.check: tutor.course.readByAi'
+      'tutor.check.tag.check: tutor.check.why.aiRead'
     );
     expect(wrapper.find('[data-testid="add-overview-discipline"]').exists()).toBe(true);
 
@@ -396,10 +422,11 @@ describe('CourseReview (screen "Check your course")', () => {
     await wrapper.find('[data-testid="done-overview"]').trigger('click');
     expect(wrapper.find('#context-title').exists()).toBe(false);
 
-    // the teaching context, folded below, open since the syllabus stated some of it
+    // the teaching context, folded below; its summary says how much the syllabus stated
     const more = wrapper.find('[data-testid="teaching-context-more"]');
     expect(more.element.tagName).toBe('DETAILS');
-    expect((more.element as HTMLDetailsElement).open).toBe(true);
+    expect((more.element as HTMLDetailsElement).open).toBe(false);
+    expect(more.find('summary').text()).toContain('tutor.course.contextRead');
     expect(more.findComponent(TeachingContext).props('keys')).toEqual([
       'sessions',
       'sessionLength',
@@ -456,25 +483,10 @@ describe('CourseReview (screen "Check your course")', () => {
     expect(mountCheck().find('[data-testid="course-choice"]').exists()).toBe(false);
   });
 
-  it('links the original file, kept on the device', () => {
-    const store = readCourse();
-    store.setFile(new File(['x'.repeat(2048)], 'syllabus.pdf', { type: 'application/pdf' }));
-    const createObjectURL = vi.fn(() => 'blob:local');
-    const revokeObjectURL = vi.fn();
-    vi.stubGlobal('URL', { ...URL, createObjectURL, revokeObjectURL });
-    const wrapper = mountCheck();
-    const original = wrapper.find('[data-testid="original"]');
-    expect(original.text()).toContain('syllabus.pdf');
-    expect(original.text()).toContain('2 KB');
-    expect(original.find('a').attributes('href')).toBe('blob:local');
-    wrapper.unmount();
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:local');
-    vi.unstubAllGlobals();
-  });
-
   it('keeps the teaching context folded when the syllabus states none of it', () => {
     readCourse();
     const more = mountCheck().find('[data-testid="teaching-context-more"]');
     expect((more.element as HTMLDetailsElement).open).toBe(false);
+    expect(more.find('summary').text()).not.toContain('tutor.course.contextRead');
   });
 });

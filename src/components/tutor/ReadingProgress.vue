@@ -11,6 +11,9 @@ const props = defineProps<{
 
 const emit = defineEmits<{ cancel: [] }>();
 
+// seconds after which the reading is said to take longer than usual
+const SLOW_AFTER = 120;
+
 const isSent = computed(() => props.phase === 'reading');
 
 const now = ref(Date.now());
@@ -73,6 +76,10 @@ const elapsed = computed(() =>
           <div v-if="isSent" class="bar is-indeterminate" role="progressbar">
             <span class="bar-fill" />
           </div>
+          <!-- no answer for long: said, with the way out (cancel, then try again) -->
+          <p v-if="elapsed >= SLOW_AFTER" class="slow" data-testid="reading-slow">
+            {{ $t('tutor.reading.slow') }}
+          </p>
         </div>
       </li>
     </ol>
@@ -81,7 +88,6 @@ const elapsed = computed(() =>
 
 <style scoped>
 .processing {
-  max-width: 36rem;
   padding: 1.5rem;
   border: 1px solid var(--neutral-20);
   border-radius: 8px;
@@ -167,6 +173,12 @@ const elapsed = computed(() =>
   font-size: 0.85rem;
   font-weight: 400;
   color: var(--neutral-70);
+}
+
+.slow {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--neutral-80);
 }
 
 .bar {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ButtonComponent from '@/components/ButtonComponent.vue';
 import FileDropzone from '@/components/tutor/FileDropzone.vue';
+import StepFooter from '@/components/tutor/StepFooter.vue';
 import type { FileErrorReason } from '@/types';
 import type { CourseLanguage, ReadError } from '@/stores/course';
 
@@ -24,7 +25,7 @@ const onPick = (files: File[]) => props.setFile(files[0]);
 
 <template>
   <div class="wrapper">
-    <h1 class="title is-4 is-size-5-mobile">{{ $t('tutor.course.title') }}</h1>
+    <h1 class="title is-4 is-size-5-mobile">{{ $t('tutor.steps.course') }}</h1>
     <p class="subtitle is-6">{{ $t('tutor.course.description') }}</p>
 
     <FileDropzone
@@ -68,12 +69,7 @@ const onPick = (files: File[]) => props.setFile(files[0]);
       <p>{{ $t(`tutor.reading.${readError}.text`) }}</p>
     </div>
 
-    <p class="is-size-7 has-text-grey mt-5" data-testid="ai-notice">
-      {{ $t('tutor.course.aiNotice') }}
-    </p>
-
-    <div class="step-footer">
-      <span v-if="!file" class="has-text-grey is-size-7">{{ $t('tutor.course.noFile') }}</span>
+    <StepFooter :hint="file ? undefined : $t('tutor.course.noFile')">
       <ButtonComponent
         color="primary"
         data-testid="read-course-button"
@@ -82,7 +78,7 @@ const onPick = (files: File[]) => props.setFile(files[0]);
       >
         {{ $t('tutor.course.action') }} →
       </ButtonComponent>
-    </div>
+    </StepFooter>
   </div>
 </template>
 
@@ -108,13 +104,5 @@ const onPick = (files: File[]) => props.setFile(files[0]);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.step-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1rem;
-  margin-top: 1.5rem;
 }
 </style>

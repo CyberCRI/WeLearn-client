@@ -25,10 +25,12 @@ describe('ReviewField', () => {
     const unverified = mount(ReviewField, {
       props: { field: fromSyllabus('Define GDP.', 'unverified') }
     });
-    expect(unverified.find('[data-testid="field-origin"]').text()).toBe(
-      'tutor.check.origin.unverified'
+    // one "to check" badge, its reason on hover
+    const note = unverified.find('[data-testid="field-origin"]');
+    expect(note.text()).toContain('tutor.check.tag.check');
+    expect(note.attributes('aria-label')).toBe(
+      'tutor.check.tag.check: tutor.check.origin.unverified'
     );
-    expect(unverified.find('[data-testid="review-field"]').classes()).toContain('is-unverified');
   });
 
   it("labels the teacher's own text as theirs, whatever was read before", () => {
