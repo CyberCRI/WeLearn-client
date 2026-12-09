@@ -1,301 +1,439 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useSourcesStore } from '@/stores/sources';
+import { useFeatureFlipStore } from '@/stores/featureFlip';
 import i18n from '@/localisation/i18n';
 import { idToLabel } from '@/utils/strings';
+import SearchIcon from '@/components/icons/SearchIcon.vue';
+import QnAIcon from '@/components/icons/QnAIcon.vue';
+import BookIcon from '@/components/icons/BookIcon.vue';
+import LinesLeaningIcon from '@/components/icons/LinesLeaningIcon.vue';
 
 const sourcesStore = useSourcesStore();
+const { isFeatureEnabled } = useFeatureFlipStore();
+
+// same icons and flags as the nav, so a tool hidden there is hidden here too
+const TOOLS = [
+  { id: 'search', to: '/search', icon: SearchIcon, color: '--learn-blue' },
+  { id: 'chat', to: '/q-and-a', icon: QnAIcon, color: '--learn-green' },
+  { id: 'tutor', to: '/tutor', icon: BookIcon, color: '--learn-violet' },
+  { id: 'learn', to: '/learn', icon: LinesLeaningIcon, color: '--learn-orange' }
+] as const;
+const tools = computed(() => TOOLS.filter((t) => isFeatureEnabled(t.id)));
+
+const STATS = ['documents', 'analysed', 'sdgs'] as const;
+const CRITERIA = [
+  { id: 'open', color: '--learn-green' },
+  { id: 'reliable', color: '--learn-blue' },
+  { id: 'relevant', color: '--learn-violet' }
+] as const;
+const DIFFERENTIATORS = ['grounded', 'sdg', 'teaching', 'open', 'frugal', 'sovereign'] as const;
+const DIFF_COLORS = ['--learn-green', '--learn-blue', '--learn-violet', '--learn-orange'];
+const ACCESS = ['universities', 'others'] as const;
+
+const formatNumber = (n: number) => new Intl.NumberFormat(i18n.global.locale.value).format(n);
 </script>
+
 <template>
-  <div class="wrapper py-6">
-    <div class="presentation is-flex is-fullwidth is-justify-content-center is-align-items-center">
-      <div class="call-to-action is-flex is-flex-direction-column is-justify-content-space-between">
-        <h1
-          class="title is-size-1 is-size-4-mobile has-text-weight-bold has-text-centered is-uppercase"
+  <div class="about-page py-5 px-4">
+    <header class="hero-block">
+      <p class="kicker">{{ $t('about.kicker') }}</p>
+      <h1 class="title is-3 is-size-4-mobile">{{ $t('about.title') }}</h1>
+      <p class="subtitle is-6">{{ $t('about.intro') }}</p>
+      <dl class="stats">
+        <div v-for="stat in STATS" :key="stat" class="stat">
+          <dt>{{ $t(`about.stats.${stat}.label`) }}</dt>
+          <dd>{{ $t(`about.stats.${stat}.value`) }}</dd>
+        </div>
+      </dl>
+    </header>
+
+    <section aria-labelledby="about-tools">
+      <h2 id="about-tools" class="title is-5">{{ $t('about.tools.title') }}</h2>
+      <p class="subtitle is-6">{{ $t('about.tools.intro') }}</p>
+      <div class="grid-2">
+        <RouterLink
+          v-for="tool in tools"
+          :key="tool.id"
+          :to="tool.to"
+          class="tool-card"
+          :style="{ '--c': `var(${tool.color})` }"
         >
-          {{ $t('landing.slogan') }}
-        </h1>
-        <p class="subtitle is-size-6-mobile has-text-centered mb-6">
-          {{ $t('landing.description') }}
-        </p>
+          <span class="icon-bubble" aria-hidden="true"><component :is="tool.icon" /></span>
+          <span>
+            <strong class="tool-name">{{ $t(`about.tools.${tool.id}.title`) }}</strong>
+            <span class="tool-text">{{ $t(`about.tools.${tool.id}.text`) }}</span>
+          </span>
+        </RouterLink>
       </div>
-    </div>
+      <p class="note">{{ $t('about.tools.audience') }}</p>
+    </section>
 
-    <div class="partnership">
-      <div class="logos my-4">
-        <img alt="Learning Planet Institute" class="partner-logo" src="@/assets/lpi_logo.png" />
-        <img alt="Fondation UVED" class="partner-logo" src="@/assets/uved.png" />
-        <img alt="CY Cergy Paris Université" class="partner-logo" src="@/assets/cy_logo.png" />
-        <img alt="France 2030" class="partner-logo" src="@/assets/france2030.png" />
+    <section aria-labelledby="about-resources">
+      <h2 id="about-resources" class="title is-5">{{ $t('about.resources.title') }}</h2>
+      <p class="subtitle is-6">{{ $t('about.resources.intro') }}</p>
+      <div class="grid-3">
+        <div
+          v-for="c in CRITERIA"
+          :key="c.id"
+          class="criterion"
+          :style="{ '--c': `var(${c.color})` }"
+        >
+          <strong>{{ $t(`about.resources.${c.id}.title`) }}</strong>
+          <p>{{ $t(`about.resources.${c.id}.text`) }}</p>
+        </div>
       </div>
-      <p class="subtitle is-6 mt-6">{{ $t('landing.partnership') }}</p>
-    </div>
 
-    <div class="product-description">
-      <h2 class="title is-size-4 pt-6 has-text-centered">{{ $t('landing.aboutTitle') }}</h2>
-      <p class="subtitle is-size-6-mobile">
-        {{ $t('landing.aboutDescription') }}
-      </p>
-    </div>
-
-    <div class="section mt-6" v-if="sourcesStore?.infoPerCorpus?.length > 0">
-      <div class="description mx-auto">
-        <h2 class="subtitle has-text-weight-bold mb-2">{{ $t('landing.sourcesTitle') }}</h2>
-        <p class="subtitle is-size-6">
-          {{ $t('landing.sourcesDescription_1') }}
-        </p>
-        <p class="subtitle is-size-6">
-          {{ $t('landing.sourcesDescription_2') }}
-        </p>
-        <p class="subtitle is-size-6 pb-2">
-          {{ $t('landing.sourcesDescription_3') }}
-        </p>
-        <div class="table-wrapper">
-          <table class="sources-table">
+      <details v-if="sourcesStore.infoPerCorpus?.length" class="sources">
+        <summary>
+          {{
+            $t('about.resources.sourcesToggle', { total: formatNumber(sourcesStore.totalInQdrant) })
+          }}
+        </summary>
+        <div class="table-container">
+          <table class="table is-fullwidth is-narrow">
             <thead>
               <tr>
-                <th>{{ $t('landing.sourceNameTitle') }}</th>
-                <th>{{ $t('landing.sourceUrlTitle') }}</th>
-                <th class="qty-sources">{{ $t('landing.sourceNumberTitle') }}</th>
+                <th>{{ $t('about.resources.sourceName') }}</th>
+                <th>{{ $t('about.resources.sourceUrl') }}</th>
+                <th class="has-text-right">{{ $t('about.resources.sourceCount') }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="source in sourcesStore.infoPerCorpus" :key="source.corpus">
                 <td>{{ $t(`corpus.${source.corpus}`, idToLabel(source.corpus)) }}</td>
-                <td>
+                <td class="url">
                   <a target="_blank" rel="noopener noreferrer" :href="source.url">{{
                     source.url
                   }}</a>
                 </td>
-                <td class="qty-sources">
-                  {{ new Intl.NumberFormat(i18n.global.locale.value).format(source.qty_in_qdrant) }}
-                </td>
+                <td class="has-text-right">{{ formatNumber(source.qty_in_qdrant) }}</td>
               </tr>
             </tbody>
             <tfoot>
               <tr>
-                <th colspan="2" scope="row">Total</th>
-                <th>
-                  {{
-                    new Intl.NumberFormat(i18n.global.locale.value).format(
-                      sourcesStore.totalInQdrant
-                    )
-                  }}
-                </th>
+                <th colspan="2" scope="row">{{ $t('about.resources.total') }}</th>
+                <th class="has-text-right">{{ formatNumber(sourcesStore.totalInQdrant) }}</th>
               </tr>
             </tfoot>
           </table>
         </div>
+      </details>
+    </section>
+
+    <section aria-labelledby="about-why">
+      <h2 id="about-why" class="title is-5">{{ $t('about.why.title') }}</h2>
+      <p class="subtitle is-6">{{ $t('about.why.intro') }}</p>
+      <ol class="grid-2 differentiators">
+        <li
+          v-for="(d, i) in DIFFERENTIATORS"
+          :key="d"
+          :style="{ '--c': `var(${DIFF_COLORS[i % DIFF_COLORS.length]})` }"
+        >
+          <span class="num" aria-hidden="true">{{ i + 1 }}</span>
+          <span>
+            <strong>{{ $t(`about.why.${d}.title`) }}</strong>
+            <span class="diff-text">{{ $t(`about.why.${d}.text`) }}</span>
+          </span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="frugal" aria-labelledby="about-frugal">
+      <h2 id="about-frugal" class="title is-5">{{ $t('about.frugal.title') }}</h2>
+      <p class="subtitle is-6">{{ $t('about.frugal.intro') }}</p>
+      <dl class="stats">
+        <div class="stat">
+          <dt>{{ $t('about.frugal.energyLabel') }}</dt>
+          <dd>{{ $t('about.frugal.energyValue') }}</dd>
+        </div>
+        <div class="stat">
+          <dt>{{ $t('about.frugal.carbonLabel') }}</dt>
+          <dd>{{ $t('about.frugal.carbonValue') }}</dd>
+        </div>
+      </dl>
+      <p class="note">
+        {{ $t('about.frugal.source') }}
+        <a href="https://ecologits.ai/" target="_blank" rel="noopener noreferrer">EcoLogits</a>.
+      </p>
+    </section>
+
+    <section aria-labelledby="about-access">
+      <h2 id="about-access" class="title is-5">{{ $t('about.access.title') }}</h2>
+      <ul class="access">
+        <li v-for="a in ACCESS" :key="a">
+          <strong>{{ $t(`about.access.${a}.title`) }}</strong>
+          <span>{{ $t(`about.access.${a}.text`) }}</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="partners" aria-labelledby="about-partners">
+      <h2 id="about-partners" class="title is-5">{{ $t('about.partners.title') }}</h2>
+      <div class="logos">
+        <img alt="Learning Planet Institute" src="@/assets/lpi_logo.png" />
+        <img alt="Fondation UVED" src="@/assets/uved.png" />
+        <img alt="CY Cergy Paris Université" src="@/assets/cy_logo.png" />
+        <img alt="France 2030" src="@/assets/france2030.png" />
       </div>
-    </div>
-    <div class="section mt-6">
-      <div class="is-flex is-fullwidth is-justify-content-space-evenly">
-        <div class="description">
-          <p class="subtitle is-size-6-mobile has-text-weight-bold mb-2">
-            {{ $t('landing.horizontal.section_one.title') }}
-          </p>
-          <p class="subtitle is-size-6 pb-6">
-            {{ $t('landing.horizontal.section_one.content') }}
-          </p>
-        </div>
-      </div>
-    </div>
-    <div class="section">
-      <div class="is-flex is-fullwidth is-justify-content-space-evenly">
-        <div class="description">
-          <p class="subtitle is-size-6-mobile has-text-weight-bold mb-2">
-            {{ $t('landing.horizontal.section_two.title') }}
-          </p>
-          <p class="subtitle is-size-6 is-size-6-mobile pb-6">
-            {{ $t('landing.horizontal.section_two.content') }}
-          </p>
-        </div>
-      </div>
-    </div>
-    <div class="section">
-      <div class="is-flex is-fullwidth is-justify-content-space-evenly">
-        <div class="description">
-          <p class="subtitle is-size-6-mobile has-text-weight-bold mb-2">
-            {{ $t('landing.horizontal.section_three.title') }}
-          </p>
-          <p class="subtitle is-size-6 pb-6">
-            {{ $t('landing.horizontal.section_three.content') }}
-          </p>
-        </div>
-      </div>
-    </div>
-    <div class="section px-6 pb-6">
-      <div class="bottom-section">
-        <div>
-          <p class="subtitle is-size-6-mobile has-text-weight-bold">
-            {{ $t('landing.vertical.section_one.title') }}
-          </p>
-          <p class="subtitle is-size-6-mobile">{{ $t('landing.vertical.section_one.content') }}</p>
-        </div>
-        <div>
-          <p class="subtitle is-size-6-mobile has-text-weight-bold">
-            {{ $t('landing.vertical.section_two.title') }}
-          </p>
-          <p class="subtitle is-size-6-mobile">{{ $t('landing.vertical.section_two.content') }}</p>
-        </div>
-        <div>
-          <p class="subtitle is-size-6-mobile has-text-weight-bold">
-            {{ $t('landing.vertical.section_three.title') }}
-          </p>
-          <p class="subtitle is-size-6-mobile">
-            {{ $t('landing.vertical.section_three.content') }}
-          </p>
-        </div>
-      </div>
-    </div>
+      <p class="note">
+        {{ $t('about.partners.text') }}
+        <a
+          href="https://doi.org/10.67599/ANR-17-NCUN-0116"
+          target="_blank"
+          rel="noopener noreferrer"
+          >ANR-17-NCUN-0116</a
+        >).
+      </p>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.sources-table th {
-  text-align: left;
-  padding-left: 0;
+.about-page {
+  max-width: 60rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
 }
 
-.sources-table td {
-  padding-left: 0;
-  padding-right: 0;
+.kicker {
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-dark);
 }
 
-.sources-table .qty-sources {
-  text-align: right;
+.hero-block {
+  padding: 2rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary-lighter), var(--neutral-0) 70%);
+  border: 1px solid var(--primary-light);
 }
 
-.sources-table tfoot th {
-  padding-top: 1rem;
-  border-top: 1px solid black;
-  padding-left: 0;
-  padding-right: 0;
-  text-align: right;
+.hero-block .subtitle {
+  max-width: 44rem;
+  color: var(--neutral-80);
 }
 
-.sources-table {
-  width: 90%;
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.5rem;
 }
 
-.wrapper {
-  width: 100%;
+.stat {
+  flex: 1 1 10rem;
+  display: flex;
+  /* value first visually, label first for screen readers (dt before dd); top-aligned */
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: var(--neutral-0);
+  border: 1px solid var(--neutral-20);
 }
 
-.presentation {
-  width: 60%;
-  height: 100%;
-  margin: auto;
+.stat dd {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--primary-dark);
 }
 
-.partnership {
-  width: 90%;
-  margin: auto;
-  text-align: left;
+.stat dt {
+  font-size: 0.85rem;
+  color: var(--neutral-70);
 }
 
-/* the logos get the full width (the old 45% box made them spill out to the right) and scale with
-   the screen: one row on wide screens, centered rows when they wrap */
+.grid-2,
+.grid-3 {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* same card as the learn hub (LearnModuleCard) */
+.tool-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--neutral-20);
+  border-radius: 12px;
+  background: var(--neutral-0);
+  color: inherit;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.tool-card:hover,
+.tool-card:focus-visible {
+  border-color: var(--c);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}
+
+.icon-bubble {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 15%, var(--neutral-0));
+  color: var(--c);
+}
+
+.icon-bubble :deep(svg) {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.tool-name,
+.differentiators strong {
+  display: block;
+}
+
+.tool-text,
+.diff-text {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--neutral-70);
+}
+
+.note {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--neutral-70);
+}
+
+/* the same colored top edge as the numbered cards of the learn modules */
+.criterion {
+  padding: 1.25rem;
+  border-radius: 12px;
+  border-top: 4px solid var(--c);
+  background: color-mix(in srgb, var(--c) 6%, var(--neutral-0));
+}
+
+.criterion p {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--neutral-80);
+}
+
+.sources {
+  margin-top: 1.25rem;
+  border: 1px solid var(--neutral-20);
+  border-radius: 12px;
+  padding: 0.75rem 1.25rem;
+}
+
+.sources summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--primary-dark);
+}
+
+.sources .table-container {
+  margin-top: 1rem;
+}
+
+.sources .url {
+  word-break: break-all;
+}
+
+.differentiators {
+  list-style: none;
+  margin-left: 0;
+}
+
+.differentiators li {
+  display: flex;
+  gap: 0.85rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--neutral-20);
+  border-radius: 12px;
+}
+
+.num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+  font-weight: 700;
+}
+
+.frugal {
+  padding: 2rem;
+  border-radius: 16px;
+  background: var(--primary-lighter);
+}
+
+.access {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.access li {
+  display: flex;
+  flex-direction: column;
+  padding-left: 1rem;
+  border-left: 3px solid var(--primary);
+}
+
+.access span {
+  color: var(--neutral-70);
+  font-size: 0.9rem;
+}
+
 .logos {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: clamp(1rem, 4vw, 3.5rem);
+  gap: clamp(1rem, 4vw, 3rem);
+  margin-top: 1.25rem;
 }
 
-.partner-logo {
-  height: clamp(2.5rem, 6vw, 5rem);
+.logos img {
+  height: clamp(2.5rem, 5vw, 4rem);
   width: auto;
   max-width: 40%;
   object-fit: contain;
 }
 
-.partnership .subtitle {
-  max-width: 40rem;
-  margin-inline: auto;
-}
-
-/* too narrow for one row: an invisible full-width break after the second logo gives 2 + 2 rows,
-   each centred at the logos' own width, rather than three logos and an orphan */
-@media (max-width: 400px) {
-  .logos {
-    row-gap: 0.5rem;
-  }
-
-  .logos::after {
-    content: '';
-    flex-basis: 100%;
-    order: 1;
-  }
-
-  .partner-logo:nth-child(n + 3) {
-    order: 2;
-  }
-}
-
-.product-description {
-  width: 60%;
-  margin: auto;
-  text-align: left;
-}
-
-.section {
-  width: 100%;
-  margin: auto;
-}
-
-.description {
-  width: 40%;
-  border-bottom: 1px solid #e0e0e0;
-}
-
-.call-to-action {
-  height: 60%;
-}
-
-.is-local-size-1 {
-  font-size: 4rem;
-}
-
-.bottom-section {
-  display: flex;
-  margin-inline: 3rem;
-  gap: 3rem;
-}
-
 @media (max-width: 767px) {
-  .presentation {
-    width: 90%;
+  .about-page {
+    gap: 2.5rem;
   }
 
-  .product-description {
-    width: 90%;
-    text-align: left;
+  .hero-block,
+  .frugal {
+    padding: 1.25rem;
   }
 
-  .section.mt-6 {
-    --bulma-section-padding: 1.5rem;
-    margin-top: 1rem !important;
-  }
-
-  .section {
-    --bulma-section-padding: 1.5rem;
-  }
-
-  .px-6 {
-    padding-left: 1.5rem !important;
-    padding-right: 1.5rem !important;
-  }
-
-  .description {
-    width: 100%;
-  }
-
-  .bottom-section {
-    display: flex;
-    flex-direction: column;
-    margin-inline: 0rem;
-    gap: 2rem;
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: 1fr;
   }
 }
 </style>

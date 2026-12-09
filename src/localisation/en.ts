@@ -244,57 +244,109 @@ export const en = {
     en: 'English'
   },
   languages: 'Languages',
-  landing: {
-    sourceNameTitle: 'Resource name',
-    sourceUrlTitle: 'Resource link',
-    sourceNumberTitle: 'Number of documents',
-    sourcesTitle: 'About our resources',
-    sourcesDescription_1:
-      'WeLearn provides access to a curated collection of open, reliable, and high-quality resources related to the Sustainable Development Goals (SDGs). These resources were identified through a large-scale analysis of more than 16 million online documents.',
-    sourcesDescription_2:
-      'All resources on the platform meet three core selection criteria:\nopenness, through the use of open-access documents;\nreliability, by drawing on recognized and trusted collections; and\nrelevance, ensured by a classification model that only retains content explicitly linked to one of the 17 SDGs.',
-    sourcesDescription_3: 'The table below shows how documents are distributed by source.',
-
-    slogan: 'Sustainability education made easy',
-    description: 'Explore resources, learn, and use AI to bring sustainability into your courses.',
-    aboutTitle: 'About WeLearn',
-    aboutDescription:
-      'WeLearn is an AI-powered platform that helps educators bring sustainability into their teaching. It draws on a curated collection of open, reliable resources linked to the Sustainable Development Goals (SDGs) and uses them to power practical teaching tools: search, a Q&A assistant, syllabus design, and micro-learning.',
-    partnership:
-      'WeLearn is developed by the Learning Planet Institute as part of the TEDS project (“Ecological Transition for Sustainable Development”), jointly led with the UVED Foundation and CY Cergy Paris University. TEDS is funded by the French National Research Agency under France 2030 and the “New University Curricula” call for projects (ref. ANR-17-NCUN-0016).',
-    horizontal: {
-      section_one: {
-        title: 'Curated knowledge on sustainability',
-        content:
-          'WeLearn features open, reliable content on the Sustainable Development Goals (SDGs), carefully selected from trusted sources.'
+  about: {
+    kicker: 'About',
+    title: 'Sustainability education made easy',
+    intro:
+      'Developed by the Learning Planet Institute, WeLearn is an AI-powered learning platform built for education on the Sustainable Development Goals (SDGs). It helps higher education teachers bring sustainability into their own discipline.',
+    stats: {
+      documents: { value: '≈ 2M', label: 'SDG-related documents' },
+      analysed: { value: '25M+', label: 'online documents analysed' },
+      sdgs: { value: '17', label: 'Sustainable Development Goals covered' }
+    },
+    tools: {
+      title: 'What you can do with WeLearn',
+      intro: 'Four teaching tools, all powered by a curated selection of quality resources.',
+      search: {
+        title: 'Semantic search',
+        text: 'Find quality resources on sustainability from any piece of text.'
       },
-      section_two: {
-        title: 'Find what matters, fast',
-        content:
-          'Explore sustainability topics and quickly find the right resources with WeLearn’s semantic search engine.'
+      chat: {
+        title: 'Conversational assistant',
+        text: 'Ask questions and get answers backed by reliable resources.'
       },
-      section_three: {
-        title: 'Sourced answers, tailored to you',
-        content:
-          'Chat with the WeLearn virtual assistant to get precise, referenced answers adapted to your context.'
+      tutor: {
+        title: 'Syllabus design',
+        text: 'Turn a document or a set of resources into a first syllabus outline.'
+      },
+      learn: {
+        title: 'Micro-training',
+        text: 'Learn in a few minutes how your discipline connects to the SDGs.'
+      },
+      audience:
+        'WeLearn is built first for higher education teachers, instructional designers and programme leads. Teachers can also hand it to their students, for example to find reliable resources on an SDG topic.'
+    },
+    resources: {
+      title: 'Carefully selected resources',
+      intro:
+        'WeLearn’s resources were identified through a large-scale analysis of more than 25 million online documents, using three criteria.',
+      open: { title: 'Openness', text: 'Open-access resources only.' },
+      reliable: {
+        title: 'Reliability',
+        text: 'Scientific publications, science outreach articles, institutional reports and teaching content.'
+      },
+      relevant: {
+        title: 'Relevance',
+        text: 'A dedicated classifier keeps only resources linked to the SDGs.'
+      },
+      sourcesToggle: 'See how the {total} documents are spread across sources',
+      sourceName: 'Source',
+      sourceUrl: 'Link',
+      sourceCount: 'Documents',
+      total: 'Total'
+    },
+    why: {
+      title: 'What makes WeLearn different',
+      intro: 'Compared with a general-purpose AI assistant:',
+      grounded: {
+        title: 'Grounded in science',
+        text: 'Resources selected for their reliability, refreshed as often as once an hour.'
+      },
+      sdg: {
+        title: 'Focused on the SDGs',
+        text: 'Every resource imported into WeLearn is linked to the SDGs.'
+      },
+      teaching: {
+        title: 'Built for teaching',
+        text: 'Tools designed for teachers: syllabus design and micro-training.'
+      },
+      open: {
+        title: 'Open',
+        text: 'Open-source code, open-access resources and open scientific publications.'
+      },
+      frugal: {
+        title: 'Frugal',
+        text: 'Whenever possible, targeted AI tools that use less energy than a large language model.'
+      },
+      sovereign: {
+        title: 'Sovereign and ethical',
+        text: 'Sovereign hosting (SecNumCloud), an open-weight Mistral model and no ad profiling.'
       }
     },
-    vertical: {
-      section_one: {
-        title: 'Supporting sustainability with AI',
-        content:
-          'We place sustainability at the heart of our mission, using technology to support a responsible future.'
+    frugal: {
+      title: 'A controlled environmental impact',
+      intro:
+        'WeLearn only uses generative AI when it is needed, with open models sized to our needs. For an average-length conversation with the assistant, the impact is much lower than that of mainstream conversational agents.',
+      energyValue: '1.66 Wh',
+      energyLabel: 'of electricity per conversation',
+      carbonValue: '0.0998 gCO₂e',
+      carbonLabel: 'carbon footprint per conversation',
+      source: 'Estimates based on the work of'
+    },
+    access: {
+      title: 'Who can use WeLearn?',
+      universities: {
+        title: 'French universities and higher education institutions',
+        text: 'Unlimited access.'
       },
-      section_two: {
-        title: 'Simplifying sustainability education',
-        content:
-          'We are dedicated to empowering educators worldwide to learn and teach about sustainability.'
-      },
-      section_three: {
-        title: 'Upholding responsible AI principles',
-        content:
-          'We are committed to a transparent and eco-conscious use of artificial intelligence.'
+      others: {
+        title: 'Other accounts (personal or non-university)',
+        text: 'Restricted, time-limited access on an experimental basis. This access may be revoked at any time.'
       }
+    },
+    partners: {
+      title: 'Our partners',
+      text: 'WeLearn is developed by the Learning Planet Institute as part of the TEDS project (“Ecological Transition for Sustainable Development”), run with the UVED Foundation and CY Cergy Paris University. It received State funding managed by the French National Research Agency under France 2030 (ref.'
     }
   },
   moreDocuments: 'Explore more documents',

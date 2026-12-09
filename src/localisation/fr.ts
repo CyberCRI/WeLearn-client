@@ -249,57 +249,110 @@ export const fr = {
     en: 'Anglais'
   },
   languages: 'Langues',
-  landing: {
-    sourceNameTitle: 'Nom de la ressource',
-    sourceUrlTitle: 'Lien vers la ressource',
-    sourceNumberTitle: 'Nombre de documents',
-    sourcesTitle: 'À propos de nos ressources',
-    sourcesDescription_1:
-      'WeLearn donne accès à un ensemble de ressources ouvertes, fiables et de haute qualité, en lien avec les Objectifs de développement durable (ODD). Ces ressources ont été identifiées grâce à l’analyse à grande échelle de plus de 16 millions de documents en ligne.',
-    sourcesDescription_2:
-      'L’ensemble des ressources proposées sur la plateforme répond à trois critères de sélection fondamentaux :\nl’ouverture, grâce à l’utilisation de documents en libre accès ;\nla fiabilité, en s’appuyant sur des collections reconnues ;\nla pertinence, garantie par un modèle de classification qui ne retient que les contenus explicitement associés à l’un des 17 ODD.',
-    sourcesDescription_3: 'Le tableau ci-dessous présente la répartition des documents par source.',
-    slogan: 'L’éducation à la durabilité, facilitée',
-    description:
-      'Explorez des ressources, apprenez et intégrez la durabilité dans vos cours grâce à l’IA.',
-    aboutTitle: 'À propos de WeLearn',
-    aboutDescription:
-      'WeLearn est une plateforme qui s’appuie sur l’intelligence artificielle pour aider les enseignant·es à intégrer la durabilité dans leurs cours. Elle repose sur une sélection de ressources ouvertes et fiables liées aux Objectifs de développement durable (ODD), qui alimentent des outils pédagogiques concrets : recherche, assistant questions-réponses, conception de syllabus et micro-learning.',
-    partnership:
-      'WeLearn est développé par le Learning Planet Institute dans le cadre du projet TEDS (« Transition écologique pour un développement soutenable »), porté conjointement avec la Fondation UVED et CY Cergy Paris Université. TEDS est financé par l’Agence nationale de la recherche au titre de France 2030 et de l’appel à projets\u00a0« Nouveaux cursus à l’université » (référence ANR-17-NCUN-0016).',
-    horizontal: {
-      section_one: {
-        title: 'Une sélection de savoirs sur la durabilité',
-        content:
-          'WeLearn propose des contenus ouverts et fiables sur les Objectifs de développement durable (ODD), sélectionnés avec soin parmi des sources reconnues.'
+  about: {
+    kicker: 'À propos',
+    title: 'L’éducation à la durabilité, facilitée',
+    intro:
+      'Développée par le Learning Planet Institute, WeLearn est une plateforme d’apprentissage propulsée par l’IA et conçue pour l’éducation aux Objectifs de développement durable (ODD). Elle aide les enseignant·es du supérieur à intégrer la durabilité dans leur cours disciplinaire.',
+    stats: {
+      documents: { value: '≈ 2 M', label: 'documents liés aux ODD' },
+      analysed: { value: '25 M+', label: 'documents en ligne analysés' },
+      sdgs: { value: '17', label: 'Objectifs de développement durable couverts' }
+    },
+    tools: {
+      title: 'Ce que vous pouvez faire avec WeLearn',
+      intro:
+        'Quatre outils pédagogiques, tous alimentés par une sélection de ressources de qualité.',
+      search: {
+        title: 'Recherche sémantique',
+        text: 'Trouvez des ressources de qualité sur la durabilité à partir de n’importe quel texte.'
       },
-      section_two: {
-        title: 'Trouver ce qui compte, rapidement',
-        content:
-          'Explorez les sujets liés à la durabilité et trouvez rapidement les bonnes ressources grâce au moteur de recherche sémantique de WeLearn.'
+      chat: {
+        title: 'Assistant conversationnel',
+        text: 'Posez vos questions et obtenez des réponses étayées par des ressources fiables.'
       },
-      section_three: {
-        title: 'Des réponses sourcées et personnalisées',
-        content:
-          'Échangez avec l’assistant virtuel de WeLearn pour obtenir des réponses précises et référencées, adaptées à votre contexte.'
+      tutor: {
+        title: 'Conception de syllabus',
+        text: 'Transformez un document ou un ensemble de ressources en une première trame de syllabus.'
+      },
+      learn: {
+        title: 'Micro-formation',
+        text: 'Formez-vous en quelques minutes en reliant votre discipline aux ODD.'
+      },
+      audience:
+        'WeLearn s’adresse d’abord aux enseignant·es du supérieur, aux ingénieur·es pédagogiques et aux responsables de formation. Les enseignant·es peuvent aussi le proposer à leurs étudiant·es, par exemple pour trouver des ressources fiables sur un sujet lié aux ODD.'
+    },
+    resources: {
+      title: 'Des ressources choisies avec soin',
+      intro:
+        'Les ressources de WeLearn ont été identifiées grâce à l’analyse à grande échelle de plus de 25 millions de documents en ligne, selon trois critères.',
+      open: { title: 'Ouverture', text: 'Uniquement des ressources en accès libre.' },
+      reliable: {
+        title: 'Fiabilité',
+        text: 'Publications scientifiques, vulgarisation scientifique, rapports institutionnels et contenus pédagogiques.'
+      },
+      relevant: {
+        title: 'Pertinence',
+        text: 'Un classifieur dédié ne garde que les ressources liées aux ODD.'
+      },
+      sourcesToggle: 'Voir la répartition des {total} documents par source',
+      sourceName: 'Source',
+      sourceUrl: 'Lien',
+      sourceCount: 'Documents',
+      total: 'Total'
+    },
+    why: {
+      title: 'Ce qui distingue WeLearn',
+      intro: 'Par rapport à un assistant d’IA généraliste :',
+      grounded: {
+        title: 'Un ancrage scientifique',
+        text: 'Des ressources sélectionnées pour leur fiabilité, rafraîchies jusqu’à une fois par heure.'
+      },
+      sdg: {
+        title: 'Une spécialisation ODD',
+        text: 'Toutes les ressources importées dans WeLearn ont un lien avec les ODD.'
+      },
+      teaching: {
+        title: 'Une spécialisation pédagogique',
+        text: 'Des outils pensés pour les enseignant·es : conception de syllabus, micro-formation.'
+      },
+      open: {
+        title: 'L’ouverture',
+        text: 'Un code open source, des ressources en accès libre et des publications scientifiques ouvertes.'
+      },
+      frugal: {
+        title: 'La sobriété',
+        text: 'Des outils d’IA ciblés, moins gourmands qu’un grand modèle de langage, dès que c’est possible.'
+      },
+      sovereign: {
+        title: 'La souveraineté et l’éthique',
+        text: 'Un hébergement souverain (SecNumCloud), un modèle à poids ouverts de Mistral et aucun profilage publicitaire.'
       }
     },
-    vertical: {
-      section_one: {
-        title: 'Soutenir la durabilité avec l’IA',
-        content:
-          'Nous plaçons la durabilité au cœur de notre mission et utilisons la technologie pour soutenir un avenir responsable.'
+    frugal: {
+      title: 'Un impact environnemental maîtrisé',
+      intro:
+        'WeLearn n’utilise l’IA générative que lorsque c’est nécessaire, avec des modèles ouverts dont la taille est adaptée à nos besoins. Pour une conversation de longueur moyenne avec l’assistant, l’impact est nettement plus faible que celui des agents conversationnels classiques.',
+      energyValue: '1,66 Wh',
+      energyLabel: 'd’électricité par conversation',
+      carbonValue: '0,0998 gCO₂e',
+      carbonLabel: 'd’empreinte carbone par conversation',
+      source: 'Estimations fondées sur les travaux du projet'
+    },
+    access: {
+      title: 'Qui peut utiliser WeLearn ?',
+      universities: {
+        title: 'Universités et établissements du supérieur français',
+        text: 'Accès illimité.'
       },
-      section_two: {
-        title: 'Simplifier l’éducation à la durabilité',
-        content:
-          'Nous nous engageons à donner aux enseignant·es du monde entier les moyens d’apprendre et d’enseigner la durabilité.'
-      },
-      section_three: {
-        title: 'Respecter les principes d’une IA responsable',
-        content:
-          'Nous nous engageons pour une utilisation de l’intelligence artificielle transparente et respectueuse de l’environnement.'
+      others: {
+        title: 'Autres comptes (personnels ou non universitaires)',
+        text: 'Accès restreint et limité dans le temps, à titre expérimental. Cet accès peut être révoqué à tout moment.'
       }
+    },
+    partners: {
+      title: 'Nos partenaires',
+      text: 'WeLearn est développé par le Learning Planet Institute dans le cadre du projet TEDS (« Transition écologique pour un développement soutenable »), porté avec la Fondation UVED et CY Cergy Paris Université. Il a bénéficié d’une aide de l’État gérée par l’Agence nationale de la recherche au titre de France 2030 (référence'
     }
   },
   moreDocuments: 'Explorer d’autres ressources',
