@@ -8,6 +8,8 @@ import { track } from '@/utils/analytics';
 import type { ChatThread } from '@/types';
 
 vi.mock('@/utils/analytics', () => ({ track: vi.fn() }));
+// the boot's user_and_session never runs here: the list doesn't wait for it
+vi.mock('@/utils/auth', () => ({ whenSessionReady: () => Promise.resolve() }));
 vi.mock('@/utils/fetch', () => ({
   baseGetAxios: vi.fn(),
   deleteChatThread: vi.fn(),

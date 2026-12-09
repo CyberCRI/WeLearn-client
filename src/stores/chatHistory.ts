@@ -3,6 +3,7 @@ import { computed, ref, type Ref } from 'vue';
 import type { ChatThread } from '@/types';
 import { deleteAllChatThreads, deleteChatThread, getChatThreads } from '@/utils/fetch';
 import { isThreadNotFound, retryOnceIfRateLimited } from '@/utils/apiErrors';
+import { whenSessionReady } from '@/utils/auth';
 import { parseApiDate } from '@/utils/time';
 
 // the api keeps the first question as the title, on one line and cut to this length
@@ -34,6 +35,9 @@ export const useChatHistoryStore = defineStore('chatHistory', () => {
     isLoading.value = true;
     hasLoadError.value = false;
     try {
+      // the api lists the chats of the session's user: right after a login, the stored session
+      // is the guest's until the boot's user_and_session answers
+      await whenSessionReady();
       // the list loads with the rest of the boot, which a login pushes over the api's rate limit
       const response = await retryOnceIfRateLimited(getChatThreads);
       threadsList.value = response.threads;

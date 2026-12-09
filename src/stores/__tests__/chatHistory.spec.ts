@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { CHAT_TITLE_MAX_LENGTH, toChatTitle, useChatHistoryStore } from '../chatHistory';
 import { deleteAllChatThreads, deleteChatThread, getChatThreads } from '@/utils/fetch';
+import { whenSessionReady } from '@/utils/auth';
 import type { ChatThread } from '@/types';
 
 vi.mock('@/utils/fetch', () => ({
@@ -9,6 +10,8 @@ vi.mock('@/utils/fetch', () => ({
   deleteChatThread: vi.fn(),
   getChatThreads: vi.fn()
 }));
+
+vi.mock('@/utils/auth', () => ({ whenSessionReady: vi.fn() }));
 
 const thread = (id: string, updatedAt: string, title: string | null = id): ChatThread => ({
   thread_id: id,
@@ -45,6 +48,7 @@ describe('toChatTitle', () => {
 describe('chat history store', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
+    vi.mocked(whenSessionReady).mockResolvedValue();
   });
 
   afterEach(() => {
@@ -89,6 +93,27 @@ describe('chat history store', () => {
       expect(getChatThreads).toHaveBeenCalledOnce();
       expect(store.hasLoadError).toBe(true);
       expect(store.isLoading).toBe(false);
+    });
+
+    // the api finds the user from the session: before the boot's user_and_session, a guest who
+    // just logged in would get their guest chats
+    it('waits for the session before asking the list', async () => {
+      let sessionReady!: () => void;
+      vi.mocked(whenSessionReady).mockReturnValue(
+        new Promise((resolve) => (sessionReady = resolve))
+      );
+      vi.mocked(getChatThreads).mockResolvedValue({ threads: [OLDER] });
+      const store = useChatHistoryStore();
+
+      const loading = store.fetchThreads();
+      await Promise.resolve();
+      expect(getChatThreads).not.toHaveBeenCalled();
+      expect(store.isLoading).toBe(true);
+
+      sessionReady();
+      await loading;
+      expect(getChatThreads).toHaveBeenCalledOnce();
+      expect(store.threads.map(({ thread_id }) => thread_id)).toEqual(['older']);
     });
 
     // the api ingress's 429 after a login has no cors header: axios throws without a response
