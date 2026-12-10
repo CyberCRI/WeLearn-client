@@ -404,6 +404,12 @@ export const en = {
   },
 
   sources: 'Sources',
+  citation: {
+    openSource: 'Open the source',
+    close: 'Close',
+    notCited: 'Not cited',
+    noneCited: 'No sources were cited in this answer.'
+  },
   sourcesList: {
     fetching: 'Searching across {docs_nb} documents...',
     formulatingAnswer: 'Preparing your answer...',

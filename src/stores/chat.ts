@@ -50,6 +50,21 @@ export const useChatStore = defineStore('chat', () => {
   const chatMessagesList: Ref<ChatMessage[]> = ref(getFromStorage('chat') || []);
   const questionQueues: Ref<string[] | null> = ref(getFromStorage('questionQueues'));
   const sourcesList: Ref<Document[] | []> = ref(getFromStorage('chatSources') || []);
+  // every document returned in this conversation, by URL: the citation chips of earlier answers
+  // keep their source details when a later turn returns other documents
+  const sourcesByUrl: Ref<Record<string, Document>> = ref(getFromStorage('chatSourcesByUrl') || {});
+  const rememberSources = (docs: Document[]) => {
+    for (const doc of docs) {
+      const url = doc?.payload?.document_url;
+      if (url) sourcesByUrl.value[url] = doc;
+    }
+    saveToStorage('chatSourcesByUrl', sourcesByUrl.value);
+  };
+  // the history endpoint returns no documents: keep the last stored list resolvable too
+  for (const doc of sourcesList.value) {
+    const url = doc?.payload?.document_url;
+    if (url && !sourcesByUrl.value[url]) sourcesByUrl.value[url] = doc;
+  }
   const reformulatedQuery: Ref<string | null> = ref(getFromStorage('reformulatedQuery'));
   const storedThreadId: Ref<string | null> = ref(localStorage.getItem('chatThreadId'));
   const storedMessageId: Ref<string | null> = ref(localStorage.getItem('chatMessageId'));
@@ -411,6 +426,7 @@ export const useChatStore = defineStore('chat', () => {
       if (docs) {
         sourcesList.value = docs;
         saveToStorage('chatSources', docs);
+        rememberSources(docs);
         if (docs.length > 0) {
           chatStatus.value = CHAT_STATUS.SEARCHED;
         }
@@ -592,10 +608,12 @@ export const useChatStore = defineStore('chat', () => {
   function clearConversation() {
     chatMessagesList.value = [];
     sourcesList.value = [];
+    sourcesByUrl.value = {};
     reformulatedQuery.value = null;
     forgetThread();
     clearFromStorage('chat');
     clearFromStorage('chatSources');
+    clearFromStorage('chatSourcesByUrl');
     clearFromStorage('reformulatedQuery');
   }
 
@@ -702,6 +720,7 @@ export const useChatStore = defineStore('chat', () => {
     chatMessagesList,
     questionQueues,
     sourcesList,
+    sourcesByUrl,
     reformulatedQuery,
     onSendMessage,
     clearInput,

@@ -412,6 +412,12 @@ export const fr = {
   },
 
   sources: 'Sources',
+  citation: {
+    openSource: 'Ouvrir la source',
+    close: 'Fermer',
+    notCited: 'Non cité',
+    noneCited: 'Aucune source n’a été citée dans cette réponse.'
+  },
   sourcesList: {
     fetching: 'Recherche parmi {docs_nb} documents...',
     formulatingAnswer: 'Préparation de votre réponse...',

@@ -29,7 +29,14 @@ const props = defineProps<{
   // export: when a list is split in two (chat: top 7 + "more"), the first part exports the whole list and the second hides its button
   hideExport?: boolean;
   exportList?: Document[];
+  // chat: URLs cited by the answers; the other documents are shown as retrieved but not cited
+  citedUrls?: string[];
+  // chat: the citation number of each entry in the answer (shown instead of the list position)
+  numbers?: number[];
 }>();
+
+const isUncited = (doc: Document) =>
+  !!props.citedUrls && !props.citedUrls.includes(doc.payload.document_url);
 
 const Cards = {
   default: Card,
@@ -80,7 +87,10 @@ const ChosenCard = Cards[props.cardType || 'default'];
         :hideRefIndicator="hideRefIndicator"
         v-for="(doc, index) in sourcesList"
         :key="doc.id ?? doc.payload.document_id"
-        :number="!hideNumber ? index + 1 : undefined"
+        :data-source-url="doc.payload.document_url"
+        :class="{ 'is-uncited': isUncited(doc) }"
+        :data-uncited-label="isUncited(doc) ? $t('citation.notCited') : undefined"
+        :number="!hideNumber ? (numbers?.[index] ?? index + 1) : undefined"
         :title="doc.payload.document_title"
         :description="doc.payload.document_desc"
         :url="doc.payload.document_url"
@@ -137,6 +147,33 @@ const ChosenCard = Cards[props.cardType || 'default'];
   position: relative;
   height: auto;
   padding: 0.5rem 0.5rem;
+}
+
+/* the source a citation number in the answer points to (set briefly by the chat bubble) */
+.sources-list :deep([data-source-url].is-cited) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+  background-color: var(--neutral-10);
+  transition: background-color 0.3s;
+}
+
+/* retrieved by the search but cited by no answer: kept (and exported), visibly secondary */
+.sources-list :deep([data-source-url].is-uncited) {
+  position: relative;
+  opacity: 0.55;
+}
+.sources-list :deep([data-source-url].is-uncited)::after {
+  content: attr(data-uncited-label);
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--neutral-20);
+  background: var(--neutral-10);
+  color: var(--neutral-70);
+  font-size: 0.68rem;
 }
 
 .sources-list__actions {

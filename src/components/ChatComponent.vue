@@ -69,6 +69,7 @@ const clearChat = () => {
             :isUSer="role === 'user'"
             :isLast="index === store.chatMessagesList.length - 1"
             :shouldDisable="computedStatus !== CHAT_STATUS.DONE"
+            :sources="store.sourcesByUrl"
           />
         </div>
         <ChatError v-if="store.hasChatAnswerError" />
