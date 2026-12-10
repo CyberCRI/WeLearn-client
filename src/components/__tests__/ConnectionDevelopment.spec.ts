@@ -43,7 +43,8 @@ describe('ConnectionDevelopment', () => {
     expect(text(wrapper, 'placement-part')).toBe('GDP');
     expect(text(wrapper, 'change-text')).toBe('Add the ecological footprint next to GDP.');
     expect(text(wrapper, 'change-why')).toBe('GDP ignores the environment.');
-    expect(exists(wrapper, 'support-strong')).toBe(true);
+    expect(text(wrapper, 'support-strong')).toBe('tutor.additions.change.evidence.strong');
+    expect(exists(wrapper, 'change-support')).toBe(true);
     // no notes, nothing folded for them
     expect(exists(wrapper, 'pedagogical-notes')).toBe(false);
   });
@@ -55,7 +56,13 @@ describe('ConnectionDevelopment', () => {
     await wrapper.find('[data-testid="accept-change"]').trigger('click');
     expect(development().decision).toBe('accepted');
     expect(exists(wrapper, 'change-accepted')).toBe(true);
+    // decided: only the change and the decision stay
+    for (const id of ['support-strong', 'change-why', 'change-support']) {
+      expect(exists(wrapper, id)).toBe(false);
+    }
+    expect(text(wrapper, 'reconsider')).toBe('tutor.additions.change.reconsider');
     await wrapper.find('[data-testid="reconsider"]').trigger('click');
+    expect(exists(wrapper, 'change-why')).toBe(true);
     expect(development().decision).toBe('pending');
 
     await wrapper.find('[data-testid="edit-change"]').trigger('click');

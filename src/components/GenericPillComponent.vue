@@ -1,10 +1,11 @@
 <script setup lang="ts">
-defineProps<{ content: string }>();
+// a tone colours a status (the syllabus path); isFull keeps a status's whole text
+defineProps<{ content: string; tone?: 'primary' | 'warning'; isFull?: boolean }>();
 </script>
 
 <template>
-  <div class="pill">
-    {{ content.length > 20 ? content.slice(0, 17) + '...' : content }}
+  <div class="pill" :class="tone && `is-${tone}`">
+    {{ !isFull && content.length > 20 ? content.slice(0, 17) + '...' : content }}
     <slot name="actions"> </slot>
   </div>
 </template>
@@ -24,5 +25,21 @@ defineProps<{ content: string }>();
   font-weight: 500;
   line-height: 1;
   cursor: default;
+}
+
+.pill.is-primary,
+.pill.is-warning {
+  padding-right: 0.625rem;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.pill.is-primary {
+  background-color: var(--primary-lighter);
+  color: var(--primary-dark);
+}
+
+.pill.is-warning {
+  background-color: var(--lpi-yellow-lighter);
 }
 </style>

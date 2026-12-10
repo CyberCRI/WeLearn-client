@@ -551,31 +551,35 @@ export const fr = {
     },
     draft: {
       save: 'Enregistrer le brouillon',
-      savedAt: 'Brouillon enregistré sur cet appareil à {time}',
-      what: 'Que contient le brouillon ?',
+      savedAt: 'Brouillon enregistré à {time}',
+      saving: 'Enregistrement du brouillon…',
+      notSaved: 'Non enregistré',
       explain:
-        'Votre cours tel que vérifié, le texte lu dans votre syllabus (nécessaire au document Word complet), les liens avec la durabilité et les modifications acceptées, avec votre formulation et leurs emplacements. Il reste dans ce navigateur, sur cet appareil, et n’est envoyé ni à WeLearn ni à personne ; le fichier importé lui-même n’est pas conservé. Il est supprimé quand vous vous déconnectez, et au bout de 30 jours. Il remplace tout brouillon gardé auparavant. Vous pouvez le supprimer à tout moment.',
-      keptNote: 'Votre travail est gardé comme brouillon dans ce navigateur, sur cet appareil.',
-      foundTitle: 'Brouillon gardé sur cet appareil :',
+        'Le brouillon garde votre cours vérifié, le texte de votre syllabus, vos liens et vos modifications acceptées. Il reste dans ce navigateur et n’est envoyé à personne. Le fichier importé n’est pas conservé. Le brouillon est supprimé quand vous vous déconnectez, ou au bout de 30 jours. Il remplace le brouillon précédent.',
+      foundTitle: 'Vous avez un brouillon en cours.',
       found: '{course} ({file}), enregistré le {time}.',
       untitled: 'Cours sans titre',
       resume: 'Reprendre',
       startNew: 'Commencer un nouveau syllabus',
       remove: 'Supprimer le brouillon',
       unusable:
-        'Un brouillon gardé sur cet appareil ne peut pas être restauré : il est incomplet, ne correspond pas à son syllabus ou a été enregistré par une version antérieure de WeLearn. Rien n’a été restauré.',
+        'Le brouillon gardé sur cet appareil ne peut pas être restauré. Il est incomplet, ne correspond pas à son syllabus ou vient d’une ancienne version de WeLearn.',
       problem: {
         unavailable:
           'Ce navigateur ne permet pas à WeLearn de garder un brouillon (navigation privée ou stockage bloqué). Téléchargez votre travail avant de partir.',
-        full: 'Le stockage de ce navigateur est plein : le brouillon n’a pas pu être mis à jour. Téléchargez votre travail avant de partir.'
+        full: 'Le stockage de ce navigateur est plein. Le brouillon n’a pas pu être mis à jour. Téléchargez votre travail avant de partir.'
       }
     },
     start: {
       question: 'Avez-vous déjà un cours\u00a0?',
       yes: "Oui, j'ai un cours",
       no: 'Non, je pars de zéro',
-      working: "À partir d'un cours existant",
-      workingNew: "Création d'un cours à partir de zéro",
+      yesHint:
+        'Importez votre syllabus. WeLearn le lit et propose des ajouts liés à la durabilité.',
+      noHint: 'Partez de vos supports de cours. WeLearn construit un syllabus avec vous.',
+      pathLabel: 'Parcours :',
+      working: 'à partir d’un cours existant',
+      workingNew: 'à partir de zéro',
       change: 'Changer',
       changeTitle: 'Changer de parcours\u00a0?',
       changeWarning: 'Changer effacera ce que vous avez ajouté pour ce cours.',
@@ -597,9 +601,8 @@ export const fr = {
       individual_initiative: 'Initiative individuelle'
     },
     additions: {
-      title: 'Explorer les liens avec la durabilité',
       intro:
-        'WeLearn a identifié des liens possibles avec votre cours. Parcourez les idées et les ressources qui les appuient, puis choisissez celles que vous souhaitez développer.',
+        'Voici des liens possibles entre votre cours et la durabilité. Retenez ceux qui vous intéressent. Pour chacun, WeLearn proposera une modification de votre syllabus, que vous pourrez accepter ou non.',
       courseChanged: "Votre cours a changé à l'étape 2. Vos liens et vos choix sont conservés.",
       findAgain: 'Chercher de nouveaux liens',
       thinking: 'Recherche de liens pertinents dans votre cours…',
@@ -607,7 +610,7 @@ export const fr = {
       pending: 'Recherche de ressources dans WeLearn…',
       unavailable: "WeLearn n'a pas pu être joint. Réessayez dans un instant.",
       error:
-        "WeLearn n'a pas pu proposer de liens cette fois-ci : sa réponse était inutilisable. C'est un problème technique, pas un jugement sur votre cours.",
+        "WeLearn n'a pas pu proposer de liens cette fois-ci. C'est un problème technique, pas un jugement sur votre cours.",
       retry: 'Réessayer',
       noConnections: "WeLearn n'a trouvé aucun lien avec la durabilité assez solide pour ce cours.",
       noneReason: 'Raison donnée par WeLearn : {reason}',
@@ -631,29 +634,35 @@ export const fr = {
         "WeLearn a écarté une idée qu'il a jugée trop lâche pour cette discipline (une analogie, ou un mot employé dans un autre sens). | WeLearn a écarté {n} idées qu'il a jugées trop lâches pour cette discipline (des analogies, ou des mots employés dans un autre sens).",
       unsupportedTitle: 'Idées sans appui solide dans les ressources WeLearn ({count})',
       select: 'Retenir ce lien',
-      selected: 'Lien retenu',
-      undo: 'Annuler',
+      selected: 'Retenu',
+      unselect: 'Retirer',
       setAside: 'Pas pour mon cours',
       setAsideTitle: 'Mis de côté ({count})',
       bringBack: 'Remettre',
       selectedCount: 'Aucun lien retenu pour le moment | 1 lien retenu | {n} liens retenus',
-      develop: 'Développer ce lien',
+      developAll:
+        'Proposer une modification | Proposer une modification | Proposer les modifications',
+      needSelected: 'Retenez au moins un lien.',
+      needAccepted: 'Acceptez au moins une modification.',
+      acceptedShort:
+        'aucune modification acceptée | 1 modification acceptée | {n} modifications acceptées',
       contextTag: 'Lecture connexe, pas une preuve directe',
       toUpdated: 'Voir le syllabus mis à jour',
       acceptedCount:
         'Aucune modification acceptée pour le moment | 1 modification acceptée pour votre syllabus mis à jour | {n} modifications acceptées pour votre syllabus mis à jour',
       change: {
         thinking: 'WeLearn prépare une modification concrète de votre cours…',
-        unavailable: "WeLearn n'a pas pu être joint. Vos choix sont conservés : réessayez.",
+        unavailable:
+          "WeLearn n'a pas pu être joint. Vos choix sont conservés, vous pouvez réessayer.",
         error:
-          "WeLearn n'a pas pu proposer de modification cette fois-ci. Vos choix sont conservés : réessayez.",
+          "WeLearn n'a pas pu proposer de modification cette fois-ci. Vos choix sont conservés, vous pouvez réessayer.",
         busy: 'WeLearn traite encore vos autres demandes. Réessayez dans quelques secondes.',
         busyFor:
           'WeLearn traite encore vos autres demandes. Réessayez dans 1 seconde. | WeLearn traite encore vos autres demandes. Réessayez dans {n} secondes.',
         tooLarge:
           "Votre cours est trop long pour que WeLearn propose une modification. Raccourcissez-le à l'étape 2, puis réessayez.",
         title: 'Modification suggérée du syllabus',
-        whereLabel: 'Où se place-t-elle dans votre cours ? Choisissez…',
+        whereLabel: "Choisir où l'ajouter…",
         placement: 'Où elle se place',
         revisesObjective: "Reformule l'objectif d'apprentissage {n}",
         revisesCompetency: 'Reformule la compétence {n}',
@@ -661,11 +670,11 @@ export const fr = {
         notPlaced: 'Pas encore placée',
         changePlace: "Changer d'emplacement",
         stalePlace:
-          "Son emplacement, « {place} », ne figure plus dans votre cours tel que confirmé à l'étape 2. Choisissez où elle se place.",
+          "« {place} » ne figure plus dans votre cours depuis l'étape 2. Choisissez un autre emplacement.",
         staleObjective:
-          "L'objectif qu'elle reformule ne figure plus dans votre cours tel que confirmé à l'étape 2. Vérifiez-la, ou gardez l'original.",
-        afterLine: 'Après « {line} »',
-        atEnd: 'À la fin du document Word, parmi les modifications à placer',
+          "L'objectif qu'elle reformule ne figure plus dans votre cours depuis l'étape 2. Vérifiez la modification, ou gardez l'original.",
+        afterLine: 'Ajoutée après « {line} »',
+        atEnd: 'Ajoutée à la fin du document Word, car WeLearn n’a pas trouvé la ligne exacte',
         kinds: {
           objective: "Objectif d'apprentissage reformulé",
           topic: 'Ajout à un thème',
@@ -673,29 +682,28 @@ export const fr = {
           assessment: "Modification de l'évaluation"
         },
         suggested: 'Formulation proposée',
-        why: 'Pourquoi cela pourrait être utile',
+        why: 'Ce que cela apporte',
         basedOn: 'Sources et preuves',
         checkTitle: 'Ce que la vérification de cette modification a relevé',
         evidence: {
-          strong: 'Appuyée par les sources.',
+          strong: 'Appuyée par les sources',
           strongDetail:
-            'Les sources citées appuient directement cette formulation. WeLearn a vérifié les sources, pas la science : relisez-la comme toute suggestion.',
-          partial: 'Preuves limitées.',
+            'Les sources citées appuient directement cette formulation. WeLearn a vérifié les sources, pas la science. Relisez-la comme toute suggestion.',
+          partial: 'Preuves limitées',
           partialDefault:
             "Les sources donnent un contexte mais n'appuient pas directement cette formulation.",
-          none: 'Non appuyée par les sources WeLearn.',
-          noneDefault:
-            "Aucune source n'appuie cette formulation : vérifiez-la avant de l'utiliser.",
-          unchecked: "Les preuves n'ont pas pu être vérifiées.",
+          none: 'Non appuyée par les sources',
+          noneDefault: "Aucune source n'appuie cette formulation. Vérifiez-la avant de l'utiliser.",
+          unchecked: 'Preuves non vérifiées',
           uncheckedDetail:
-            "Un problème technique a empêché la vérification : relisez cette formulation avant de l'utiliser."
+            "Un problème technique a empêché la vérification. Relisez cette formulation avant de l'utiliser."
         },
         unchecked:
-          "Ses affirmations n'ont pas pu être vérifiées dans les ressources (un problème technique) : vérifiez-la avant de l'utiliser.",
-        unbackedNames: "Nommé ici mais absent des ressources d'appui direct : {names}.",
+          "Un problème technique a empêché de vérifier ses affirmations. Vérifiez-la avant de l'utiliser.",
+        unbackedNames: "Ces noms n'apparaissent dans aucune source citée : {names}.",
         notes: {
-          title: 'Repères pédagogiques (facultatifs)',
-          hint: "Pour vous aider à juger cette modification. Ils n'en font pas partie et ne sont pas ajoutés à votre syllabus.",
+          title: "Pistes pour l'enseigner",
+          hint: 'Des idées pour enseigner cette modification. Elles ne sont pas ajoutées à votre syllabus.',
           learning: 'Apprentissage visé',
           greencomp: 'GreenComp',
           teaching: "Idée d'enseignement",
@@ -704,26 +712,25 @@ export const fr = {
         accept: 'Accepter',
         keepOriginal: "Garder l'original",
         skip: 'Passer',
-        skipped: "Passée : rien n'est ajouté à votre syllabus.",
+        skipped: 'Cette modification ne sera pas ajoutée à votre syllabus.',
         saveAndAccept: 'Enregistrer et accepter',
-        accepted: 'Acceptée pour votre syllabus mis à jour',
-        kept: 'Original conservé : votre cours reste tel quel.'
+        accepted: 'Acceptée. Elle sera ajoutée à votre syllabus mis à jour.',
+        reconsider: 'Revenir sur ma décision',
+        kept: 'Original conservé. Cet élément de votre syllabus reste tel quel.'
       }
     },
     course: {
-      title: 'Votre cours',
       description: 'Importez votre syllabus pour commencer.',
       dropzone: 'Déposez votre syllabus ici ou',
       limits: 'Un fichier · PDF, DOCX ou TXT · 5 Mo max',
-      languageLabel: 'Langue des réponses de WeLearn',
-      aiNotice:
-        "WeLearn utilise l'IA pour lire votre syllabus. Vous pourrez vérifier et corriger les informations avant de continuer.",
+      languageLabel: "Langue des propositions de l'IA",
       noFile: 'Importez un syllabus pour continuer.',
       action: 'Continuer',
       contextTitle: "Contexte d'enseignement",
       optional: '(facultatif)',
+      contextRead: '1 élément lu dans votre syllabus | {n} éléments lus dans votre syllabus',
       contextHint:
-        'Comment le cours est enseigné. Rempli à partir de votre syllabus quand il le précise ; complétez le reste si vous le souhaitez.',
+        'Comment le cours est enseigné. WeLearn a rempli ce que dit votre syllabus. Complétez le reste si vous le souhaitez.',
       fields: {
         title: 'Titre du cours',
         discipline: 'Discipline',
@@ -736,10 +743,7 @@ export const fr = {
       },
       disciplinePlaceholder: 'ex. : Économie',
       choose: 'Choisir…',
-      readByAi: "Lu par l'IA de WeLearn : à vérifier",
-      suggestedByAi:
-        'non précisée dans votre syllabus : suggérée par WeLearn à partir du contenu du cours',
-      fromSyllabus: 'Lu dans votre syllabus',
+      fromSyllabus: 'Lu dans votre syllabus · voir l’extrait',
       levels: {
         l1: 'Licence 1',
         l2: 'Licence 2',
@@ -764,50 +768,44 @@ export const fr = {
       }
     },
     updated: {
-      title: 'Votre syllabus mis à jour',
-      intro:
-        "Prévisualisez votre cours avec les modifications approuvées, ou affichez les modifications seules. Votre syllabus importé n'est pas modifié.",
       approvedCount:
-        'aucune modification approuvée | 1 modification approuvée | {n} modifications approuvées',
-      noChanges: 'Aucune modification approuvée pour le moment : votre cours est inchangé.',
+        'aucune modification acceptée | 1 modification acceptée | {n} modifications acceptées',
+      noChanges: 'Aucune modification acceptée pour le moment. Votre cours est inchangé.',
       back: 'Retour aux liens avec la durabilité',
       changesView: 'Modifications seules ({n})',
       courseView: 'Cours mis à jour',
-      copy: 'Copier les modifications approuvées',
+      copy: 'Copier les modifications acceptées',
       copied: 'Copié',
-      copyError:
-        'La copie a échoué : sélectionnez plutôt le texte dans la vue « Modifications seules ».',
+      copyError: 'La copie a échoué. Sélectionnez le texte dans la vue « Modifications seules ».',
       download: 'Télécharger le plan et les modifications (Word)',
       downloadError: "Le document Word n'a pas pu être créé. Réessayez.",
       placementUnknown: 'Emplacement à choisir',
       seeOriginal: "Voir l'original",
       outlineNote:
-        "Plan de votre cours tel que vérifié à l'étape 2, avec les modifications approuvées en vert.",
+        "Plan de votre cours tel que vérifié à l'étape 2, avec les modifications acceptées en vert.",
       outlineNoteComplete:
-        'Aperçu du document Word : le texte de votre syllabus dans son ordre, avec les modifications approuvées en vert. Vous pouvez reformuler ici une modification approuvée.',
-      localNote:
-        "Vos choix restent dans cet onglet du navigateur pendant que vous passez d'une étape à l'autre. Ils sont perdus si la page est rechargée : téléchargez-les ou copiez-les avant.",
+        'Aperçu du document Word, avec les modifications acceptées en vert (vous pouvez encore les reformuler ici).',
       complete: {
         download: 'Télécharger le syllabus mis à jour (Word)',
         layoutNote:
-          "Le document Word reprend le contenu de votre syllabus original et les modifications approuvées, et vous pouvez continuer à le modifier dans Word. La mise en forme peut différer de l'original : tableaux et colonnes apparaissent en texte simple. | Le document Word reprend le contenu de votre syllabus original et les modifications approuvées, et vous pouvez continuer à le modifier dans Word. La mise en forme peut différer de l'original : tableaux et colonnes apparaissent en texte simple. 1 modification n'a pas pu être placée : elle figure à la fin. | Le document Word reprend le contenu de votre syllabus original et les modifications approuvées, et vous pouvez continuer à le modifier dans Word. La mise en forme peut différer de l'original : tableaux et colonnes apparaissent en texte simple. {n} modifications n'ont pas pu être placées : elles figurent à la fin.",
+          'Tableaux et colonnes y deviennent du texte simple. | Tableaux et colonnes y deviennent du texte simple. 1 modification n’a pas pu être placée. Elle figure à la fin. | Tableaux et colonnes y deviennent du texte simple. {n} modifications n’ont pas pu être placées. Elles figurent à la fin.',
         unavailable:
-          "Le texte complet de ce fichier n'a pas pu être vérifié : le document Word contient le plan de votre cours et les modifications approuvées.",
+          "Le texte complet de ce fichier n'a pas pu être vérifié. Le document Word contiendra ce plan.",
         title: '{title} — syllabus mis à jour',
-        note: "Texte complet du syllabus original, avec les modifications approuvées par l'enseignant·e signalées en vert. La mise en page du document original (tableaux, colonnes) n'est pas reproduite ; le fichier importé reste inchangé.",
-        change: 'Modification approuvée',
+        note: "Texte complet du syllabus original, avec les modifications acceptées par l'enseignant·e signalées en vert. La mise en page du document original (tableaux, colonnes) n'est pas reproduite. Le fichier importé reste inchangé.",
+        change: 'Modification acceptée',
         toPlaceNote:
-          "Ces modifications approuvées n'ont pas pu être placées de façon fiable dans le texte ci-dessus : ajoutez-les là où elles conviennent.",
+          "Ces modifications acceptées n'ont pas pu être placées de façon fiable dans le texte ci-dessus. Ajoutez-les là où elles conviennent.",
         fileSuffix: 'complet-mis-a-jour'
       },
       appendix: {
-        choice: 'Ajouter une annexe pédagogique (repères facultatifs)',
-        title: 'Annexe pédagogique (facultative)',
-        note: "Repères facultatifs liés aux modifications approuvées, pour aider à les enseigner. Ce ne sont ni des objectifs d'apprentissage ni des exigences d'évaluation, et ils ne font pas partie du syllabus."
+        choice: 'Ajouter en annexe des pistes pour enseigner ces modifications',
+        title: 'Pistes pour enseigner les modifications',
+        note: "Des idées pour enseigner les modifications acceptées. Ce ne sont ni des objectifs d'apprentissage ni des exigences d'évaluation, et elles ne font pas partie du syllabus."
       },
       export: {
         documentTitle: 'Cours mis à jour',
-        note: "Plan de cours mis à jour avec WeLearn à partir du syllabus original et des modifications approuvées par l'enseignant·e. Les parties du syllabus original qui ne figurent pas ici sont inchangées.",
+        note: "Plan de cours mis à jour avec WeLearn à partir du syllabus original et des modifications acceptées par l'enseignant·e. Les parties du syllabus original qui ne figurent pas ici sont inchangées.",
         overview: 'Présentation',
         objectives: "Objectifs d'apprentissage",
         competencies: 'Compétences',
@@ -819,25 +817,22 @@ export const fr = {
         why: 'Pourquoi',
         sources: 'Sources',
         placement: 'Placement suggéré',
-        changesTitle: 'Modifications de durabilité approuvées',
+        changesTitle: 'Modifications de durabilité acceptées',
         placementUnknown: 'Emplacement à choisir',
         context: 'contexte seulement',
         fileSuffix: 'mis-a-jour'
       }
     },
     check: {
-      title: 'Vérifiez votre cours',
       description:
-        'Relisez ce que WeLearn a compris de votre syllabus. Vous pouvez tout corriger avant d’explorer les adaptations liées à la durabilité.',
-      showSubtopics: 'Afficher les sous-thèmes',
-      editField: 'Modifier : {field}',
+        'Relisez ce que WeLearn a compris de votre syllabus. Vous pouvez tout corriger avant d’explorer les liens avec la durabilité.',
+      editField: 'Modifier {field}',
       editObjective: 'Modifier cet élément',
       outlineName: 'plan du cours',
-      hideSubtopics: 'Masquer les sous-thèmes',
       readingPartial:
         'Certaines informations du cours peuvent manquer. Vérifiez les thèmes et les objectifs identifiés au regard de votre syllabus.',
       notSyllabus:
-        "WeLearn n'est pas sûr que ce fichier soit un syllabus (il ressemble à : {type}). Vérifiez ce qu'il a lu, ou revenez en arrière pour ajouter votre syllabus.",
+        "WeLearn n'est pas sûr que ce fichier soit un syllabus (il ressemble à {type}). Vérifiez ce qu'il a lu, ou revenez en arrière pour ajouter votre syllabus.",
       topicsLabel: 'Thèmes principaux',
       addTopic: 'Ajouter un thème',
       removeTopic: 'Retirer {topic}',
@@ -862,7 +857,7 @@ export const fr = {
       addCompetency: 'Ajouter une compétence',
       origin: {
         extracted: 'Lu dans votre syllabus',
-        unverified: 'Non retrouvé mot pour mot dans votre syllabus : à vérifier',
+        unverified: 'Pas trouvé mot pour mot dans votre syllabus. À vérifier.',
         unchecked: "Lu par l'IA de WeLearn",
         edited: 'Corrigé par vous',
         added: 'Ajouté par vous'
@@ -875,35 +870,37 @@ export const fr = {
       showMore: 'Afficher tout le texte',
       showLess: 'Afficher moins',
       openOriginal: 'Ouvrir l’original',
-      notFoundOverview: 'Non identifié par WeLearn :',
+      notFound: 'Non trouvé dans votre syllabus',
+      add: 'Ajouter',
+      why: {
+        aiRead: "Déduit par l'IA de WeLearn, sans être écrit tel quel dans votre syllabus."
+      },
       tag: {
         check: 'À vérifier'
       },
       noTopicsFound:
         "WeLearn n'a pas identifié de thèmes principaux. Les ajouter aide WeLearn à proposer des liens adaptés à votre cours.",
       addTopics: 'Ajouter les thèmes principaux',
-      outlineTitle: 'Plan du cours ({n})',
+      outlineTitle: 'Plan du cours',
       outlineHint: 'Une séance, une semaine ou un chapitre par ligne.',
       showAll: 'Afficher les {n} objectifs',
       showFewer: 'Afficher moins',
       done: 'Terminé',
       overviewLabel: 'Présentation',
       topicTitle: 'Thème',
-      subtopics: 'Sous-thèmes, séparés par des virgules',
       saveChanges: 'Enregistrer les modifications',
-      pleaseCheck: 'introuvable dans votre syllabus : à vérifier',
+      subtopic: 'Sous-thème',
       noObjectives:
         "Aucun objectif d'apprentissage explicite n'a été trouvé dans votre syllabus. Vous pouvez continuer avec la description et les thèmes de votre cours, ou ajouter des objectifs si vous le souhaitez.",
       programmeAside: 'Objectifs de la formation mis de côté ({n})',
       programmeAsideHint:
-        'Ils concernent toute la formation, pas ce cours : WeLearn ne les utilise pas pour votre cours.',
+        'Ils concernent toute la formation, pas ce cours. WeLearn ne les utilise pas.',
       moveToCourse: 'Remettre dans les objectifs du cours',
-      unsortedTitle: 'À vérifier : objectifs que WeLearn n’a pas pu classer ({n})',
+      unsortedTitle: 'Objectifs à classer ({n})',
       unsortedHint:
         'Votre syllabus ne dit pas clairement s’ils relèvent de ce cours ou de la formation ou de l’établissement. WeLearn ne les utilise pas tant que vous ne les avez pas classés.',
       sortToCourse: 'Objectif du cours',
       sortAside: 'Pas pour ce cours',
-      localNote: 'Vos corrections restent dans cet onglet du navigateur.',
       needObjective: 'Ajoutez une présentation, un thème ou un objectif du cours pour continuer.',
       action: 'Confirmer mon cours',
       recap: 'Aucun objectif du cours | 1 objectif du cours | {n} objectifs du cours',
@@ -916,6 +913,7 @@ export const fr = {
       sent: 'Syllabus envoyé',
       reading: 'WeLearn lit votre cours',
       elapsed: '{seconds} s',
+      slow: 'Cela prend plus de temps que d’habitude. Vous pouvez attendre, ou annuler et réessayer.',
       cancel: 'Annuler',
       unavailable: {
         title: 'WeLearn est injoignable',

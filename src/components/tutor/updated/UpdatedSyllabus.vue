@@ -29,13 +29,14 @@ const {
   copyChanges
 } = useSyllabusExport();
 
-const view = ref<'course' | 'changes'>('course');
+const VIEWS = ['course', 'changes'] as const;
+const view = ref<(typeof VIEWS)[number]>('course');
 const handleSave = (id: string, text: string) => store.acceptChange(id, text);
 </script>
 
 <template>
   <section class="updated" data-testid="updated">
-    <h2 class="title is-4">{{ $t('tutor.updated.title') }}</h2>
+    <h1 class="title is-4 is-size-5-mobile">{{ $t('tutor.steps.updated') }}</h1>
     <p class="subtitle is-6" data-testid="updated-count">
       {{
         [course.courseToUpdate.title, $t('tutor.updated.approvedCount', changes.length)]
@@ -52,35 +53,23 @@ const handleSave = (id: string, text: string) => store.acceptChange(id, text);
     </div>
 
     <template v-else>
-      <p class="intro">{{ $t('tutor.updated.intro') }}</p>
       <div class="toolbar">
-        <div class="tabs is-toggle is-small views" role="tablist">
-          <ul>
-            <li :class="{ 'is-active': view === 'course' }">
-              <a
-                role="tab"
-                :aria-selected="view === 'course'"
-                data-testid="view-course"
-                @click="view = 'course'"
-              >
-                {{ $t('tutor.updated.courseView') }}
-              </a>
-            </li>
-            <li :class="{ 'is-active': view === 'changes' }">
-              <a
-                role="tab"
-                :aria-selected="view === 'changes'"
-                data-testid="view-changes"
-                @click="view = 'changes'"
-              >
-                {{ $t('tutor.updated.changesView', changes.length) }}
-              </a>
-            </li>
-          </ul>
+        <div class="buttons has-addons views" role="tablist">
+          <button
+            v-for="option in VIEWS"
+            :key="option"
+            class="button is-small"
+            :class="{ 'is-active': view === option }"
+            role="tab"
+            :aria-selected="view === option"
+            :data-testid="`view-${option}`"
+            @click="view = option"
+          >
+            {{ $t(`tutor.updated.${option}View`, changes.length) }}
+          </button>
         </div>
         <ExportBar
           :is-complete-ready="isCompleteReady"
-          :to-place-count="completePlan?.toPlace.length || 0"
           :has-notes="hasNotes"
           :is-exporting="isExporting"
           :has-export-error="hasExportError"
@@ -115,6 +104,10 @@ const handleSave = (id: string, text: string) => store.acceptChange(id, text);
           {{
             $t(isCompleteReady ? 'tutor.updated.outlineNoteComplete' : 'tutor.updated.outlineNote')
           }}
+          <template v-if="isCompleteReady">
+            {{ $t('tutor.updated.complete.layoutNote', completePlan?.toPlace.length || 0) }}
+          </template>
+          <template v-else>{{ $t('tutor.updated.complete.unavailable') }}</template>
         </p>
         <article class="page">
           <CompleteDocument
@@ -127,8 +120,6 @@ const handleSave = (id: string, text: string) => store.acceptChange(id, text);
         </article>
       </div>
     </template>
-
-    <p class="muted local" data-testid="local-note">{{ $t('tutor.updated.localNote') }}</p>
   </section>
 </template>
 
@@ -137,33 +128,38 @@ const handleSave = (id: string, text: string) => store.acceptChange(id, text);
   width: 100%;
 }
 
-.intro {
-  color: var(--neutral-80);
-}
-
 .empty {
   margin-top: 1rem;
   color: var(--neutral-80);
 }
 
+/* the views and the download stay in reach along a long document */
 .toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 1.25rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0;
+  background: var(--neutral-0);
+  /* covers the strip between the steps bar and the toolbar */
+  box-shadow: 0 -1.5rem 0 var(--neutral-0);
 }
 
+/* the active view in WeLearn's colour */
 .views {
   margin-bottom: 0;
 }
 
-/* the active view in WeLearn's colour, not bulma's default blue */
-.views li.is-active a {
+.views .button.is-active {
+  z-index: 1;
   border-color: var(--primary);
   background: var(--primary);
-  color: var(--neutral-0);
+  color: var(--neutral-90);
 }
 
 .changes-actions {
@@ -189,10 +185,8 @@ const handleSave = (id: string, text: string) => store.acceptChange(id, text);
   margin-bottom: 0.6rem;
 }
 
-/* a readable page, like the document it will become; a long one scrolls inside it */
+/* a readable page, like the document it will become; the page itself scrolls */
 .page {
-  max-height: max(24rem, calc(100vh - 20rem));
-  overflow-y: auto;
   padding: 2rem 2.5rem;
   border: 1px solid var(--neutral-15);
   border-radius: 4px;
@@ -207,9 +201,5 @@ const handleSave = (id: string, text: string) => store.acceptChange(id, text);
   .page {
     padding: 1.25rem 1rem;
   }
-}
-
-.local {
-  margin-top: 1.5rem;
 }
 </style>

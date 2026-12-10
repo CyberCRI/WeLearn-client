@@ -43,14 +43,14 @@ test.describe('Tutor existing course path, as a guest', () => {
     await confirmCourse(page);
     const card = connectionCards(page).first();
     await card.getByTestId('select').click();
-    await card.getByTestId('develop').click();
+    await page.getByTestId('develop').click();
 
     await expect(page.getByTestId('signup-prompt')).toContainText(
       'modifications de cours gratuites du jour'
     );
     // the card is back as it was before, ready to develop once signed in
     await expect(card.getByTestId('development')).toHaveCount(0);
-    await expect(card.getByTestId('develop')).toBeAttached();
+    await expect(page.getByTestId('develop')).toBeAttached();
   });
 
   test('is asked to sign up when the free syllabus of the day is used', async ({ page }) => {

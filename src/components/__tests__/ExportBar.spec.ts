@@ -5,7 +5,6 @@ import { exists, text } from '@/__tests__/coursePathFixtures';
 
 const props = {
   isCompleteReady: true,
-  toPlaceCount: 0,
   hasNotes: false,
   isExporting: false,
   hasExportError: false
@@ -14,11 +13,14 @@ const props = {
 describe('ExportBar', () => {
   it('downloads the complete syllabus when it is ready, the outline otherwise', async () => {
     const wrapper = mount(ExportBar, { props });
-    expect(text(wrapper, 'complete-note')).toBe('tutor.updated.complete.layoutNote');
+    expect(wrapper.find('[data-testid="download-complete"]').text()).toBe(
+      'tutor.updated.complete.download'
+    );
     await wrapper.find('[data-testid="download-complete"]').trigger('click');
 
     await wrapper.setProps({ isCompleteReady: false });
-    expect(text(wrapper, 'complete-note')).toBe('tutor.updated.complete.unavailable');
+    // what the document holds is said under the preview now, not here
+    expect(exists(wrapper, 'complete-note')).toBe(false);
     await wrapper.find('[data-testid="download-word"]').trigger('click');
     expect(wrapper.emitted('download')).toEqual([
       ['complete', false],

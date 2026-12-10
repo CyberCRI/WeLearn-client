@@ -29,7 +29,11 @@ const emit = defineEmits<{ accept: []; edit: []; keep: []; reconsider: [] }>();
       </ButtonComponent>
     </template>
     <template v-else>
-      <span class="decided" :data-testid="`change-${decision}`">
+      <span
+        class="decided"
+        :class="{ 'is-accepted': decision === 'accepted' }"
+        :data-testid="`change-${decision}`"
+      >
         {{
           decision === 'accepted'
             ? '✓ ' + $t('tutor.additions.change.accepted')
@@ -43,7 +47,7 @@ const emit = defineEmits<{ accept: []; edit: []; keep: []; reconsider: [] }>();
         data-testid="reconsider"
         @click="emit('reconsider')"
       >
-        {{ $t('tutor.additions.undo') }}
+        {{ $t('tutor.additions.change.reconsider') }}
       </ButtonComponent>
     </template>
   </div>
@@ -60,6 +64,11 @@ const emit = defineEmits<{ accept: []; edit: []; keep: []; reconsider: [] }>();
 
 .decided {
   font-weight: 600;
+  color: var(--neutral-80);
+}
+
+/* only an accepted change is green: a skipped one is just said */
+.decided.is-accepted {
   color: var(--primary-dark);
 }
 </style>

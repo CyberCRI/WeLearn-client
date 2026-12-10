@@ -10,7 +10,7 @@ const mountWith = (overrides: Partial<AdaptationProposal> = {}) =>
 describe('ChangeEvidence', () => {
   it('says a strong support, with the quotes, and no check notes', () => {
     const wrapper = mountWith();
-    expect(exists(wrapper, 'support-strong')).toBe(true);
+    // the level itself is the badge above (SupportBadge); here only the why, one click away
     expect(text(wrapper, 'evidence-summary')).toContain(
       'tutor.additions.change.evidence.strongDetail'
     );

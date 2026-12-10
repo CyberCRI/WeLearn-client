@@ -7,6 +7,8 @@ import ResourceList from '@/components/tutor/ResourceList.vue';
 import { type Connection, useConnectionsStore } from '@/stores/connections';
 import { useCourseStore } from '@/stores/course';
 import type { ConnectionEvidence, Document, EvidencedResource } from '@/types';
+import i18n from '@/localisation/i18n';
+import { development } from '@/__tests__/coursePathFixtures';
 
 vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
 const bookmarks = vi.hoisted(() => ({ toggleBookmark: vi.fn(), isBookmarked: () => false }));
@@ -174,6 +176,9 @@ describe('SustainabilityAdditions', () => {
       connection('idea-1', { decision: 'selected', evidence: evidence('supported', [resource]) })
     ]);
     const wrapper = mount(SustainabilityAdditions);
+    expect(wrapper.find('[data-testid="selected-count"]').text()).toBe(
+      'tutor.additions.selectedCount'
+    );
     expect(wrapper.find('[data-testid="accepted-count"]').exists()).toBe(false);
 
     store.connections[0].development = {
@@ -186,10 +191,52 @@ describe('SustainabilityAdditions', () => {
     };
     await wrapper.vm.$nextTick();
     expect(wrapper.find('[data-testid="accepted-count"]').text()).toBe(
-      'tutor.additions.acceptedCount'
+      'tutor.additions.acceptedShort'
     );
-    // nothing accepted yet: no updated syllabus to see
+    // nothing accepted yet: the way to the updated syllabus waits, and says why
+    expect(wrapper.find('[data-testid="to-updated"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('[data-testid="footer-hint"]').text()).toBe(
+      i18n.global.t('tutor.additions.needAccepted')
+    );
+  });
+
+  it('develops in one click every chosen connection whose resources are judged', async () => {
+    const store = prepare('ready', [
+      connection('idea-1', { decision: 'selected', evidence: evidence('supported', [resource]) }),
+      // still being judged: nothing to develop it from yet
+      connection('idea-2', { decision: 'selected' }),
+      connection('idea-3', { evidence: evidence('supported', [resource]) })
+    ]);
+    const develop = vi.spyOn(store, 'develop').mockResolvedValue();
+    const wrapper = mount(SustainabilityAdditions);
+    // no develop button on the cards: one in the footer
+    expect(wrapper.findAll('[data-testid="develop"]')).toHaveLength(1);
     expect(wrapper.find('[data-testid="to-updated"]').exists()).toBe(false);
+
+    await wrapper.find('[data-testid="develop"]').trigger('click');
+    expect(develop.mock.calls).toEqual([['idea-1']]);
+
+    store.connections[0].development = {
+      status: 'thinking',
+      proposal: null,
+      decision: 'pending',
+      edited: null,
+      placement: null,
+      retryAfter: null
+    };
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-testid="develop"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="development"]').exists()).toBe(true);
+  });
+
+  it('asks to retain a connection before the updated syllabus', () => {
+    prepare('ready', [connection('idea-1', { evidence: evidence('supported', [resource]) })]);
+    const wrapper = mount(SustainabilityAdditions);
+    expect(wrapper.find('[data-testid="selected-count"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="to-updated"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('[data-testid="footer-hint"]').text()).toBe(
+      i18n.global.t('tutor.additions.needSelected')
+    );
   });
 
   it('opens the updated syllabus once a change is accepted', async () => {
@@ -281,40 +328,28 @@ describe('ConnectionCard', () => {
     expect(wrapper.find('[data-testid="recheck"]').exists()).toBe(false);
   });
 
-  it('develops a chosen connection once its resources are judged, then shows the change', async () => {
-    const store = useConnectionsStore();
-    const develop = vi.spyOn(store, 'develop').mockResolvedValue();
-    const wrapper = mount(ConnectionCard, {
-      props: { connection: connection('idea-1', { decision: 'selected' }) }
-    });
-    // still being judged: nothing to develop it from yet
-    expect(wrapper.find('[data-testid="develop"]').attributes('disabled')).toBeDefined();
-
-    await wrapper.setProps({
-      connection: connection('idea-1', {
-        decision: 'selected',
-        evidence: evidence('supported', [resource])
-      })
-    });
-    await wrapper.find('[data-testid="develop"]').trigger('click');
-    expect(develop).toHaveBeenCalledWith('idea-1');
-
-    await wrapper.setProps({
-      connection: connection('idea-1', {
-        decision: 'selected',
-        evidence: evidence('supported', [resource]),
-        development: {
-          status: 'thinking',
-          proposal: null,
-          decision: 'pending',
-          edited: null,
-          placement: null,
-          retryAfter: null
-        }
-      })
-    });
+  it('shows the change of a chosen connection, folding the why and sources once decided', async () => {
+    const chosen = { decision: 'selected' as const, evidence: evidence('supported', [resource]) };
+    const wrapper = mount(ConnectionCard, { props: { connection: connection('idea-1', chosen) } });
+    expect(wrapper.find('[data-testid="selected"]').text()).toBe('✓ tutor.additions.selected');
     expect(wrapper.find('[data-testid="develop"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="development"]').exists()).toBe(false);
+
+    await wrapper.setProps({
+      connection: connection('idea-1', { ...chosen, development: development() })
+    });
     expect(wrapper.find('[data-testid="development"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="why"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="sources"]').exists()).toBe(true);
+
+    await wrapper.setProps({
+      connection: connection('idea-1', {
+        ...chosen,
+        development: development({ decision: 'accepted' })
+      })
+    });
+    expect(wrapper.find('[data-testid="why"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="sources"]').exists()).toBe(false);
   });
 
   it('says plainly that an idea has no supporting source', () => {

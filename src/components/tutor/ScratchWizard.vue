@@ -9,12 +9,12 @@ import ResourcesStep from '@/components/tutor/ResourcesStep.vue';
 import EditableSyllabus from '@/components/tutor/ThirdStep.vue';
 import AutoEvaluationEnd from '@/components/learn/discipline/AutoEvaluationEnd.vue';
 import TutorStepsBar from '@/components/tutor/TutorStepsBar.vue';
+import StepRecap from '@/components/tutor/StepRecap.vue';
+import PathNotices from '@/components/tutor/PathNotices.vue';
 import ErrorComponent from '@/components/ErrorComponent.vue';
 import { useTutorStore } from '@/stores/tutor';
 import { useSyllabusEvalStore } from '@/stores/syllabusEval';
 import StatusModal from '@/components/tutor/StatusModal.vue';
-import AiNotice from '@/components/AiNotice.vue';
-import GuestQuotaNotice from '@/components/GuestQuotaNotice.vue';
 import ToasterComponent from '@/components/ToasterComponent.vue';
 import { scrollToAnchor } from '@/utils/navigation';
 
@@ -83,8 +83,7 @@ onMounted(() => {
 <template>
   <div class="content-centered-wrapper">
     <TutorStepsBar :labels="stepLabels" :step="store.step" />
-    <AiNotice feature="syllabus" class="mt-1 mb-3" />
-    <GuestQuotaNotice feature="syllabus" class="mb-3" />
+    <PathNotices />
     <ToasterComponent
       v-if="store.hasDownloadError"
       class="download-error"
@@ -107,14 +106,13 @@ onMounted(() => {
       <slot name="intro" />
       <template v-for="n in 4" :key="n">
         <section v-if="store.step >= n" :id="`target-${n}`" class="step-section">
-          <div v-if="n < store.step" class="recap" :class="{ open: expanded[n] }">
-            <span class="recap-check" aria-hidden="true">✓</span>
-            <strong>{{ stepLabels[n - 1] }}</strong>
-            <span class="recap-text">{{ recap[n as 1 | 2 | 3] }}</span>
-            <button class="button is-small is-text" @click="expanded[n] = !expanded[n]">
-              {{ expanded[n] ? $t('tutor.collapse') : $t('tutor.edit') }}
-            </button>
-          </div>
+          <StepRecap
+            v-if="n < store.step"
+            :label="stepLabels[n - 1]"
+            :details="recap[n as 1 | 2 | 3]"
+            :isOpen="expanded[n]"
+            @edit="expanded[n] = !expanded[n]"
+          />
 
           <template v-if="!isFolded(n)">
             <CursusInfo
@@ -207,30 +205,6 @@ onMounted(() => {
 
 .step-section + .step-section {
   border-top: 1px solid var(--neutral-20);
-}
-
-.recap {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--neutral-70);
-}
-
-.recap.open {
-  margin-bottom: 1.5rem;
-}
-
-.recap-check {
-  color: var(--primary-dark);
-  font-weight: bold;
-}
-
-.recap-text {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 @media (max-width: 1024px) {

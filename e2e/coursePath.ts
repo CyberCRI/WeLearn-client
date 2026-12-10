@@ -15,11 +15,12 @@ export async function confirmCourse(page: Page) {
 export const connectionCards = (page: Page) =>
   page.locator('.connection-list').first().getByTestId('connection');
 
-// screen 3: the first connection chosen and developed into a change, accepted as proposed
+// screen 3: the first connection chosen and developed into a change (from the footer button),
+// accepted as proposed
 export async function acceptFirstConnection(page: Page) {
   const card = connectionCards(page).first();
   await card.getByTestId('select').click();
-  await card.getByTestId('develop').click();
+  await page.getByTestId('develop').click();
   await card.getByTestId('development').getByTestId('accept-change').click();
   return card;
 }

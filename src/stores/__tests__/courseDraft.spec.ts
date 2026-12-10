@@ -48,7 +48,7 @@ describe('course draft store', () => {
     vi.useRealTimers();
   });
 
-  it('keeps nothing before the teacher asks, then saves each change shortly after', async () => {
+  it('once kept, saves each change shortly after', async () => {
     const { course } = seedWork();
     const draft = useCourseDraftStore();
     expect(draft.isSavable).toBe(true);
@@ -133,7 +133,16 @@ describe('course draft store', () => {
     expect(useCourseStore().reading).toBeNull();
   });
 
-  it('stops following the work when another course is read, the draft kept as it was', async () => {
+  it('saves on its own once a course is read by a logged-in teacher', async () => {
+    const draft = useCourseDraftStore();
+    seedWork();
+    await nextTick();
+
+    expect(draft.isOn).toBe(true);
+    expect(stored().course.teachingContext.title).toBe('Macroeconomics');
+  });
+
+  it('follows the new course when another course is read', async () => {
     const { course } = seedWork();
     const draft = useCourseDraftStore();
     draft.keep();
@@ -143,8 +152,60 @@ describe('course draft store', () => {
     await nextTick();
     vi.advanceTimersByTime(1000);
 
+    expect(draft.isOn).toBe(true);
+    expect(stored().course.reading?.text).toBe('Another syllabus');
+    expect(stored().course.teachingContext.title).toBe('Another course');
+  });
+
+  it('saves nothing on its own once removed, until another course is read', async () => {
+    const draft = useCourseDraftStore();
+    const { course } = seedWork();
+    await nextTick();
+    expect(draft.isOn).toBe(true);
+
+    draft.discard();
+    course.step = 2;
+    await nextTick();
+    course.step = 3;
+    await nextTick();
+    vi.advanceTimersByTime(1000);
+    expect(draft.isOn).toBe(false);
+    expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+
+    seedReading('Another syllabus');
+    await nextTick();
+    expect(draft.isOn).toBe(true);
+    expect(stored().course.reading?.text).toBe('Another syllabus');
+  });
+
+  it('does not replace a draft found on opening the page that was not resumed yet', async () => {
+    seedWork();
+    useCourseDraftStore().keep();
+
+    // a new visit: the draft is offered, and a new course is read meanwhile
+    setActivePinia(createPinia());
+    const draft = useCourseDraftStore();
+    draft.check();
+    expect(draft.found).not.toBeNull();
+    const { course } = seedWork();
+    course.teachingContext.title = 'Another course';
+    await nextTick();
+    vi.advanceTimersByTime(1000);
+
     expect(draft.isOn).toBe(false);
     expect(stored().course.teachingContext.title).toBe('Macroeconomics');
+  });
+
+  it('saves a pending change at once when the page is left', async () => {
+    const { course } = seedWork();
+    const draft = useCourseDraftStore();
+    draft.keep();
+
+    course.teachingContext.title = 'Changed just before leaving';
+    await nextTick();
+    window.dispatchEvent(new Event('pagehide'));
+
+    expect(stored().course.teachingContext.title).toBe('Changed just before leaving');
   });
 
   it('starts a new syllabus without the draft, or removes it', () => {

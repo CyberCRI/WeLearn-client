@@ -11,6 +11,8 @@ import AutoEvaluationEnd from '@/components/learn/discipline/AutoEvaluationEnd.v
 import EditableSyllabus from '@/components/tutor/ThirdStep.vue';
 import { useSyllabusEvalStore } from '@/stores/syllabusEval';
 import AiNotice from '@/components/AiNotice.vue';
+import PathNotices from '@/components/tutor/PathNotices.vue';
+import StepRecap from '@/components/tutor/StepRecap.vue';
 
 // the wizard scrolls to the current step on mount, but the wrapper isn't in the document
 vi.mock('@/utils/navigation', () => ({ scrollToAnchor: vi.fn() }));
@@ -31,7 +33,10 @@ describe('ScratchWizard', () => {
 
   it('says the syllabus is written by an AI', () => {
     const wrapper = mount(ScratchWizard, { shallow: true });
-    expect(wrapper.findComponent(AiNotice).props('feature')).toBe('syllabus');
+    // the same notices as the "I have a course" path
+    expect(wrapper.findComponent(PathNotices).exists()).toBe(true);
+    const notices = mount(PathNotices, { shallow: true });
+    expect(notices.findComponent(AiNotice).props('feature')).toBe('syllabus');
   });
 
   it('puts what it is given before the steps', () => {
@@ -56,14 +61,20 @@ describe('ScratchWizard', () => {
     store.step = 2;
     const wrapper = mount(ScratchWizard, { shallow: true });
     expect(wrapper.findComponent(CursusInfo).exists()).toBe(false);
-    const toggle = wrapper.find('#target-1 .recap button');
-    expect(toggle.text()).toBe('tutor.edit');
+    // the recap shared with the other path
+    const recap = wrapper.find('#target-1').findComponent(StepRecap);
+    expect(recap.props('label')).toBe(
+      wrapper.findComponent(TutorStepsBar).props('labels')[0] as string
+    );
+    expect(recap.props('isOpen')).toBeFalsy();
 
-    await toggle.trigger('click');
+    recap.vm.$emit('edit');
+    await flushPromises();
     expect(wrapper.findComponent(CursusInfo).exists()).toBe(true);
-    expect(toggle.text()).toBe('tutor.collapse');
+    expect(recap.props('isOpen')).toBe(true);
 
-    await toggle.trigger('click');
+    recap.vm.$emit('edit');
+    await flushPromises();
     expect(wrapper.findComponent(CursusInfo).exists()).toBe(false);
   });
 
@@ -72,7 +83,8 @@ describe('ScratchWizard', () => {
     store.step = 4;
     const handleSummaryFiles = vi.spyOn(store, 'handleSummaryFiles').mockResolvedValue(true);
     const wrapper = mount(ScratchWizard, { shallow: true });
-    await wrapper.find('#target-1 .recap button').trigger('click');
+    wrapper.find('#target-1').findComponent(StepRecap).vm.$emit('edit');
+    await flushPromises();
 
     await (wrapper.findComponent(CursusInfo).props('action') as () => Promise<void>)();
     await flushPromises();
@@ -88,7 +100,8 @@ describe('ScratchWizard', () => {
     store.step = 4;
     vi.spyOn(store, 'handleSummaryFiles').mockResolvedValue(false);
     const wrapper = mount(ScratchWizard, { shallow: true });
-    await wrapper.find('#target-1 .recap button').trigger('click');
+    wrapper.find('#target-1').findComponent(StepRecap).vm.$emit('edit');
+    await flushPromises();
     vi.mocked(scrollToAnchor).mockClear();
 
     await (wrapper.findComponent(CursusInfo).props('action') as () => Promise<void>)();

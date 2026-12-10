@@ -73,7 +73,7 @@ describe('DraftControl', () => {
     const discard = vi.spyOn(draft, 'discard');
     const wrapper = mount(DraftControl);
 
-    expect(wrapper.find('[data-testid="draft-saved"]').text()).toBe('tutor.draft.savedAt');
+    expect(wrapper.find('[data-testid="draft-saved"]').text()).toBe('✓ tutor.draft.savedAt');
     await wrapper.find('[data-testid="remove-draft"]').trigger('click');
     expect(discard).toHaveBeenCalled();
   });

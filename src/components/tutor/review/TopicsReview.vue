@@ -1,39 +1,44 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import AiNote from '@/components/tutor/AiNote.vue';
 import ButtonComponent from '@/components/ButtonComponent.vue';
 import EditButton from '@/components/tutor/EditButton.vue';
 import ReviewLine from '@/components/tutor/review/ReviewLine.vue';
 import { useCourseStore } from '@/stores/course';
 
-// the main topics: titles first, their subtopics one click away. one editor for the whole list,
-// saved or cancelled at once
+// the main topics, each with its subtopics underneath. one editor for the whole list, saved or
+// cancelled at once: a field per topic, its subtopics as small removable tags
 const store = useCourseStore();
 
-const hasSubtopics = computed(() => store.courseTopics.some((topic) => topic.subtopics?.length));
-const isSubtopicsShown = ref(false);
-
-// subtopics are edited as one line, separated by commas
-type Draft = { from: number | null; title: string; subtopics: string };
+type Draft = { from: number | null; title: string; subtopics: string[]; newSubtopic: string };
 const drafts = ref<Draft[] | null>(null);
 
-const addDraft = () => drafts.value?.push({ from: null, title: '', subtopics: '' });
+const addDraft = () =>
+  drafts.value?.push({ from: null, title: '', subtopics: [], newSubtopic: '' });
 
 const startEditing = () => {
   drafts.value = store.courseTopics.map((topic, index) => ({
     from: index,
     title: topic.value,
-    subtopics: (topic.subtopics || []).join(', ')
+    subtopics: [...(topic.subtopics || [])],
+    newSubtopic: ''
   }));
   if (!drafts.value.length) addDraft();
 };
 
+const addSubtopic = (draft: Draft) => {
+  const value = draft.newSubtopic.trim();
+  if (value) draft.subtopics.push(value);
+  draft.newSubtopic = '';
+};
+
 const save = () => {
   store.saveTopics(
-    (drafts.value || []).map(({ from, title, subtopics }) => ({
+    (drafts.value || []).map(({ from, title, subtopics, newSubtopic }) => ({
       from,
       title,
-      subtopics: subtopics.split(',')
+      // a subtopic typed but not added yet is kept too
+      subtopics: [...subtopics, newSubtopic]
     }))
   );
   drafts.value = null;
@@ -52,20 +57,33 @@ const save = () => {
         <div class="topic-fields">
           <input
             v-model="draft.title"
-            class="input is-small"
+            class="input"
             type="text"
             :placeholder="$t('tutor.check.topicTitle')"
             :aria-label="$t('tutor.check.topicTitle')"
             data-testid="topic-title"
           />
-          <input
-            v-model="draft.subtopics"
-            class="input is-small subtopics-input"
-            type="text"
-            :placeholder="$t('tutor.check.subtopics')"
-            :aria-label="$t('tutor.check.subtopics')"
-            data-testid="topic-subtopics"
-          />
+          <div class="tags">
+            <span v-for="(subtopic, sub) in draft.subtopics" :key="sub" class="tag mp-sensitive">
+              {{ subtopic }}
+              <button
+                type="button"
+                class="delete is-small"
+                :aria-label="$t('tutor.check.removeTopic', { topic: subtopic })"
+                @click="draft.subtopics.splice(sub, 1)"
+              />
+            </span>
+            <input
+              v-model="draft.newSubtopic"
+              class="input is-small new-subtopic"
+              type="text"
+              :placeholder="`+ ${$t('tutor.check.subtopic')}`"
+              :aria-label="$t('tutor.check.subtopic')"
+              data-testid="topic-subtopics"
+              @keydown.enter.prevent="addSubtopic(draft)"
+              @blur="addSubtopic(draft)"
+            />
+          </div>
         </div>
         <button
           type="button"
@@ -86,7 +104,7 @@ const save = () => {
       </ButtonComponent>
       <div class="editor-actions">
         <ButtonComponent type="submit" color="primary" class="is-small" data-testid="save-topics">
-          {{ $t('tutor.check.saveChanges') }}
+          {{ $t('tutor.check.save') }}
         </ButtonComponent>
         <ButtonComponent
           type="button"
@@ -125,27 +143,14 @@ const save = () => {
           <AiNote
             v-if="topic.origin === 'extracted' && topic.verification === 'unverified'"
             :label="$t('tutor.check.tag.check')"
-            :detail="$t('tutor.check.pleaseCheck')"
+            :detail="$t('tutor.check.origin.unverified')"
             data-testid="topic-note"
           />
-          <p
-            v-if="isSubtopicsShown && topic.subtopics?.length"
-            class="subtopics"
-            data-testid="subtopics"
-          >
-            {{ topic.subtopics.join(', ') }}
+          <p v-if="topic.subtopics?.length" class="subtopics" data-testid="subtopics">
+            {{ topic.subtopics.join(' · ') }}
           </p>
         </li>
       </ul>
-      <ButtonComponent
-        v-if="hasSubtopics"
-        is-discreet
-        class="is-small mt-2"
-        data-testid="toggle-subtopics"
-        @click="isSubtopicsShown = !isSubtopicsShown"
-      >
-        {{ isSubtopicsShown ? $t('tutor.check.hideSubtopics') : $t('tutor.check.showSubtopics') }}
-      </ButtonComponent>
     </template>
   </ReviewLine>
 </template>
@@ -176,7 +181,7 @@ const save = () => {
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  padding: 0.5rem 0;
+  padding: 0.6rem 0;
   border-bottom: 1px solid var(--neutral-10);
 }
 
@@ -184,20 +189,32 @@ const save = () => {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.4rem;
+  min-width: 0;
 }
 
-.subtopics-input {
-  color: var(--neutral-70);
+.tags {
+  align-items: center;
+  margin-bottom: 0;
 }
 
-.topic-row .delete {
-  margin-top: 0.4rem;
+.tags .tag {
+  margin-bottom: 0;
+  background: var(--neutral-10);
+}
+
+.new-subtopic {
+  width: 12rem;
+  box-shadow: none;
+}
+
+.topic-row > .delete {
+  margin-top: 0.6rem;
 }
 
 .editor-actions {
   display: flex;
   gap: 0.5rem;
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
 }
 </style>

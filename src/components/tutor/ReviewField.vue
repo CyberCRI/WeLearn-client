@@ -2,6 +2,7 @@
 import { computed, nextTick, ref } from 'vue';
 import ButtonComponent from '@/components/ButtonComponent.vue';
 import EditButton from '@/components/tutor/EditButton.vue';
+import AiNote from '@/components/tutor/AiNote.vue';
 import type { CourseField } from '@/types';
 
 // one checked piece of the course: its text, where it comes from and how sure that is, corrected
@@ -55,11 +56,7 @@ const handleSave = () => {
 </script>
 
 <template>
-  <div
-    class="review-field"
-    :class="{ 'is-unverified': status === 'unverified' }"
-    data-testid="review-field"
-  >
+  <div class="review-field" data-testid="review-field">
     <template v-if="isEditing">
       <!-- ponytail: not TextAreaComponent, which is the search box (its placeholder, minimum
            length and colours are the search's) -->
@@ -111,8 +108,14 @@ const handleSave = () => {
         {{ isExpanded ? $t('tutor.check.showLess') : $t('tutor.check.showMore') }}
       </ButtonComponent>
       <div class="actions">
+        <AiNote
+          v-if="status === 'unverified'"
+          :label="$t('tutor.check.tag.check')"
+          :detail="$t('tutor.check.origin.unverified')"
+          data-testid="field-origin"
+        />
         <span
-          v-if="status && !QUIET.includes(status)"
+          v-else-if="status && !QUIET.includes(status)"
           class="origin"
           :class="`is-${status}`"
           data-testid="field-origin"
@@ -153,12 +156,6 @@ const handleSave = () => {
 </template>
 
 <style scoped>
-/* not found word for word: a quiet mark for the teacher to check, never a reason to hide it */
-.review-field.is-unverified {
-  padding-left: 0.75rem;
-  border-left: 3px solid var(--lpi-yellow);
-}
-
 .field-line {
   display: flex;
   align-items: flex-start;
@@ -192,10 +189,6 @@ const handleSave = () => {
   &.is-edited,
   &.is-added {
     color: var(--primary-dark);
-  }
-  &.is-unverified {
-    color: var(--neutral-90);
-    font-weight: 600;
   }
 }
 </style>

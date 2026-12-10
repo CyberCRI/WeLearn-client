@@ -220,5 +220,5 @@ export const noteOf = (field: CourseField) =>
   field.origin === 'edited' || field.origin === 'added'
     ? `tutor.check.origin.${field.origin}`
     : field.verification === 'unverified'
-      ? 'tutor.check.pleaseCheck'
+      ? 'tutor.check.origin.unverified'
       : null;

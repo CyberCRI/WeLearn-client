@@ -1,5 +1,6 @@
 import i18n from '@/localisation/i18n';
-import type { ConnectionEvidence, Document } from '@/types';
+import type { AdaptationProposal, ConnectionEvidence, Document } from '@/types';
+import type { Development } from '@/stores/connections';
 import { normalise } from '@/utils/courseCheck';
 import { idToLabel } from '@/utils/strings';
 import { sessionParts } from '@/utils/courseReview';
@@ -97,4 +98,30 @@ export const placeInCourse = (
   const sessions = course.sessions.filter((line) => normalise(line).includes(wanted));
   const placement = sessions.length === 1 ? splitSession(sessions[0]).placement : null;
   return { kind: 'topic', index: 0, subject: anchor, placement, full: anchor };
+};
+
+// the teacher decided on a ready change: accepted, or skipped (the original kept)
+export const isDecided = (development: Pick<Development, 'status' | 'decision'> | null) =>
+  development?.status === 'ready' && development.decision !== 'pending';
+
+// how well a proposed change is supported, from the real result of its check: the level the API
+// gave it (never raised here), and the i18n keys of its short name and its explanation. when
+// limited, the first problem the check found is the explanation, in its own words
+export const changeSupport = (proposal: AdaptationProposal) => {
+  const KEY = 'tutor.additions.change.evidence';
+  if (proposal.checks?.status === 'unchecked') {
+    return {
+      level: 'unchecked',
+      head: `${KEY}.unchecked`,
+      detail: `${KEY}.uncheckedDetail`,
+      text: null
+    };
+  }
+  const { support } = proposal;
+  return {
+    level: support,
+    head: `${KEY}.${support}`,
+    detail: support === 'strong' ? `${KEY}.strongDetail` : `${KEY}.${support}Default`,
+    text: support === 'strong' ? null : proposal.checks?.problems[0] || null
+  };
 };

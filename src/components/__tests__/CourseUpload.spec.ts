@@ -1,5 +1,6 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
 import CourseUpload from '@/components/tutor/CourseUpload.vue';
 
 const mountUpload = (props: Record<string, unknown> = {}) => {
@@ -25,14 +26,17 @@ const mountUpload = (props: Record<string, unknown> = {}) => {
 const pdf = new File(['x'], 'syllabus.pdf', { type: 'application/pdf' });
 
 describe('CourseUpload', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
   it('asks for one syllabus file, and only continues with one', () => {
     const { wrapper } = mountUpload();
-    expect(wrapper.find('h1').text()).toBe('tutor.course.title');
+    expect(wrapper.find('h1').text()).toBe('tutor.steps.course');
     const input = wrapper.find('[data-testid="course-file-input"]');
     expect(input.attributes('multiple')).toBeUndefined();
     expect(wrapper.find('[data-testid="read-course-button"]').attributes('disabled')).toBeDefined();
-    expect(wrapper.text()).toContain('tutor.course.noFile');
-    expect(wrapper.find('[data-testid="ai-notice"]').text()).toBe('tutor.course.aiNotice');
+    expect(wrapper.find('[data-testid="footer-hint"]').text()).toBe('tutor.course.noFile');
   });
 
   it('takes the picked or dropped file', async () => {
@@ -47,6 +51,7 @@ describe('CourseUpload', () => {
 
   it('shows the file, can remove it, and reads it', async () => {
     const { wrapper, removeFile, action } = mountUpload({ file: pdf });
+    expect(wrapper.find('[data-testid="footer-hint"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="course-file"]').text()).toContain('syllabus.pdf');
     await wrapper.find('[data-testid="course-file"] .delete').trigger('click');
     expect(removeFile).toHaveBeenCalled();

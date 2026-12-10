@@ -73,7 +73,7 @@ describe('TeachingContext', () => {
     expect(plain.findAll('.field')).toHaveLength(2);
   });
 
-  it('marks values read from the syllabus once, with their line on hover', () => {
+  it('marks values read from the syllabus once, with their line one click away', () => {
     const wrapper = mountContext({
       context: { ...emptyTeachingContext(), level: 'l1', sessions: 12 },
       prefilled: ['level', 'sessions'],
@@ -81,7 +81,9 @@ describe('TeachingContext', () => {
     });
     const marks = wrapper.findAll('[data-testid="prefilled"]');
     expect(marks).toHaveLength(2);
-    expect(marks[0].attributes('title')).toBe('L 1- S1');
+    expect(marks[0].find('summary').text()).toBe('tutor.course.fromSyllabus');
+    expect(marks[0].find('[data-testid="prefilled-source"]').text()).toBe('L 1- S1');
+    expect(marks[1].find('[data-testid="prefilled-source"]').exists()).toBe(false);
     expect((wrapper.find('#context-sessions').element as HTMLInputElement).value).toBe('12');
   });
 
@@ -90,7 +92,9 @@ describe('TeachingContext', () => {
       context: { ...emptyTeachingContext(), discipline: 'Economics' },
       aiFilled: ['discipline']
     });
-    expect(wrapper.find('[data-testid="ai-filled"]').text()).toBe('tutor.course.readByAi');
+    const note = wrapper.find('[data-testid="ai-filled"]');
+    expect(note.text()).toContain('tutor.check.tag.check');
+    expect(note.attributes('aria-label')).toBe('tutor.check.tag.check: tutor.check.why.aiRead');
     expect(wrapper.find('[data-testid="prefilled"]').exists()).toBe(false);
   });
 });

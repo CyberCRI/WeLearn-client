@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AiNote from '@/components/tutor/AiNote.vue';
 import type { TeachingContext } from '@/types';
 import {
   LEVELS,
@@ -11,7 +12,8 @@ import {
 type Key = keyof TeachingContext;
 
 // quick choices for parts of the teaching context; all optional, a value the teacher did not give
-// stays empty. a value read from the syllabus is marked once, with the line it comes from on hover
+// stays empty. a value read from the syllabus is marked once, the passage it comes from one click
+// away
 const props = withDefaults(
   defineProps<{
     context: TeachingContext;
@@ -107,17 +109,20 @@ const isPrefilled = (key: Key) => props.prefilled.includes(key);
           :data-testid="`context-${key}`"
           @input="updateContext(key, valueOf($event) as never)"
         />
-        <p
-          v-if="isPrefilled(key)"
-          class="help from-syllabus mp-sensitive"
-          :title="evidence[key]"
-          data-testid="prefilled"
-        >
-          {{ $t('tutor.course.fromSyllabus') }}
-        </p>
-        <p v-else-if="aiFilled.includes(key)" class="help read-by-ai" data-testid="ai-filled">
-          {{ $t('tutor.course.readByAi') }}
-        </p>
+        <!-- where the value was read: the passage one click away, on any device -->
+        <details v-if="isPrefilled(key)" class="help from-syllabus" data-testid="prefilled">
+          <summary>{{ $t('tutor.course.fromSyllabus') }}</summary>
+          <q v-if="evidence[key]" class="source mp-sensitive" data-testid="prefilled-source">{{
+            evidence[key]
+          }}</q>
+        </details>
+        <AiNote
+          v-else-if="aiFilled.includes(key)"
+          class="help"
+          :label="$t('tutor.check.tag.check')"
+          :detail="$t('tutor.check.why.aiRead')"
+          data-testid="ai-filled"
+        />
       </div>
     </div>
   </section>
@@ -151,12 +156,21 @@ const isPrefilled = (key: Key) => props.prefilled.includes(key);
 
 .from-syllabus {
   color: var(--neutral-70);
-  cursor: help;
+  summary {
+    width: fit-content;
+    cursor: pointer;
+    text-decoration: underline dotted;
+  }
 }
 
-.read-by-ai {
-  color: var(--neutral-90);
-  font-weight: 600;
+.source {
+  display: block;
+  margin-top: 0.25rem;
+  padding: 0.35rem 0.6rem;
+  border-left: 3px solid var(--neutral-20);
+  background: var(--neutral-10);
+  font-style: italic;
+  color: var(--neutral-80);
 }
 
 @media (max-width: 1024px) {

@@ -64,7 +64,7 @@ test.describe('Tutor existing course path (syllabusV2)', () => {
     // screen 2: what WeLearn read, correctable, then confirmed and folded
     await expect(page.getByTestId('overview-title')).toContainText('Ecology');
     await expect(page.getByTestId('topic')).toHaveText(['Soil ecology']);
-    // the teaching context the syllabus states, read from its text and open for checking
+    // the teaching context the syllabus states, read from its text (folded below the course card)
     await expect(page.locator('#context-sessions')).toHaveValue('12');
     await page.getByTestId('edit-topics').click();
     await page.getByTestId('add-topic').click();
@@ -114,7 +114,10 @@ test.describe('Tutor existing course path (syllabusV2)', () => {
     const ideasAsked = page.waitForRequest('**/tutor/course/connection_ideas');
     await confirmCourse(page);
 
-    await expect(page.getByTestId('selected-count')).toBeVisible();
+    // nothing retained yet: the way on waits, and says why
+    await expect(page.getByTestId('to-updated')).toBeDisabled();
+    await expect(page.getByTestId('footer-hint')).toHaveText('Retenez au moins un lien.');
+    await expect(page.getByTestId('selected-count')).toHaveCount(0);
     expect((await ideasAsked).postDataJSON().course).toMatchObject({
       title: 'Ecology',
       topics: [{ title: 'Soil ecology', subtopics: [] }]
@@ -126,30 +129,32 @@ test.describe('Tutor existing course path (syllabusV2)', () => {
 
     await cards.first().getByTestId('select').click();
     await expect(cards.first().getByTestId('selected')).toBeVisible();
+    await expect(page.getByTestId('selected-count')).toContainText('1 lien retenu');
 
     // the chosen connection becomes one checked change, accepted with the teacher's wording
     const adaptationAsked = page.waitForRequest('**/tutor/course/adaptation');
-    await cards.first().getByTestId('develop').click();
+    await page.getByTestId('develop').click();
     const change = cards.first().getByTestId('development');
     await expect(change.getByTestId('change-text')).toHaveText('Add how soils store carbon.');
     await expect(change.getByTestId('placement-part')).toHaveText('Soil ecology');
     // where the word document will add it
     await expect(change.getByTestId('placement-line')).toHaveText(
-      'Après « Theme 1: Soil ecology »'
+      'Ajoutée après « Theme 1: Soil ecology »'
     );
     expect((await adaptationAsked).postDataJSON().connection).toMatchObject({
       title: 'Soil carbon',
       resources: [{}]
     });
     const acceptedCount = page.getByTestId('accepted-count');
-    await expect(acceptedCount).toHaveText('Aucune modification acceptée pour le moment');
+    await expect(acceptedCount).toHaveText('aucune modification acceptée');
+    await expect(page.getByTestId('to-updated')).toBeDisabled();
 
     // accepted as proposed, then taken back
     await change.getByTestId('accept-change').click();
     await expect(change.getByTestId('change-accepted')).toBeVisible();
     await expect(acceptedCount).toContainText('1 modification acceptée');
     await change.getByTestId('reconsider').click();
-    await expect(acceptedCount).toHaveText('Aucune modification acceptée pour le moment');
+    await expect(acceptedCount).toHaveText('aucune modification acceptée');
 
     await change.getByTestId('edit-change').click();
     await change.getByTestId('change-editor').fill('Add a session on soil carbon.');

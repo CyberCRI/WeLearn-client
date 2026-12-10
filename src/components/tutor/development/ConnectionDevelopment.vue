@@ -3,10 +3,13 @@ import { computed, ref } from 'vue';
 import ButtonComponent from '@/components/ButtonComponent.vue';
 import ChangeActions from '@/components/tutor/development/ChangeActions.vue';
 import ChangeEvidence from '@/components/tutor/development/ChangeEvidence.vue';
+import SupportBadge from '@/components/tutor/development/SupportBadge.vue';
+import WaitingLine from '@/components/tutor/WaitingLine.vue';
 import ChangeNotes from '@/components/tutor/development/ChangeNotes.vue';
 import ChangePlacement from '@/components/tutor/development/ChangePlacement.vue';
 import ChangeWording from '@/components/tutor/development/ChangeWording.vue';
 import { type Connection, useConnectionsStore } from '@/stores/connections';
+import { isDecided as isChangeDecided } from '@/utils/connections';
 
 // the one syllabus change WeLearn suggests for a connection, inside its card, read in four parts:
 // where it fits, the suggested wording, why it could be useful, and one sentence on how well it
@@ -18,6 +21,9 @@ const store = useConnectionsStore();
 const development = computed(() => props.connection.development);
 const proposal = computed(() => development.value?.proposal || null);
 
+// once decided, only where it goes, its wording and the decision stay
+const isDecided = computed(() => isChangeDecided(development.value));
+
 const isEditing = ref(false);
 const handleSave = (text: string) => {
   store.acceptChange(props.connection.id, text);
@@ -27,10 +33,9 @@ const handleSave = (text: string) => {
 
 <template>
   <section v-if="development" class="development" data-testid="development">
-    <p v-if="development.status === 'thinking'" class="waiting" role="status">
-      <span class="dot" aria-hidden="true" />
+    <WaitingLine v-if="development.status === 'thinking'">
       {{ $t('tutor.additions.change.thinking') }}
-    </p>
+    </WaitingLine>
 
     <div v-else-if="development.status !== 'ready'" class="problem" role="alert">
       <span data-testid="development-problem">{{
@@ -48,7 +53,10 @@ const handleSave = (text: string) => {
     </div>
 
     <template v-else-if="proposal">
-      <h4 class="change-title">{{ $t('tutor.additions.change.title') }}</h4>
+      <div class="change-head">
+        <h4 class="change-title">{{ $t('tutor.additions.change.title') }}</h4>
+        <SupportBadge v-if="!isDecided" :proposal="proposal" />
+      </div>
 
       <dl class="change">
         <dt>{{ $t('tutor.additions.change.placement') }}</dt>
@@ -67,12 +75,16 @@ const handleSave = (text: string) => {
           />
         </dd>
 
-        <dt>{{ $t('tutor.additions.change.why') }}</dt>
-        <dd data-testid="change-why">{{ proposal.why }}</dd>
+        <template v-if="!isDecided">
+          <dt>{{ $t('tutor.additions.change.why') }}</dt>
+          <dd data-testid="change-why">{{ proposal.why }}</dd>
+        </template>
       </dl>
 
-      <ChangeEvidence :proposal="proposal" />
-      <ChangeNotes :guidance="proposal.guidance" />
+      <template v-if="!isDecided">
+        <ChangeEvidence :proposal="proposal" />
+        <ChangeNotes :guidance="proposal.guidance" />
+      </template>
 
       <ChangeActions
         v-if="!isEditing"
@@ -94,27 +106,6 @@ const handleSave = (text: string) => {
   border-top: 1px solid var(--neutral-20);
 }
 
-.waiting {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--neutral-80);
-}
-
-.dot {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--lpi-violet);
-  animation: pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.3;
-  }
-}
-
 .problem {
   display: flex;
   flex-wrap: wrap;
@@ -123,6 +114,13 @@ const handleSave = (text: string) => {
   padding: 0.5rem 0.75rem;
   border-radius: 4px;
   background: var(--lpi-yellow-lighter);
+}
+
+.change-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
 }
 
 .change-title {

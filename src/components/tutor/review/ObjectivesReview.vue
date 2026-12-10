@@ -5,6 +5,7 @@ import EditButton from '@/components/tutor/EditButton.vue';
 import ObjectivesEditor from '@/components/tutor/review/ObjectivesEditor.vue';
 import { useCourseStore } from '@/stores/course';
 import { itemsOf, noteOf } from '@/utils/courseReview';
+import AiNote from '@/components/tutor/AiNote.vue';
 
 // the course's own learning objectives as a plain numbered list, competencies folded,
 // degree-level ones kept aside. objectives neither WeLearn nor the syllabus's headings place are
@@ -52,7 +53,13 @@ const unsortedItems = computed(() => itemsOf(store.courseObjectives, 'unsorted')
       <ol v-if="courseItems.length" class="plain-list" data-testid="list-objective">
         <li v-for="{ field, index } in shownCourseItems" :key="index" data-testid="objective-item">
           {{ field.value }}
-          <span v-if="noteOf(field)" class="muted" data-testid="item-note">
+          <AiNote
+            v-if="noteOf(field) === 'tutor.check.origin.unverified'"
+            :label="$t('tutor.check.tag.check')"
+            :detail="$t(noteOf(field)!)"
+            data-testid="item-note"
+          />
+          <span v-else-if="noteOf(field)" class="muted" data-testid="item-note">
             ({{ $t(noteOf(field)!) }})
           </span>
         </li>
@@ -85,7 +92,8 @@ const unsortedItems = computed(() => itemsOf(store.courseObjectives, 'unsorted')
       </details>
     </template>
 
-    <details v-if="unsortedItems.length" class="sub-part" data-testid="group-unsorted">
+    <!-- open: the teacher has to sort them -->
+    <details v-if="unsortedItems.length" class="sub-part callout" open data-testid="group-unsorted">
       <summary>{{ $t('tutor.check.unsortedTitle', { n: unsortedItems.length }) }}</summary>
       <p class="muted mb-2">{{ $t('tutor.check.unsortedHint') }}</p>
       <ul class="aside-list">
@@ -116,6 +124,12 @@ const unsortedItems = computed(() => itemsOf(store.courseObjectives, 'unsorted')
 </template>
 
 <style scoped>
+.callout {
+  padding: 0.6rem 0.9rem;
+  border-radius: 4px;
+  background: var(--lpi-yellow-lighter);
+}
+
 .part {
   margin-top: 0.5rem;
   padding-top: 0.75rem;
