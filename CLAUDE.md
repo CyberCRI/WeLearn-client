@@ -54,11 +54,11 @@ src/
   App.vue            # layout + boot calls: sources, corpus info, user/session (then latest chat thread, guest quota), bookmarks, account access
   router/index.ts    # routes + auth guard + query-param carry-over
   views/             # one per route
-  components/        # shared UI; feature subfolders: chat/ (history panel), tutor/ (draft/, review/, updated/, development/), learn/ (steps/, discipline/), MAS_tutor/, nav/, dropdowns/, icons/, modals/
+  components/        # shared UI; feature subfolders: chat/ (history panel), tutor/ (draft/, review/, updated/, development/), learn/ (steps/, discipline/), nav/, dropdowns/, icons/, modals/
   learn/             # Learn hub: modules list (moduleList.ts), progress, per-module structure (modules/<id>.ts)
   stores/            # one Pinia store per feature: chat, chatHistory, search, tutor (from-scratch syllabus), course, connections, courseDraft,
                      # syllabusEval (syllabus v2), bookmarks, sources, filters, user, auth, accountAccess, guestQuota, consent, metrics,
-                     # featureFlip, mas_tutor (/tutor_test)
+                     # featureFlip
   composables/       # useAuth, useChatHistory (the chat history panel), useDisciplineModule (screen state machine), useEvalForms, useGoTo, useOpenAll, useSyllabusExport
   utils/             # api.ts (axios instance), fetch.ts (API helpers), storage.ts, md-to-docx/, ...
   localisation/      # en.ts / fr.ts (+ authentication/, learn/ sub-namespaces); learn/content/ holds the learn module text, outside vue-i18n
@@ -86,8 +86,7 @@ tests/unit.setup.ts  # global $t mock → returns the key
 5. **`/learn` (Learn / Se former):** a hub of short modules listed in `src/learn/moduleList.ts`, each behind its own feature flip (`learnFoundations` and `learnFrameworks` on `dev` and `staging` only, `learnDiscipline` everywhere); the hub lists and numbers only the enabled ones. `foundations` and `frameworks` run in `LearnModule.vue` from typed steps, with progress through `src/learn/progress.ts`. Module content stays in the front, in two parts: the structure (`src/learn/modules/<id>.ts`: ids, order, answers, the same in every language) and one text file per language (`src/localisation/learn/content/<id>.<lang>.ts`, typed from the structure's ids, not in vue-i18n). `buildModule` merges them, and components only read content through `getModuleContent` / `useModuleContent`. UI labels (buttons, kickers, tags) go in vue-i18n under `learn.module.*` / `learn.discipline.*`, never in the content. `/learn/discipline` (old `/microlearning`, which redirects) is the discipline module: a screen state machine in `useDisciplineModule` (welcome → briefing → self-eval before → trail of steps → self-eval after → complete). Its content follows the same split: `DISCIPLINES` and `buildDiscipline` in `src/learn/modules/discipline.ts`, the text in `src/localisation/learn/content/discipline.<lang>.ts`. The self-evaluation answers are sent once each to `/metric/form_data` (`useEvalForms`, which keeps in localStorage which forms are done); the other answers stay in memory.
 6. **`/search`:** document similarity search (the query needs >5 words or >50 chars) plus SDG detection (`/search/sdg_classify`: the API calls an external classifier, VU Amsterdam's Aurora, so the browser never does).
 7. **`/bookmarks`:** the saved documents, with a bibliography export.
-8. `/tutor_test` (TestMAS) is a hidden experimental page. Don't remove it or `SecondStep.vue`, which it depends on.
-9. Other routes: `/profile` (accounts only), `/mes-choix` (privacy choices, where `analytics` is on), `/about`, `/terms`, `/register` and `/request-university` (reached from the Keycloak login, no header or nav: `meta.hideTemplate`), `/login` (back from the account set-up email) and the hidden `/features`.
+8. Other routes: `/profile` (accounts only), `/mes-choix` (privacy choices, where `analytics` is on), `/about`, `/terms`, `/register` and `/request-university` (reached from the Keycloak login, no header or nav: `meta.hideTemplate`), `/login` (back from the account set-up email) and the hidden `/features`.
 
 The nav entries and routes are gated by `featureFlip` store flags (see Conventions).
 
@@ -124,7 +123,7 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
   - **Prefixes:** composables are `useXxx` in `composables/useXxx.ts`. Stores are `useXxxStore`. Booleans start with `is` / `has` / `should` (`isLoading`, `hasSearchError`, `shouldRetryAction`). Event handlers are `handleXxx`.
   - **UPPER_SNAKE_CASE:** module-level constants and constant maps (`MAX_FILES`, `RELEVANCE_FACTOR`, `CHAT_STATUS`).
   - **snake_case:** only for API payload/response fields, so they match the backend (`thread_id`, `sdg_filter`, `document_id`). Don't carry it into local variable names.
-  - **Legacy names:** some existing names don't follow these rules (`mas_tutor.ts`, `MAS_tutor/`, `userInputMas.vue`, `current_disc`, `CheckboxCompnent.vue`). Don't copy them, and don't rename them unless the user asks, because renaming touches imports and snapshots.
+  - **Legacy names:** some existing names don't follow these rules (`current_disc`, `CheckboxCompnent.vue`). Don't copy them, and don't rename them unless the user asks, because renaming touches imports and snapshots.
 - **Typing:** shared domain types (`Document`, `ChatMessage`, `TutorSyllabus`, ...) live in `src/types/index.ts`. Add new ones there. `@typescript-eslint/no-unused-vars` is set to error.
 - **API types come from the API contract:**
   - The source of truth is `openapi.json` in WeLearn-api. `yarn gen:api` turns it into `src/types/generated/openapi.ts` (reads `openapi.json` from WeLearn-api `main` on GitHub; set `OPENAPI_SCHEMA=<path or url>` to use a local file or another branch). **Never edit `src/types/generated/`**; regenerate it and commit the result.

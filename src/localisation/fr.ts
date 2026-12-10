@@ -145,7 +145,6 @@ export const fr = {
   filterBySource: 'Filtrer par source',
   filterSDG: 'Filtrer par ODD',
   filteredBySDG: 'Filtré par l’ODD\u00a0: | Filtré par les ODD\u00a0:',
-  genSyllabus: 'Générer le syllabus',
   loadingChat: 'Chargement de la conversation...',
   goToSources: 'Voir les sources',
   goToTop: 'Retour en haut',
@@ -1042,21 +1041,6 @@ export const fr = {
       kept: 'Vos informations sont conservées.',
       retry: 'Réessayer',
       cancel: 'Annuler'
-    },
-    // used by the hidden /tutor_test version
-    summaries: {
-      noFileName: 'Aucun nom de fichier fourni',
-      title: 'Résumés des documents importés',
-      description:
-        'WeLearn a extrait les points clés de vos documents importés pour générer le syllabus.'
-    },
-    secondStep: {
-      title: 'Sélectionnez des ressources additionnelles',
-      description:
-        "Les ressources ci-dessous sont liées aux Objectifs de développement durable (ODD), et seront utilisées pour intégrer la durabilité dans votre cours. Si aucune ressource additionnelle n'est sélectionnée, le syllabus sera basé uniquement sur vos documents.",
-      noSources: 'Aucune ressource en lien avec vos documents n’a été trouvée.',
-      noSourcesDescription:
-        'Vous pouvez poursuivre uniquement avec vos documents importés, mais l’intégration de la durabilité dans votre syllabus pourrait être limitée.\nPour parcourir des ressources additionnelles différentes, revenez à l’étape précédente pour modifier vos documents importés.'
     }
   },
   microlearning: {
@@ -1111,8 +1095,6 @@ export const fr = {
   previous: 'Précédent',
   previous_page: 'Page précédente',
   next_page: 'Page suivante',
-  validate: 'Valider',
-  validated: 'Validé',
   edit: 'Modifier',
   save: 'Enregistrer',
   finish: 'Terminer',
@@ -1121,63 +1103,6 @@ export const fr = {
   maybe: 'Peut-être',
   notForNow: "Pas pour l'instant",
   typeHere: 'Écrivez votre réponse ici',
-  courseInformation: 'Informations sur le cours',
-  inputMode: 'Mode de saisie',
-  inputFile: 'Ajouter un fichier',
-  courseMetadataOnly: 'Informations sur le cours uniquement',
-  courseMetadataAndDocument: 'Informations sur le cours + document',
-  existingSyllabus: 'Syllabus existant',
-  discipline: 'Matière',
   disciplinePlaceholder: 'Exemple\u00a0: Sociolinguistique',
-  disciplineExample: 'Exemple\u00a0: Sociolinguistique',
-  topic: 'Thème',
-  topicPlaceholder: 'Exemple\u00a0: Sociolinguistique et justice sociale',
-  topicExample: 'Exemple\u00a0: Sociolinguistique et justice sociale',
-  level: 'Niveau d’études',
-  levelPlaceholder: 'Exemple\u00a0: Licence',
-  levelExample: 'Exemple\u00a0: Licence',
-  num_sessions: 'Nombre de séances',
-  numSessionsPlaceholder: 'Nombre de séances dans le cours',
-  numSessionsExample: 'Exemple\u00a0: 6',
-  session_duration: 'Durée d’une séance (en heures)',
-  sessionDurationPlaceholder: 'Durée d’une séance en heures',
-  sessionDurationExample: 'Exemple\u00a0: 1,5',
-  syllabus_mode: 'Mode de saisie du syllabus',
-  session_type: 'Type de séance',
-  sessionTypePlaceholder: 'Cours magistral, TD, TP, etc.',
-  sessionTypeExample: 'Exemple\u00a0: Cours magistral',
-  class_size: 'Taille de la classe',
-  classSizePlaceholder: 'Nombre d’étudiant·es',
-  classSizeExample: 'Exemple\u00a0: 30',
-  session_mode: 'Mode de séance',
-  inPerson: 'Présentiel',
-  remote: 'Distanciel',
-  hybrid: 'Hybride',
-  output_language: 'Langue de sortie',
-  french: 'Français',
-  english: 'Anglais',
-  PRESENTIEL: 'Présentiel',
-  REMOTE: 'Distanciel',
-  HYBRID: 'Hybride',
-  user_description: 'Description du cours',
-  courseDescriptionPlaceholder: 'Ajoutez une brève description pour améliorer le syllabus généré.',
-  descriptionExample:
-    'Exemple\u00a0: Ce cours propose une introduction aux grandes questions de la sociolinguistique, en étudiant les liens entre langage et société, les politiques linguistiques, le contact des langues et les méthodes de recherche. Il permet d’acquérir les principales théories, la terminologie de base et les méthodologies du travail de terrain et de l’analyse sociolinguistique.',
-  courseDescription: 'Description',
-  learningObjectives: 'Objectifs d’apprentissage',
-  learningObjectivesSubtitle:
-    'Les objectifs d’apprentissage sont des énoncés clairs et concis qui décrivent ce que les étudiant·es devraient savoir, comprendre ou être capables de faire à la fin d’un cours ou d’une leçon.',
-  sustainabilityIntegration: 'Intégration de la durabilité',
-  sustainabilityIntegrationSubtitle:
-    "L'intégration de la durabilité dans un cours consiste à incorporer des concepts, des pratiques et des perspectives liés au développement durable dans le contenu, les activités et les évaluations du cours. Cela peut inclure l'exploration des enjeux environnementaux, sociaux et économiques, ainsi que la promotion de la pensée critique et de la responsabilité envers les générations futures.",
-  resourcesUsed: 'Ressources utilisées',
-  learningOutcomes: 'Résultats d’apprentissage',
-  learningOutcomesSubtitle:
-    'Les résultats d’apprentissage sont des énoncés spécifiques qui décrivent ce que les étudiant·es devraient être capables de démontrer ou d’accomplir à la fin d’un cours ou d’une leçon. Ils sont mesurables et observables, permettant aux enseignant·es d’évaluer si les objectifs d’apprentissage ont été atteints.',
-  competencies: 'Compétences',
-  greenCompCompetenciesSubtitle:
-    'Les compétences sont un ensemble de connaissances, de savoir-faire et d’attitudes qu’un individu développe et utilise pour accomplir des tâches, résoudre des problèmes et s’adapter à différentes situations. Elles peuvent être techniques, cognitives, sociales ou émotionnelles, et sont essentielles pour réussir dans la vie professionnelle et personnelle.',
-  greenCompCompetencies: 'Compétences GreenComp',
-  provideFeedback: 'Faites un retour',
-  seeConnectionExplanation: "Voir l'explication"
+  levelPlaceholder: 'Exemple\u00a0: Licence'
 };

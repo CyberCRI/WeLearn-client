@@ -85,13 +85,7 @@ describe('storage', () => {
   });
 
   it('removes what older versions kept and this one does not', () => {
-    for (const key of [
-      'chat',
-      'chatSources',
-      'searchInput',
-      'searchMessageId',
-      'courseMetadaRef'
-    ]) {
+    for (const key of ['chat', 'chatSources', 'searchInput', 'searchMessageId']) {
       saveToStorage(key, 'old');
     }
     saveToStorage('chatThreadId', 'thread-1');
