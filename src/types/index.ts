@@ -32,10 +32,10 @@ export interface ErrorDetails {
 // one of the user's chats, as the api lists them
 export type ChatThread = ApiSchema<'ChatThreadRead'>;
 
-export interface ChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
-}
+// a message of the chat, as the history gives it. a question, or an answer still streaming, has no
+// count of removed citations yet
+export type ChatMessage = Omit<ApiSchema<'ChatHistoryMessage'>, 'citations_removed'> &
+  Partial<Pick<ApiSchema<'ChatHistoryMessage'>, 'citations_removed'>>;
 
 export interface ChatProcessingMetadata {
   status: 'processing';

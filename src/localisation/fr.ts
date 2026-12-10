@@ -38,6 +38,8 @@ export const fr = {
   clearBookmarks: 'Supprimer tous les favoris',
   clearChat: 'Effacer la conversation',
   chatError: "Une erreur s'est produite. Veuillez réessayer plus tard.",
+  citationsRemoved:
+    'Certaines références ont été retirées car elles ne correspondaient pas aux documents trouvés pour cette réponse.',
   cancel: 'Annuler',
   cannotBeUndone: 'Cette action est irréversible.',
   confirmClearChat: 'Supprimer toute cette conversation\u00a0?',

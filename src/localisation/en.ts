@@ -37,6 +37,8 @@ export const en = {
   clearBookmarks: 'Clear bookmarks',
   clearChat: 'Clear chat',
   chatError: 'Something went wrong. Please try again later.',
+  citationsRemoved:
+    'Some references were removed because they did not match the documents found for this answer.',
   cancel: 'Cancel',
   cannotBeUndone: "This can't be undone.",
   confirmClearChat: 'Delete this whole conversation?',

@@ -108,9 +108,10 @@ const clearChat = () => {
         <div class="bubbles-wrapper">
           <ChatBuble
             :key="`${index}-${role}`"
-            v-for="({ content, role }, index) in store.chatMessagesList"
+            v-for="({ content, role, citations_removed }, index) in store.chatMessagesList"
             :message="content"
             :isUSer="role === 'user'"
+            :citationsRemoved="citations_removed"
             :isLast="index === store.chatMessagesList.length - 1"
             :shouldDisable="computedStatus !== CHAT_STATUS.DONE"
           />

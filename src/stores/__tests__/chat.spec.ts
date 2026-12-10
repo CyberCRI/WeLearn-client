@@ -200,6 +200,20 @@ describe('chat store', () => {
       expect(store.chatStatus).toBe(CHAT_STATUS.DONE);
     });
 
+    it('keeps the count of citations removed from each answer of the history', async () => {
+      localStorage.setItem('chatThreadId', 'thread-1');
+      const history = [
+        { role: 'user', content: 'hi', citations_removed: 0 },
+        { role: 'assistant', content: 'See [[1]](https://doc)', citations_removed: 2 }
+      ];
+      vi.mocked(baseGetAxios).mockResolvedValue(history);
+      const store = useChatStore();
+
+      await store.initializeChat();
+
+      expect(store.chatMessagesList.at(-1)?.citations_removed).toBe(2);
+    });
+
     it('keeps the empty status for an empty history', async () => {
       localStorage.setItem('chatThreadId', 'thread-1');
       vi.mocked(baseGetAxios).mockResolvedValue([]);
@@ -898,6 +912,43 @@ describe('chat store', () => {
       await store.onSendMessage('a question');
 
       expect(store.chatMessagesList.at(-1)).toEqual({ role: 'assistant', content: 'Hello' });
+    });
+
+    it('keeps the count of citations removed, sent with the final content', async () => {
+      mockStream([
+        sse({ status: 'streaming', content: 'See [1] and [9]' }),
+        sse({
+          status: 'stop',
+          content: '',
+          final_content: 'See [[1]](https://doc)',
+          citations_removed: 1
+        })
+      ]);
+      const store = useChatStore();
+
+      await store.onSendMessage('a question');
+
+      expect(store.chatMessagesList.at(-1)).toEqual({
+        role: 'assistant',
+        content: 'See [[1]](https://doc)',
+        citations_removed: 1
+      });
+    });
+
+    it('keeps the count of citations removed when the final event has no final content', async () => {
+      mockStream([
+        sse({ status: 'streaming', content: 'Hello' }),
+        sse({ status: 'stop', content: '', citations_removed: 0 })
+      ]);
+      const store = useChatStore();
+
+      await store.onSendMessage('a question');
+
+      expect(store.chatMessagesList.at(-1)).toEqual({
+        role: 'assistant',
+        content: 'Hello',
+        citations_removed: 0
+      });
     });
 
     it('sets the error state when the stream cannot be opened', async () => {
