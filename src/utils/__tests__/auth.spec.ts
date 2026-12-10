@@ -104,3 +104,65 @@ describe('getUserAndSession', () => {
     expect(auth.askToSignUp).not.toHaveBeenCalled();
   });
 });
+
+describe('whenSessionReady', () => {
+  // a fresh module each time: the promise is made once, when the module loads
+  const loadAuth = async () => {
+    vi.resetModules();
+    return import('../auth');
+  };
+
+  const isSettled = async (promise: Promise<unknown>) => {
+    let settled = false;
+    promise.then(() => (settled = true));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return settled;
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    setActivePinia(createPinia());
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.mocked(basePostAxios).mockReset();
+    vi.restoreAllMocks();
+  });
+
+  it('waits while user_and_session has not been asked', async () => {
+    const { whenSessionReady } = await loadAuth();
+
+    expect(await isSettled(whenSessionReady())).toBe(false);
+  });
+
+  it('waits while user_and_session has not answered', async () => {
+    vi.mocked(basePostAxios).mockReturnValue(new Promise(() => {}));
+    const { getUserAndSession, whenSessionReady } = await loadAuth();
+
+    getUserAndSession();
+
+    expect(await isSettled(whenSessionReady())).toBe(false);
+  });
+
+  it('is ready once user_and_session answered', async () => {
+    vi.mocked(basePostAxios).mockResolvedValue({
+      data: { session_id: 'session-1', user_id: 'user-1', message: 'ok' }
+    } as PostResponse);
+    const { getUserAndSession, whenSessionReady } = await loadAuth();
+
+    await getUserAndSession();
+
+    expect(await isSettled(whenSessionReady())).toBe(true);
+  });
+
+  // a failed session must not keep what waits for it loading forever
+  it('is ready when user_and_session failed too', async () => {
+    vi.mocked(basePostAxios).mockRejectedValue(tooManyGuests);
+    const { getUserAndSession, whenSessionReady } = await loadAuth();
+
+    await expect(getUserAndSession()).rejects.toBe(tooManyGuests);
+
+    expect(await isSettled(whenSessionReady())).toBe(true);
+  });
+});

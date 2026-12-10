@@ -4,6 +4,14 @@ import { useAuthStore } from '@/stores/auth';
 import { apiErrorCode } from '@/utils/apiErrors';
 import type { ApiResponse } from '@/types/api';
 
+// made when the module loads, so a page that asks before App.vue's boot call waits for it too
+let markSessionReady: () => void;
+const sessionReady = new Promise<void>((resolve) => (markSessionReady = resolve));
+
+// for calls the API answers for the session's user (the chat list): after a login, the stored
+// session is still the guest's until user_and_session answers. also ready when that call failed
+export const whenSessionReady = (): Promise<void> => sessionReady;
+
 export const getUserAndSession = async (referer?: string): Promise<string> => {
   try {
     const status = await handleUserAndSessionPost(referer);
@@ -18,6 +26,8 @@ export const getUserAndSession = async (referer?: string): Promise<string> => {
       authStore.askToSignUp('tooManyGuests');
     }
     throw error;
+  } finally {
+    markSessionReady();
   }
 };
 
