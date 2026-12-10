@@ -107,6 +107,8 @@ export type CourseField = {
   source?: string | null;
 };
 
+export type SessionMode = 'PRESENTIEL' | 'DISTANCIEL' | 'HYBRIDE';
+
 // how the course is taught; empty means the teacher did not say, never a default
 export type TeachingContext = {
   title: string;
@@ -115,7 +117,7 @@ export type TeachingContext = {
   sessions: number | null;
   sessionLength: number | null; // hours
   sessionType: string;
-  sessionMode: ApiSchema<'SessionMode'> | '';
+  sessionMode: SessionMode | '';
   classSize: number | null;
 };
 
