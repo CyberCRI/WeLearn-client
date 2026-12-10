@@ -12,38 +12,37 @@ import LinesLeaningIcon from '@/components/icons/LinesLeaningIcon.vue';
 const sourcesStore = useSourcesStore();
 const { isFeatureEnabled } = useFeatureFlipStore();
 
-// same icons and flags as the nav, so a tool hidden there is hidden here too
+// same order, icons, labels (nav.*) and flags as the nav, so a tool hidden there is hidden here too
 const TOOLS = [
-  { id: 'search', to: '/search', icon: SearchIcon, color: '--learn-blue' },
-  { id: 'chat', to: '/q-and-a', icon: QnAIcon, color: '--learn-green' },
-  { id: 'tutor', to: '/tutor', icon: BookIcon, color: '--learn-violet' },
-  { id: 'learn', to: '/learn', icon: LinesLeaningIcon, color: '--learn-orange' }
+  { id: 'chat', nav: 'chat', to: '/q-and-a', icon: QnAIcon, color: '--learn-green' },
+  { id: 'tutor', nav: 'syllabus', to: '/tutor', icon: BookIcon, color: '--learn-violet' },
+  { id: 'learn', nav: 'learn', to: '/learn', icon: LinesLeaningIcon, color: '--learn-orange' },
+  { id: 'search', nav: 'search', to: '/search', icon: SearchIcon, color: '--learn-blue' }
 ] as const;
 const tools = computed(() => TOOLS.filter((t) => isFeatureEnabled(t.id)));
 
 const STATS = ['documents', 'analysed', 'sdgs'] as const;
-const CRITERIA = [
-  { id: 'open', color: '--learn-green' },
-  { id: 'reliable', color: '--learn-blue' },
-  { id: 'relevant', color: '--learn-violet' }
-] as const;
+const CRITERIA = ['open', 'reliable', 'relevant'] as const;
 const DIFFERENTIATORS = ['grounded', 'sdg', 'teaching', 'open', 'frugal', 'sovereign'] as const;
-const DIFF_COLORS = ['--learn-green', '--learn-blue', '--learn-violet', '--learn-orange'];
 const ACCESS = ['universities', 'others'] as const;
 
 const formatNumber = (n: number) => new Intl.NumberFormat(i18n.global.locale.value).format(n);
+// the store keeps the last total seen; the rounded text only covers a first visit without the API
+const statValue = (stat: (typeof STATS)[number]) =>
+  stat === 'documents' && sourcesStore.totalInQdrant
+    ? formatNumber(sourcesStore.totalInQdrant)
+    : i18n.global.t(`about.stats.${stat}.value`);
 </script>
 
 <template>
   <div class="about-page py-5 px-4">
     <header class="hero-block">
-      <p class="kicker">{{ $t('about.kicker') }}</p>
       <h1 class="title is-3 is-size-4-mobile">{{ $t('about.title') }}</h1>
       <p class="subtitle is-6">{{ $t('about.intro') }}</p>
       <dl class="stats">
         <div v-for="stat in STATS" :key="stat" class="stat">
           <dt>{{ $t(`about.stats.${stat}.label`) }}</dt>
-          <dd>{{ $t(`about.stats.${stat}.value`) }}</dd>
+          <dd>{{ statValue(stat) }}</dd>
         </div>
       </dl>
     </header>
@@ -61,9 +60,10 @@ const formatNumber = (n: number) => new Intl.NumberFormat(i18n.global.locale.val
         >
           <span class="icon-bubble" aria-hidden="true"><component :is="tool.icon" /></span>
           <span>
-            <strong class="tool-name">{{ $t(`about.tools.${tool.id}.title`) }}</strong>
+            <strong class="tool-name">{{ $t(`nav.${tool.nav}`) }}</strong>
             <span class="tool-text">{{ $t(`about.tools.${tool.id}.text`) }}</span>
           </span>
+          <span class="go" aria-hidden="true">→</span>
         </RouterLink>
       </div>
       <p class="note">{{ $t('about.tools.audience') }}</p>
@@ -73,14 +73,9 @@ const formatNumber = (n: number) => new Intl.NumberFormat(i18n.global.locale.val
       <h2 id="about-resources" class="title is-5">{{ $t('about.resources.title') }}</h2>
       <p class="subtitle is-6">{{ $t('about.resources.intro') }}</p>
       <div class="grid-3">
-        <div
-          v-for="c in CRITERIA"
-          :key="c.id"
-          class="criterion"
-          :style="{ '--c': `var(${c.color})` }"
-        >
-          <strong>{{ $t(`about.resources.${c.id}.title`) }}</strong>
-          <p>{{ $t(`about.resources.${c.id}.text`) }}</p>
+        <div v-for="c in CRITERIA" :key="c" class="criterion">
+          <strong>{{ $t(`about.resources.${c}.title`) }}</strong>
+          <p>{{ $t(`about.resources.${c}.text`) }}</p>
         </div>
       </div>
 
@@ -124,19 +119,12 @@ const formatNumber = (n: number) => new Intl.NumberFormat(i18n.global.locale.val
     <section aria-labelledby="about-why">
       <h2 id="about-why" class="title is-5">{{ $t('about.why.title') }}</h2>
       <p class="subtitle is-6">{{ $t('about.why.intro') }}</p>
-      <ol class="grid-2 differentiators">
-        <li
-          v-for="(d, i) in DIFFERENTIATORS"
-          :key="d"
-          :style="{ '--c': `var(${DIFF_COLORS[i % DIFF_COLORS.length]})` }"
-        >
-          <span class="num" aria-hidden="true">{{ i + 1 }}</span>
-          <span>
-            <strong>{{ $t(`about.why.${d}.title`) }}</strong>
-            <span class="diff-text">{{ $t(`about.why.${d}.text`) }}</span>
-          </span>
+      <ul class="grid-2 differentiators">
+        <li v-for="d in DIFFERENTIATORS" :key="d">
+          <strong>{{ $t(`about.why.${d}.title`) }}</strong>
+          <span class="diff-text">{{ $t(`about.why.${d}.text`) }}</span>
         </li>
-      </ol>
+      </ul>
     </section>
 
     <section class="frugal" aria-labelledby="about-frugal">
@@ -198,20 +186,10 @@ const formatNumber = (n: number) => new Intl.NumberFormat(i18n.global.locale.val
   gap: 3.5rem;
 }
 
-.kicker {
-  margin-bottom: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--primary-dark);
-}
-
 .hero-block {
   padding: 2rem;
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--primary-lighter), var(--neutral-0) 70%);
-  border: 1px solid var(--primary-light);
+  background: var(--primary-lighter);
 }
 
 .hero-block .subtitle {
@@ -265,7 +243,7 @@ const formatNumber = (n: number) => new Intl.NumberFormat(i18n.global.locale.val
   grid-template-columns: repeat(3, 1fr);
 }
 
-/* same card as the learn hub (LearnModuleCard) */
+/* ponytail: styled like LearnModuleCard, which needs a number, a duration and a done state */
 .tool-card {
   display: flex;
   gap: 1rem;
@@ -283,6 +261,19 @@ const formatNumber = (n: number) => new Intl.NumberFormat(i18n.global.locale.val
 .tool-card:focus-visible {
   border-color: var(--c);
   box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}
+
+.go {
+  margin-left: auto;
+  align-self: center;
+  color: var(--neutral-50);
+  transition: transform 0.15s;
+}
+
+.tool-card:hover .go,
+.tool-card:focus-visible .go {
+  color: var(--c);
+  transform: translateX(3px);
 }
 
 .icon-bubble {
@@ -320,12 +311,9 @@ const formatNumber = (n: number) => new Intl.NumberFormat(i18n.global.locale.val
   color: var(--neutral-70);
 }
 
-/* the same colored top edge as the numbered cards of the learn modules */
 .criterion {
-  padding: 1.25rem;
-  border-radius: 12px;
-  border-top: 4px solid var(--c);
-  background: color-mix(in srgb, var(--c) 6%, var(--neutral-0));
+  padding: 1rem 0 0;
+  border-top: 2px solid var(--primary);
 }
 
 .criterion p {
@@ -361,23 +349,9 @@ const formatNumber = (n: number) => new Intl.NumberFormat(i18n.global.locale.val
 }
 
 .differentiators li {
-  display: flex;
-  gap: 0.85rem;
   padding: 1.1rem 1.25rem;
   border: 1px solid var(--neutral-20);
   border-radius: 12px;
-}
-
-.num {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 1.8rem;
-  height: 1.8rem;
-  border-radius: 50%;
-  background: var(--c);
-  color: #fff;
-  font-weight: 700;
 }
 
 .frugal {

@@ -250,13 +250,12 @@ export const fr = {
   },
   languages: 'Langues',
   about: {
-    kicker: 'À propos',
     title: 'L’éducation à la durabilité, facilitée',
     intro:
       'Développée par le Learning Planet Institute, WeLearn est une plateforme d’apprentissage propulsée par l’IA et conçue pour l’éducation aux Objectifs de développement durable (ODD). Elle aide les enseignant·es du supérieur à intégrer la durabilité dans leur cours disciplinaire.',
     stats: {
       documents: { value: '≈ 2 M', label: 'documents liés aux ODD' },
-      analysed: { value: '25 M+', label: 'documents en ligne analysés' },
+      analysed: { value: '≈ 25 millions', label: 'documents en ligne analysés' },
       sdgs: { value: '17', label: 'Objectifs de développement durable couverts' }
     },
     tools: {
@@ -264,19 +263,15 @@ export const fr = {
       intro:
         'Quatre outils pédagogiques, tous alimentés par une sélection de ressources de qualité.',
       search: {
-        title: 'Recherche sémantique',
         text: 'Trouvez des ressources de qualité sur la durabilité à partir de n’importe quel texte.'
       },
       chat: {
-        title: 'Assistant conversationnel',
         text: 'Posez vos questions et obtenez des réponses étayées par des ressources fiables.'
       },
       tutor: {
-        title: 'Conception de syllabus',
         text: 'Transformez un document ou un ensemble de ressources en une première trame de syllabus.'
       },
       learn: {
-        title: 'Micro-formation',
         text: 'Formez-vous en quelques minutes en reliant votre discipline aux ODD.'
       },
       audience:
@@ -326,7 +321,7 @@ export const fr = {
       },
       sovereign: {
         title: 'La souveraineté et l’éthique',
-        text: 'Un hébergement souverain (SecNumCloud), un modèle à poids ouverts de Mistral et aucun profilage publicitaire.'
+        text: 'Un hébergement en Europe, un modèle à poids ouverts hébergé par Mistral et aucun profilage publicitaire.'
       }
     },
     frugal: {
@@ -347,7 +342,7 @@ export const fr = {
       },
       others: {
         title: 'Autres comptes (personnels ou non universitaires)',
-        text: 'Accès restreint et limité dans le temps, à titre expérimental. Cet accès peut être révoqué à tout moment.'
+        text: 'Accès restreint et limité dans le temps, à titre expérimental.'
       }
     },
     partners: {

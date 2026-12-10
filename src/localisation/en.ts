@@ -245,32 +245,27 @@ export const en = {
   },
   languages: 'Languages',
   about: {
-    kicker: 'About',
     title: 'Sustainability education made easy',
     intro:
       'Developed by the Learning Planet Institute, WeLearn is an AI-powered learning platform built for education on the Sustainable Development Goals (SDGs). It helps higher education teachers bring sustainability into their own discipline.',
     stats: {
       documents: { value: '≈ 2M', label: 'SDG-related documents' },
-      analysed: { value: '25M+', label: 'online documents analysed' },
+      analysed: { value: '≈ 25 million', label: 'online documents analysed' },
       sdgs: { value: '17', label: 'Sustainable Development Goals covered' }
     },
     tools: {
       title: 'What you can do with WeLearn',
       intro: 'Four teaching tools, all powered by a curated selection of quality resources.',
       search: {
-        title: 'Semantic search',
         text: 'Find quality resources on sustainability from any piece of text.'
       },
       chat: {
-        title: 'Conversational assistant',
         text: 'Ask questions and get answers backed by reliable resources.'
       },
       tutor: {
-        title: 'Syllabus design',
         text: 'Turn a document or a set of resources into a first syllabus outline.'
       },
       learn: {
-        title: 'Micro-training',
         text: 'Learn in a few minutes how your discipline connects to the SDGs.'
       },
       audience:
@@ -320,7 +315,7 @@ export const en = {
       },
       sovereign: {
         title: 'Sovereign and ethical',
-        text: 'Sovereign hosting (SecNumCloud), an open-weight Mistral model and no ad profiling.'
+        text: 'Hosting in Europe, an open-weight model hosted by Mistral and no ad profiling.'
       }
     },
     frugal: {
@@ -341,7 +336,7 @@ export const en = {
       },
       others: {
         title: 'Other accounts (personal or non-university)',
-        text: 'Restricted, time-limited access on an experimental basis. This access may be revoked at any time.'
+        text: 'Restricted, time-limited access on an experimental basis.'
       }
     },
     partners: {

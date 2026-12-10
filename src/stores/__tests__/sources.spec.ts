@@ -21,6 +21,7 @@ const doc = (id: string) => ({ payload: { document_id: id } }) as Document;
 describe('sources store', () => {
   beforeEach(() => {
     auth.isGuest = false;
+    localStorage.clear();
     setActivePinia(createPinia());
   });
 
@@ -101,6 +102,19 @@ describe('sources store', () => {
 
       expect(store.infoPerCorpus).toEqual([]);
       expect(store.totalInQdrant).toBe(0);
+    });
+
+    it('keeps the last total seen when a later request fails', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.mocked(baseGetAxios).mockResolvedValue([{ corpus: 'ted', qty_in_qdrant: 7 }]);
+      await useSourcesStore().getInfoPerCorpus();
+
+      setActivePinia(createPinia());
+      vi.mocked(baseGetAxios).mockRejectedValue(new Error('Network Error'));
+      const store = useSourcesStore();
+      await store.getInfoPerCorpus();
+
+      expect(store.totalInQdrant).toBe(7);
     });
   });
 
