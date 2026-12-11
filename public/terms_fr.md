@@ -260,7 +260,8 @@ La plateforme WeLearn utilise des traceurs (principalement le stockage local de 
 - votre progression dans les modules « Se former » ;
 - si vous le choisissez, le brouillon de votre cours (comptes connectés seulement) ;
 - pour un invité, le syllabus en attente de téléchargement pendant la connexion, pendant 24 heures au plus ;
-- vos choix de consentement.
+- vos choix de consentement ;
+- le dernier nombre connu de documents dans WeLearn, affiché s’il ne peut pas être chargé.
 
 Le texte de vos conversations et de vos recherches n’est pas gardé d’un onglet à l’autre. Notre service de connexion (Keycloak) dépose aussi, sur son propre domaine, les cookies nécessaires à votre connexion.
 

@@ -7,12 +7,14 @@ import { exportBibliography } from '@/utils/fetch';
 import { track } from '@/utils/analytics';
 import { useAuthStore } from '@/stores/auth';
 import { isAccountRequired } from '@/utils/apiErrors';
+import { getFromStorage, saveToStorage } from '@/utils/storage';
 
 export const useSourcesStore = defineStore('sources', () => {
   const categorySourceMap = ref<Record<string, Corpus[]> | null>(null);
   const sourceCategoryMap: Ref<Record<string, string>> = ref({});
   const infoPerCorpus: Ref<ApiResponse<'/metric/nb_docs_info_per_corpus'>> = ref([]);
-  const totalInQdrant: Ref<number> = ref(0);
+  // last total seen in this browser, shown when the request fails
+  const totalInQdrant: Ref<number> = ref(getFromStorage('docsTotal') || 0);
   const isExportingBibliography = ref(false);
 
   async function getSourcesList() {
@@ -66,6 +68,7 @@ export const useSourcesStore = defineStore('sources', () => {
         return acc;
       }, 0);
       totalInQdrant.value = totalDocsInQdrant;
+      saveToStorage('docsTotal', totalDocsInQdrant);
     } catch {
       console.error('unable to get info per corpus');
       infoPerCorpus.value = [];
