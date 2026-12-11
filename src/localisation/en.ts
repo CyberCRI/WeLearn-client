@@ -143,7 +143,6 @@ export const en = {
   filterBySource: 'Filter by source',
   filterSDG: 'Filter by SDG',
   filteredBySDG: 'Filtered by SDG: | Filtered by SDGs:',
-  genSyllabus: 'Generate syllabus',
   loadingChat: 'Loading the conversation...',
   goToSources: 'View sources',
   goToTop: 'Back to top',
@@ -1072,21 +1071,6 @@ export const en = {
       kept: 'Your inputs are kept.',
       retry: 'Try again',
       cancel: 'Cancel'
-    },
-    // used by the hidden /tutor_test version
-    summaries: {
-      noFileName: 'No file name provided',
-      title: 'Uploaded documents summaries',
-      description:
-        'WeLearn has extracted the following summaries from your uploaded documents. You can review them before proceeding to the next step.'
-    },
-    secondStep: {
-      title: 'Select additional resources',
-      description:
-        'The resources below relate to the Sustainable Development Goals (SDGs), and will be used to integrate sustainability into your course. If no additional resources are selected, the syllabus will be generated based on your reference documents only.',
-      noSources: 'No resources related to your documents were found.',
-      noSourcesDescription:
-        'You can proceed with your uploaded documents only, but sustainability integration in the generated syllabus may be limited.\nTo explore more resources, return to the previous step to modify your uploaded documents.'
     }
   },
   microlearning: {
@@ -1142,8 +1126,6 @@ export const en = {
   previous: 'Previous',
   previous_page: 'Previous page',
   next_page: 'Next page',
-  validate: 'Validate',
-  validated: 'Validated',
   edit: 'Edit',
   save: 'Save',
   finish: 'Finish',
@@ -1152,63 +1134,6 @@ export const en = {
   maybe: 'Maybe',
   notForNow: 'Not for now',
   typeHere: 'Type your answer here',
-  courseInformation: 'Course information',
-  inputMode: 'Input mode',
-  inputFile: 'Input file',
-  courseMetadataOnly: 'Course metadata only',
-  courseMetadataAndDocument: 'Course metadata and document',
-  existingSyllabus: 'Existing syllabus',
-  discipline: 'Discipline',
   disciplinePlaceholder: 'Example: Sociology',
-  disciplineExample: 'Example: Sociology',
-  topic: 'Topic',
-  topicPlaceholder: 'Example: Sociolinguistics and social justice',
-  topicExample: 'Example: Sociolinguistics and social justice',
-  level: 'Level of study',
-  levelPlaceholder: 'Example: Undergraduate',
-  levelExample: 'Example: Undergraduate',
-  num_sessions: 'Number of sessions',
-  numSessionsPlaceholder: 'Number of sessions in the course',
-  numSessionsExample: 'Example: 6',
-  session_duration: 'Session duration (in hours)',
-  sessionDurationPlaceholder: 'Duration of a session in hours',
-  sessionDurationExample: 'Example: 1.5',
-  syllabus_mode: 'Syllabus input mode',
-  session_type: 'Session type',
-  sessionTypePlaceholder: 'Lecture, Tutorial, Lab, etc.',
-  sessionTypeExample: 'Example: Lecture',
-  class_size: 'Class size',
-  classSizePlaceholder: 'Number of students',
-  classSizeExample: 'Example: 30',
-  session_mode: 'Session mode',
-  inPerson: 'In-person',
-  remote: 'Remote',
-  hybrid: 'Hybrid',
-  PRESENTIEL: 'In-person',
-  REMOTE: 'Remote',
-  HYBRID: 'Hybrid',
-  output_language: 'Output language',
-  french: 'French',
-  english: 'English',
-  user_description: 'Course description',
-  courseDescriptionPlaceholder: 'Add a brief description to improve the generated syllabus.',
-  descriptionExample:
-    'Example: This course provides an introduction to key questions in sociolinguistics, exploring the relationship between language and society, language policies, language contact, and research methods. It introduces the main theories, basic terminology, and methodologies of fieldwork and sociolinguistic analysis.',
-  courseDescription: 'Description',
-  learningObjectives: 'Learning objectives',
-  learningObjectivesSubtitle:
-    'Learning objectives are clear, concise statements that describe what students should know, understand or be able to do by the end of a course or lesson.',
-  sustainabilityIntegration: 'Sustainability integration',
-  sustainabilityIntegrationSubtitle:
-    'Integrating sustainability into a course involves incorporating concepts, practices, and perspectives related to sustainable development into the course content, activities, and assessments. This may include exploring environmental, social, and economic issues, as well as promoting critical thinking and responsibility towards future generations.',
-  learningOutcomes: 'Learning outcomes',
-  learningOutcomesSubtitle:
-    'Learning outcomes are specific statements that describe what students should be able to demonstrate or accomplish by the end of a course or lesson. They are measurable and observable, allowing instructors to assess whether the learning goals have been achieved.',
-  competencies: 'Competencies',
-  greenCompCompetenciesSubtitle:
-    'Competencies are a set of knowledge, skills, and attitudes that an individual develops and uses to perform tasks, solve problems, and adapt to different situations. They can be technical, cognitive, social, or emotional, and are essential for success in professional and personal life.',
-  greenCompCompetencies: 'GreenComp Competencies',
-  provideFeedback: 'Give feedback',
-  resourcesUsed: 'Resources used',
-  seeConnectionExplanation: 'Connection explanation'
+  levelPlaceholder: 'Example: Undergraduate'
 };

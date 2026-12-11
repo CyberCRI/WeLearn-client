@@ -5,7 +5,6 @@ import Bookmarks from '@/views/BookmarkdSources.vue';
 import Tutor from '@/views/TutorPage.vue';
 import NotFound from '@/views/NotFound.vue';
 import DisciplineModule from '@/views/DisciplineModule.vue';
-import TestMAS from '@/views/TestMAS.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useFeatureFlipStore, type Feature } from '@/stores/featureFlip';
 import RegisterPage from '@/views/RegisterPage.vue';
@@ -95,12 +94,6 @@ const router = createRouter({
       name: 'tutor',
       component: Tutor,
       meta: { feature: 'tutor' }
-    },
-    {
-      path: '/tutor_test',
-      name: 'tutor_test',
-      component: TestMAS,
-      meta: { requiresAuth: true }
     },
     {
       path: '/terms',

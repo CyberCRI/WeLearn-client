@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// forked from SecondStep.vue, which stays as-is for the hidden /tutor_test page
 import { type Document } from '@/types';
 import CardSimpleComponent from '@/components/CardSimpleComponent.vue';
 import Card from '@/components/CardComponent.vue';

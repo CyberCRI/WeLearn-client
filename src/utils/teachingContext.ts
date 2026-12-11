@@ -1,10 +1,10 @@
-import type { TeachingContext } from '@/types';
+import type { SessionMode, TeachingContext } from '@/types';
 
 // quick choices of the teaching context; labels live in the tutor.course texts
 export const LEVELS = ['l1', 'l2', 'l3', 'm1', 'm2', 'doctorate', 'other'] as const;
 export const SESSION_LENGTHS = [1, 1.5, 2, 2.5, 3, 3.5, 4] as const;
 export const SESSION_TYPES = ['lecture', 'tutorial', 'practical', 'seminar', 'project', 'mixed'];
-export const SESSION_MODES = ['PRESENTIEL', 'DISTANCIEL', 'HYBRIDE'] as const;
+export const SESSION_MODES: readonly SessionMode[] = ['PRESENTIEL', 'DISTANCIEL', 'HYBRIDE'];
 
 export const emptyTeachingContext = (): TeachingContext => ({
   title: '',

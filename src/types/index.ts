@@ -58,27 +58,6 @@ export type TutorSyllabus = Omit<ApiSchema<'SyllabusResponse'>, 'documents'> & {
   documents: Document[];
 };
 
-type SyllabusGeneration = ApiSchema<'SyllabusGenerationResponse'>;
-
-export type SyllabusData = {
-  [Section in
-    | 'description'
-    | 'objectives'
-    | 'sustainability'
-    | 'outcomes'
-    | 'competencies']: NonNullable<SyllabusGeneration[Section]>;
-};
-
-// filled step by step in the form, hence partial
-export type CourseMetadata = Partial<ApiSchema<'CourseMetadata'>> & {
-  syllabus_mode?: 'mode_1' | 'mode_2' | 'mode_3';
-};
-
-export enum CreateSyllabusStepsId {
-  search = 'search',
-  syllabus = 'syllabus'
-}
-
 // the register form; the API takes it as `SignUpRequest` (snake_case)
 export type UserRegisterData = {
   firstName: string;
@@ -128,6 +107,8 @@ export type CourseField = {
   source?: string | null;
 };
 
+export type SessionMode = 'PRESENTIEL' | 'DISTANCIEL' | 'HYBRIDE';
+
 // how the course is taught; empty means the teacher did not say, never a default
 export type TeachingContext = {
   title: string;
@@ -136,7 +117,7 @@ export type TeachingContext = {
   sessions: number | null;
   sessionLength: number | null; // hours
   sessionType: string;
-  sessionMode: ApiSchema<'SessionMode'> | '';
+  sessionMode: SessionMode | '';
   classSize: number | null;
 };
 
