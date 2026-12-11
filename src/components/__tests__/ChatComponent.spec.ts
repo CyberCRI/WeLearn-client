@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import ChatComponent from '@/components/ChatComponent.vue';
 import ChatInput from '@/components/ChatInput.vue';
 import ChatEmptyContent from '@/components/ChatEmptyContent.vue';
+import ChatBuble from '@/components/ChatBuble.vue';
 import { useChatStore, CHAT_STATUS } from '@/stores/chat';
 import { useChatHistoryStore } from '@/stores/chatHistory';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
@@ -47,6 +48,18 @@ describe('ChatComponent', () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.find('[data-testid="chat-loading-thread"]').exists()).toBe(false);
     expect(wrapper.find('.chat-area-wrapper').classes()).not.toContain('empty-chat');
+  });
+
+  it('gives each answer the count of citations removed from it', () => {
+    const store = useChatStore();
+    store.chatMessagesList = [
+      { role: 'user', content: 'hi' },
+      { role: 'assistant', content: 'An answer', citations_removed: 2 }
+    ];
+    store.chatStatus = CHAT_STATUS.DONE;
+    const bubbles = mountChat().findAllComponents(ChatBuble);
+
+    expect(bubbles.map((bubble) => bubble.props('citationsRemoved'))).toEqual([undefined, 2]);
   });
 
   describe('sending a message', () => {

@@ -1241,6 +1241,12 @@ export interface components {
     };
     /** AgentResponse */
     AgentResponse: {
+      /**
+       * Citations Removed
+       * @description Citations taken out of the answer because they pointed to no document the model was given.
+       * @default 0
+       */
+      citations_removed: number;
       /** Content */
       content?: string | null;
       /** Docs */
@@ -1349,6 +1355,22 @@ export interface components {
     BookmarksResponse: {
       /** Bookmarks */
       bookmarks: components['schemas']['BookmarkRead'][];
+    };
+    /** ChatHistoryMessage */
+    ChatHistoryMessage: {
+      /**
+       * Citations Removed
+       * @description Citations taken out of this answer because they pointed to no document the model was given.
+       * @default 0
+       */
+      citations_removed: number;
+      /** Content */
+      content: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: 'user' | 'assistant';
     };
     /** ChatThreadDeletedResponse */
     ChatThreadDeletedResponse: {
@@ -3062,14 +3084,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': {
-            [key: string]:
-              | string
-              | {
-                  [key: string]: string;
-                }[]
-              | null;
-          }[];
+          'application/json': components['schemas']['ChatHistoryMessage'][];
         };
       };
       /** @description Thread not found or owned by another user (code THREAD_NOT_FOUND) */

@@ -170,7 +170,8 @@ export const useChatStore = defineStore('chat', () => {
     };
 
     try {
-      const chatThread = await baseGetAxios<ChatMessage[]>(
+      // each answer comes with its count of removed citations, shown under it
+      const chatThread = await baseGetAxios<ApiResponse<'/qna/chat/history'>>(
         `/qna/chat/history?thread_id=${encodeURIComponent(threadId)}`
       );
       if (startedGeneration !== generation) {
@@ -367,13 +368,13 @@ export const useChatStore = defineStore('chat', () => {
       }
     };
 
-    const replaceAssistantMessage = (content: string) => {
+    const updateAssistantMessage = (change: Partial<ChatMessage>) => {
       const currentMessage = chatMessagesList.value[assistantMessageIndex];
       if (!currentMessage) {
         return;
       }
 
-      chatMessagesList.value[assistantMessageIndex] = { ...currentMessage, content };
+      chatMessagesList.value[assistantMessageIndex] = { ...currentMessage, ...change };
     };
 
     const extractContentChunk = (parsed: any): string => {
@@ -474,7 +475,12 @@ export const useChatStore = defineStore('chat', () => {
 
       // the last event carries the whole answer when the api rewrote it (citation links added)
       if (typeof parsed?.final_content === 'string') {
-        replaceAssistantMessage(parsed.final_content);
+        updateAssistantMessage({ content: parsed.final_content });
+      }
+
+      // the api took out citations that pointed to no document it found: said under the answer
+      if (typeof parsed?.citations_removed === 'number') {
+        updateAssistantMessage({ citations_removed: parsed.citations_removed });
       }
 
       const docs = extractDocs(parsed);

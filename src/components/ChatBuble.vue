@@ -15,6 +15,8 @@ const props = defineProps<{
   message: string;
   isUSer: boolean;
   isLast: boolean;
+  // citations the api took out of this answer
+  citationsRemoved?: number;
   shouldDisable: boolean;
 }>();
 
@@ -42,7 +44,16 @@ const copyMessage = (msg: string) => {
       <AssistantAvatar v-else />
     </div>
     <p v-if="isUSer" class="chat-bubble-content user-message">{{ message }}</p>
-    <p v-else class="chat-bubble-content" v-html="answerHtml" />
+    <div v-else class="chat-bubble-answer">
+      <p class="chat-bubble-content" v-html="answerHtml" />
+      <p
+        v-if="(citationsRemoved ?? 0) > 0"
+        class="is-size-7 has-text-grey mt-2"
+        data-testid="citations-removed-notice"
+      >
+        {{ $t('citationsRemoved') }}
+      </p>
+    </div>
     <div class="details">
       <DescreteButton
         class="detail-button"
@@ -94,6 +105,12 @@ const copyMessage = (msg: string) => {
   flex-shrink: 0;
   height: 1.5rem;
   margin-bottom: 0.9rem;
+}
+
+.chat-bubble-answer {
+  flex: 1;
+  min-width: 0;
+  margin: auto 0;
 }
 
 .chat-bubble-content {

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import ChatBuble from '@/components/ChatBuble.vue';
 
-const mountBubble = (message: string, isUSer = false) =>
+const mountBubble = (message: string, isUSer = false, citationsRemoved?: number) =>
   mount(ChatBuble, {
-    props: { message, isUSer, isLast: false, shouldDisable: false }
+    props: { message, isUSer, isLast: false, shouldDisable: false, citationsRemoved }
   });
 
 describe('ChatBuble', () => {
@@ -32,5 +32,19 @@ describe('ChatBuble', () => {
     expect(content.find('b').exists()).toBe(false);
     expect(content.find('strong').exists()).toBe(false);
     expect(content.text()).toBe('<b>hi</b> **there**');
+  });
+
+  it('says under an answer that references were removed from it', () => {
+    const notice = mountBubble('An answer', false, 2).find(
+      '[data-testid="citations-removed-notice"]'
+    );
+    expect(notice.text()).toBe('citationsRemoved');
+  });
+
+  it('says nothing when no reference was removed', () => {
+    for (const count of [undefined, 0]) {
+      const wrapper = mountBubble('An answer', false, count);
+      expect(wrapper.find('[data-testid="citations-removed-notice"]').exists()).toBe(false);
+    }
   });
 });
