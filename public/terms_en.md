@@ -143,7 +143,7 @@ Creating an account is optional. If you create one:
 - this information is kept by our login service (Keycloak), which also sends the emails about your account (email confirmation, password setting) through an email delivery provider;
 - for an account opened with Google or an email address, access is limited in time, and its end date is stored with your account;
 - each time you log in or out, we record the date, how you logged in (Google, institution or email address) and whether your access is limited in time, linked to your random user ID, to produce usage statistics;
-- your bookmarks, your conversations and, where applicable, the institution and role you choose to give on your first visit are linked to your random user ID, not to your name or email address.
+- your bookmarks and your conversations are linked to your random user ID, not to your name or email address.
 
 Your name and email address are never sent to our usage measurement tool (Mixpanel), nor shared for commercial purposes.
 
@@ -183,6 +183,7 @@ It is not shared for commercial purposes. To run the platform, some data is sent
 - **LangSmith** (LangChain Inc., data hosted in the European Union), a technical monitoring tool for the calls to the language model, used to detect and fix errors. It receives the content of these calls (questions, answers, excerpts of resources and documents sent to the model) as well as technical information (durations, model used, errors), which it keeps for 180 days;
 - **Vrije Universiteit Amsterdam**, which provides the Sustainable Development Goals classification service: it receives the text of your searches, sent by our servers, without your IP address or information about your browser;
 - **The Conversation**: on some resources from The Conversation, opening the excerpt loads a counter script from The Conversation, which lets it count the readings of its articles. Your browser then contacts its servers directly, which receive your IP address, information about your browser and the article's identifier;
+- **YouTube** (Google): the tutorial video on the About page only loads if you start it, from the youtube-nocookie.com domain. Your browser then contacts YouTube's servers directly, which receive your IP address and information about your browser, and may store data in your browser for that domain;
 - our **login service (Keycloak)** and its **email delivery provider**, for accounts (see 5.6); the emails sent by WeLearn itself, for example a request to add a university, go through **Mailgun** (servers in the European Union);
 - **Microsoft Azure**, which hosts the platform: our servers, the database and the service that extracts the text of the documents you upload (Apache Tika), without keeping them;
 - **Calopsys**, the provider in charge of running the infrastructure, which can access the servers for that purpose;

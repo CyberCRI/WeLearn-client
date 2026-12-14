@@ -1,8 +1,6 @@
 import { defineStore } from 'pinia';
-import { type Ref, ref } from 'vue';
 import { clearFromStorage, getFromStorage, saveToStorage } from '@/utils/storage';
 import { identifyUser, resetAnalytics } from '@/utils/analytics';
-import { basePostAxios } from '@/utils/fetch';
 import { useChatStore } from '@/stores/chat';
 import { useBookmarksStore } from '@/stores/bookmarks';
 import { useChatHistoryStore } from '@/stores/chatHistory';
@@ -12,48 +10,9 @@ import { DRAFT_KEY } from '@/utils/courseDraft';
 import { clearProgress } from '@/learn/progress';
 import { clearSavedForms } from '@/composables/useEvalForms';
 
-type OnboardingState = {
-  hasSeenWelcome: boolean;
-  hasSeenMetricsData: boolean;
-};
-
-const defaultOnboardingState: OnboardingState = {
-  hasSeenWelcome: false,
-  hasSeenMetricsData: false
-};
-
 export const useUserStore = defineStore('user', () => {
-  const onboardingState = ref<Ref<OnboardingState>>(
-    // copy, so updates don't mutate the shared default
-    getFromStorage('onboardingState') || { ...defaultOnboardingState }
-  );
-
-  const userMetricsDataAction = async (
-    val: boolean,
-    userData?: { institution: string; role: string; consentRefused: boolean }
-  ) => {
-    onboardingState.value.hasSeenMetricsData = val;
-    saveToStorage('onboardingState', onboardingState.value);
-
-    if (userData && !userData.consentRefused) {
-      try {
-        await basePostAxios('/user/institution-data', {
-          role: userData.role,
-          institution: userData.institution
-        });
-      } catch (error) {
-        console.error('Error sending user metrics data:', error);
-      }
-    }
-  };
-
-  const setHasSeenWelcome = (val: boolean) => {
-    onboardingState.value.hasSeenWelcome = val;
-    saveToStorage('onboardingState', onboardingState.value);
-  };
-
   // the previous user's history must not show up for the next one;
-  // language, onboarding and the consent banner choices are device preferences, they stay
+  // language and the consent banner choices are device preferences, they stay
   const clearUserData = () => {
     resetAnalytics();
     useChatStore().$reset();
@@ -95,9 +54,6 @@ export const useUserStore = defineStore('user', () => {
   };
 
   return {
-    onboardingState,
-    setHasSeenWelcome,
-    userMetricsDataAction,
     syncUserId,
     forgetUser
   };

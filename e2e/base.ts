@@ -15,8 +15,6 @@ type Fixtures = ProjectOptions & {
   keycloak: KeycloakMock;
   // first page loaded, must not require auth when the test starts logged out with auth on
   startUrl: string;
-  // false when the start page hides the welcome modal (meta.hideWelcome, e.g. /register)
-  hasWelcomeModal: boolean;
   // the syllabus v2 self-evaluation was done on a first visit: no form before the path question
   // nor on the last screen. false to see them
   hasDoneSyllabusEval: boolean;
@@ -34,7 +32,6 @@ export const test = base.extend<Fixtures>({
   isDevEnvironment: [false, { option: true }],
   loggedIn: [false, { option: true }],
   startUrl: ['/', { option: true }],
-  hasWelcomeModal: [true, { option: true }],
   hasDoneSyllabusEval: [true, { option: true }],
   keycloak: async ({ context, loggedIn }, use) => {
     await use(await mockKeycloak(context, loggedIn));
@@ -42,7 +39,7 @@ export const test = base.extend<Fixtures>({
   // depends on `keycloak` so Keycloak is mocked before the first navigation
   page: async (
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    { page, keycloak, startUrl, hasWelcomeModal, hasDoneSyllabusEval, isDevEnvironment },
+    { page, keycloak, startUrl, hasDoneSyllabusEval, isDevEnvironment },
     use
   ) => {
     if (hasDoneSyllabusEval) {
@@ -262,13 +259,8 @@ export const test = base.extend<Fixtures>({
     });
 
     await page.goto(startUrl);
-    // Refuse analytics first: the banner sits above the welcome modal
+    // Refuse analytics first, so the banner doesn't cover the page
     if (isDevEnvironment) await page.getByTestId('consent-refuse').click();
-    // Close the welcome modal
-    if (hasWelcomeModal) {
-      await page.getByTestId('consent-checkbox').check();
-      await page.getByTestId('welcome-action').click();
-    }
     await page.waitForLoadState();
 
     await use(page);

@@ -151,7 +151,7 @@ La création d’un compte est facultative. Si vous en créez un :
 - ces informations sont conservées par notre service de connexion (Keycloak), qui envoie aussi les e-mails liés à votre compte (confirmation de l’adresse, choix du mot de passe) par l’intermédiaire d’un prestataire d’envoi d’e-mails ;
 - pour un compte ouvert avec Google ou une adresse e-mail, l’accès est limité dans le temps, et sa date de fin est enregistrée avec votre compte ;
 - à chaque connexion et déconnexion, nous enregistrons la date, le mode de connexion (Google, établissement ou adresse e-mail) et le fait que votre accès soit limité dans le temps ou non, associés à votre identifiant utilisateur aléatoire, afin d’établir des statistiques d’utilisation ;
-- vos favoris, vos conversations et, le cas échéant, l’établissement et le rôle que vous choisissez d’indiquer à votre première visite sont associés à votre identifiant utilisateur aléatoire, et non à votre nom ou à votre adresse e-mail.
+- vos favoris et vos conversations sont associés à votre identifiant utilisateur aléatoire, et non à votre nom ou à votre adresse e-mail.
 
 Votre nom et votre adresse e-mail ne sont jamais transmis à notre outil de mesure d’utilisation (Mixpanel), ni partagés à des fins commerciales.
 
@@ -191,6 +191,7 @@ Elles ne font l’objet d’aucun partage à des fins commerciales. Pour faire f
 - **LangSmith** (LangChain Inc., données hébergées dans l’Union européenne), outil de suivi technique des appels au modèle de langage, utilisé pour détecter et corriger les erreurs. Il reçoit le contenu de ces appels (questions, réponses, extraits de ressources et de documents envoyés au modèle) ainsi que des informations techniques (durées, modèle utilisé, erreurs), qu’il conserve 180 jours ;
 - **Vrije Universiteit Amsterdam**, qui fournit le service de classification par Objectifs de développement durable : elle reçoit le texte de vos recherches, envoyé par nos serveurs, sans votre adresse IP ni les informations de votre navigateur ;
 - **The Conversation** : sur certaines ressources issues de The Conversation, l’ouverture de l’extrait charge un script de compteur de The Conversation, qui lui permet de compter les lectures de ses articles. Votre navigateur contacte alors directement ses serveurs, qui reçoivent votre adresse IP, les informations de votre navigateur et l’identifiant de l’article ;
+- **YouTube** (Google) : la vidéo de présentation de la page « À propos » n’est chargée que si vous la lancez, depuis le domaine youtube-nocookie.com. Votre navigateur contacte alors directement les serveurs de YouTube, qui reçoivent votre adresse IP et les informations de votre navigateur, et peuvent enregistrer des données dans votre navigateur pour ce domaine ;
 - notre **service de connexion (Keycloak)** et son **prestataire d’envoi d’e-mails**, pour les comptes (voir 5.6) ; les e-mails envoyés par WeLearn elle-même, par exemple une demande d’ajout d’université, passent par **Mailgun** (serveurs dans l’Union européenne) ;
 - **Microsoft Azure**, qui héberge la plateforme : nos serveurs, la base de données et le service qui extrait le texte des documents que vous téléversez (Apache Tika), sans les conserver ;
 - **Calopsys**, prestataire chargé de l’exploitation technique de l’infrastructure, qui peut à ce titre accéder aux serveurs ;

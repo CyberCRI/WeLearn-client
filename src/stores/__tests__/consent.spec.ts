@@ -431,7 +431,7 @@ describe('consent store', () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
       vi.mocked(postConsents).mockRejectedValue(new Error('down'));
 
-      expect(await useConsentStore().record('profile', true)).toBe(false);
+      expect(await useConsentStore().record('research', true)).toBe(false);
     });
   });
 });

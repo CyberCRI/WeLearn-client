@@ -5,7 +5,6 @@ import AppHeader from '@/components/AppHeader.vue';
 import NavComponent from '@/components/nav/NavComponent.vue';
 import FooterComponent from '@/components/FooterComponent.vue';
 import AppLayout from '@/components/AppLayout.vue';
-import WelcomeModal from '@/components/modals/WelcomeModal.vue';
 import ConsentBanner from '@/components/ConsentBanner.vue';
 import SignupPromptModal from '@/components/modals/SignupPromptModal.vue';
 import SessionExpiredModal from '@/components/modals/SessionExpiredModal.vue';
@@ -68,7 +67,6 @@ onMounted(async () => {
 
 <template>
   <div class="fullscreen">
-    <WelcomeModal />
     <ConsentBanner />
     <SignupPromptModal />
     <SessionExpiredModal />

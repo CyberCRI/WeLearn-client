@@ -278,6 +278,10 @@ export const fr = {
       audience:
         'WeLearn s’adresse d’abord aux enseignant·es du supérieur, aux ingénieur·es pédagogiques et aux responsables de formation. Les enseignant·es peuvent aussi le proposer à leurs étudiant·es, par exemple pour trouver des ressources fiables sur un sujet lié aux ODD.'
     },
+    video: {
+      title: 'WeLearn en quelques minutes',
+      intro: "Un court tutoriel vidéo pour découvrir l'outil."
+    },
     resources: {
       title: 'Des ressources choisies avec soin',
       intro:
@@ -416,27 +420,6 @@ export const fr = {
   noFiltersSelected: 'Aucun filtre sélectionné',
   noResults: 'Aucun résultat pour cette recherche',
   openSidebar: 'Afficher la barre latérale',
-  onboarding: {
-    welcome: {
-      title: 'Bienvenue sur WeLearn\u00a0!',
-      description:
-        "Nous sommes ravis de vous accueillir. WeLearn est votre plateforme d'apprentissage alimentée par l’IA, conçue pour vous aider à intégrer la durabilité dans vos cours.",
-      help: 'Pour en savoir plus sur chaque fonctionnalité de WeLearn, consultez sa rubrique <strong>Aide</strong> dédiée.',
-      action: 'Commencer'
-    },
-    metricsData: {
-      explanation: {
-        1: 'Aidez-nous à mieux connaître notre communauté en partageant votre institution et votre rôle. Ces informations sont',
-        2: ' facultatives',
-        3: ' et utilisées uniquement à des fins statistiques.'
-      },
-      institutionLabel: 'Institution (université, école, organisation, etc.)',
-      institutionPlaceholder: 'Université de Bordeaux',
-      roleLabel: 'Rôle (professeur·e, étudiant·e, ingénieur·e pédagogique, etc.)',
-      rolePlaceholder: 'Professeur',
-      consentLabel: 'Je ne souhaite pas communiquer ces informations.'
-    }
-  },
   profile: {
     title: 'Mon profil',
     name: 'Nom',
@@ -505,6 +488,11 @@ export const fr = {
     exportingBibliography: 'Export en cours...'
   },
   terms: 'Politique de confidentialité',
+  video: {
+    play: 'Lire la vidéo',
+    notice:
+      'La vidéo est diffusée par YouTube (youtube-nocookie.com) : rien n’est chargé depuis YouTube avant que vous la lanciez, YouTube reçoit alors votre adresse IP.'
+  },
   privacyPolicy: {
     title: 'Politique de confidentialité de WeLearn',
     lastUpdated: 'Dernière mise à jour : {date} (version {version})'
@@ -533,11 +521,6 @@ export const fr = {
         label: 'Recherche',
         description:
           "Pendant un atelier de recherche, vos questions, les réponses, vos syllabus et les documents que vous ouvrez sont conservés pour l'équipe de recherche."
-      },
-      profile: {
-        label: 'Établissement et rôle',
-        description:
-          "L'établissement et le rôle que vous indiquez dans la fenêtre d'accueil, utilisés pour les statistiques d'usage."
       }
     },
     choices: {

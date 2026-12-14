@@ -103,7 +103,8 @@ describe('PrivacyChoicesPage', () => {
   it('lists research only while this site collects for a workshop', async () => {
     let wrapper = await mountPage();
     expect(wrapper.find('[data-testid="choices-research"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="choices-profile"]').exists()).toBe(true);
+    // nothing else is kept by the api alone: no empty card
+    expect(wrapper.findAll('.choices-card')).toHaveLength(1);
 
     vi.mocked(getConsents).mockResolvedValue(recorded(true, true));
     wrapper = await mountPage();
@@ -132,10 +133,11 @@ describe('PrivacyChoicesPage', () => {
 
   it('says when the choice could not be recorded', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(getConsents).mockResolvedValue(recorded(true));
     vi.mocked(postConsents).mockRejectedValue(new Error('down'));
     const wrapper = await mountPage();
 
-    await wrapper.get('[data-testid="choices-profile-toggle"]').trigger('click');
+    await wrapper.get('[data-testid="choices-research-toggle"]').trigger('click');
     await flushPromises();
 
     expect(wrapper.text()).toContain('consent.choices.recordError');

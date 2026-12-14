@@ -175,8 +175,8 @@ export type ApprovedChange = AdaptationProposal & {
 export type ConsentPurpose = ApiSchema<'ConsentPurpose'>;
 export type ConsentSource = ApiSchema<'ConsentSource'>;
 export type DeviceConsentPurpose = Extract<ConsentPurpose, 'audience' | 'replay'>;
-// asked elsewhere (a workshop, the welcome form) and kept by the API only
-export type RecordedConsentPurpose = Extract<ConsentPurpose, 'research' | 'profile'>;
+// asked during a workshop and kept by the API only
+export type RecordedConsentPurpose = Extract<ConsentPurpose, 'research'>;
 
 // the banner choices kept on this device, with what they were given against, so they can be
 // asked again (new policy version, or after about 6 months)
@@ -289,6 +289,7 @@ export type AnalyticsEvents = {
   'Logged In': Record<string, never>;
   'Logged Out': Record<string, never>;
   'Language Changed': { language: string };
+  'Video Played': { videoId: string };
 };
 
 // why a course file was refused before upload

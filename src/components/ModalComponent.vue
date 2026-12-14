@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import ModalWrapper from './ModalWrapper.vue';
-import LanguageSelector from './nav/LanguageSelector.vue';
 const props = defineProps<{
   title?: string;
   message?: string;
   isOpen: boolean;
   onClose?: () => void;
-  displayLang?: boolean;
   size?: 'small' | 'medium' | 'large';
 }>();
 
@@ -27,7 +25,6 @@ const handleModalClose = () => {
     <div class="dialog" :class="{ 'is-compact': size === 'small' }">
       <div class="dialog-header">
         <h2 class="dialog-title" v-if="title">{{ title }}</h2>
-        <LanguageSelector v-if="displayLang" class="ml-auto" />
       </div>
       <p class="dialog-message" v-if="message">{{ message }}</p>
       <slot name="extraInfo"></slot>

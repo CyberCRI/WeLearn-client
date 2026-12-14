@@ -111,46 +111,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/micro_learning/full_journey': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * get the full journey
-     * @description Get all documents for the micro learning journey of one sdg
-     */
-    get: operations['micro_learning-get_full_journey'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/micro_learning/subject_list': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * get subject's list
-     * @description Retrieve all the subjects
-     */
-    get: operations['micro_learning-get_subject_list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/qna/chat/agent': {
     parameters: {
       query?: never;
@@ -2093,15 +2053,6 @@ export interface components {
       /** Sdg Resources */
       sdg_resources: components['schemas']['Document'][];
     };
-    /** JourneySection */
-    JourneySection: {
-      /** Content */
-      content: string;
-      /** Documents */
-      documents: components['schemas']['ScoredPoint'][];
-      /** Title */
-      title: string;
-    };
     /** LatestChatThreadResponse */
     LatestChatThreadResponse: {
       /**
@@ -2881,72 +2832,6 @@ export interface operations {
       };
     };
   };
-  'micro_learning-get_full_journey': {
-    parameters: {
-      query: {
-        sdg: number;
-        subject: string;
-        lang?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: components['schemas']['JourneySection'][];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
-  'micro_learning-get_subject_list': {
-    parameters: {
-      query?: {
-        lang?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': string[];
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
   chat_agent_response: {
     parameters: {
       query?: never;
@@ -3281,8 +3166,6 @@ export interface operations {
     parameters: {
       query?: {
         nb_results?: number;
-        subject?: string | null;
-        influence_factor?: number;
         relevance_factor?: number;
         concatenate?: boolean;
       };
@@ -3321,10 +3204,6 @@ export interface operations {
       query?: {
         /** @description Maximum number of search results to return. */
         nb_results?: number;
-        /** @description Optional subject hint to influence semantic ranking. */
-        subject?: string | null;
-        /** @description Weight applied to subject influence during flavored embedding. */
-        influence_factor?: number;
         /** @description Weight applied to base relevance scoring, from 0 (diversity only) to 1 (relevance only). */
         relevance_factor?: number;
         /** @description If true, combines query fragments before embedding. */
@@ -3465,10 +3344,6 @@ export interface operations {
       query?: {
         /** @description Maximum number of search results to return. */
         nb_results?: number;
-        /** @description Optional subject hint to influence semantic ranking. */
-        subject?: string | null;
-        /** @description Weight applied to subject influence during flavored embedding. */
-        influence_factor?: number;
         /** @description Weight applied to base relevance scoring, from 0 (diversity only) to 1 (relevance only). */
         relevance_factor?: number;
         /** @description If true, combines query fragments before embedding. */

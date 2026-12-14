@@ -39,7 +39,7 @@ const save = () => {
 
 // research only where this site collects for a workshop now
 const recordedPurposes = computed<RecordedConsentPurpose[]>(() =>
-  consent.recorded?.research_collection_active ? ['research', 'profile'] : ['profile']
+  consent.recorded?.research_collection_active ? ['research'] : []
 );
 
 const stateOf = (purpose: RecordedConsentPurpose) => consent.recorded?.purposes[purpose] ?? null;
@@ -90,7 +90,7 @@ onMounted(async () => {
       </div>
     </section>
 
-    <section class="choices-card p-5">
+    <section v-if="hasLoadError || recordedPurposes.length" class="choices-card p-5">
       <p v-if="hasLoadError" class="has-text-danger" data-testid="choices-load-error">
         {{ $t('consent.choices.loadError') }}
       </p>

@@ -3,19 +3,12 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useUserStore } from '../user';
 import { useChatStore } from '../chat';
 import { useBookmarksStore } from '../bookmarks';
-import { basePostAxios } from '@/utils/fetch';
 import { identifyUser, resetAnalytics } from '@/utils/analytics';
-
-vi.mock('@/utils/fetch', () => ({
-  basePostAxios: vi.fn()
-}));
 
 vi.mock('@/utils/analytics', () => ({
   identifyUser: vi.fn(),
   resetAnalytics: vi.fn()
 }));
-
-const storedOnboarding = () => JSON.parse(localStorage.getItem('onboardingState') || 'null');
 
 describe('user store', () => {
   beforeEach(() => {
@@ -27,78 +20,6 @@ describe('user store', () => {
   afterEach(() => {
     vi.resetAllMocks();
     vi.restoreAllMocks();
-  });
-
-  it('starts with nothing seen', () => {
-    expect(useUserStore().onboardingState).toEqual({
-      hasSeenWelcome: false,
-      hasSeenMetricsData: false
-    });
-  });
-
-  it('restores the onboarding state from storage', () => {
-    localStorage.setItem(
-      'onboardingState',
-      JSON.stringify({ hasSeenWelcome: true, hasSeenMetricsData: false })
-    );
-
-    expect(useUserStore().onboardingState.hasSeenWelcome).toBe(true);
-  });
-
-  it('remembers that the welcome was seen', () => {
-    const store = useUserStore();
-
-    store.setHasSeenWelcome(true);
-
-    expect(store.onboardingState.hasSeenWelcome).toBe(true);
-    expect(storedOnboarding().hasSeenWelcome).toBe(true);
-  });
-
-  it('remembers the metrics step without sending anything when there is no data', async () => {
-    const store = useUserStore();
-
-    await store.userMetricsDataAction(true);
-
-    expect(store.onboardingState.hasSeenMetricsData).toBe(true);
-    expect(storedOnboarding().hasSeenMetricsData).toBe(true);
-    expect(basePostAxios).not.toHaveBeenCalled();
-  });
-
-  it('sends the user data when consent is given, without keeping it', async () => {
-    const userData = { institution: 'LPI', role: 'teacher', consentRefused: false };
-
-    await useUserStore().userMetricsDataAction(true, userData);
-
-    expect(basePostAxios).toHaveBeenCalledWith('/user/institution-data', {
-      role: 'teacher',
-      institution: 'LPI'
-    });
-    expect(localStorage.getItem('userMetricsData')).toBeNull();
-  });
-
-  it('neither sends nor stores the user data when consent is refused', async () => {
-    await useUserStore().userMetricsDataAction(true, {
-      institution: 'LPI',
-      role: 'teacher',
-      consentRefused: true
-    });
-
-    expect(basePostAxios).not.toHaveBeenCalled();
-    expect(localStorage.getItem('userMetricsData')).toBeNull();
-  });
-
-  it('logs a failed request without throwing', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.mocked(basePostAxios).mockRejectedValue(new Error('Network Error'));
-
-    await expect(
-      useUserStore().userMetricsDataAction(true, {
-        institution: 'LPI',
-        role: 'teacher',
-        consentRefused: false
-      })
-    ).resolves.toBeUndefined();
-    expect(console.error).toHaveBeenCalled();
   });
 
   describe('syncUserId', () => {
@@ -119,7 +40,6 @@ describe('user store', () => {
       USER_DATA_KEYS.forEach((key) => localStorage.setItem(key, JSON.stringify(`old-${key}`)));
       TAB_KEYS.forEach((key) => sessionStorage.setItem(key, JSON.stringify(`old-${key}`)));
       localStorage.setItem('language', 'fr');
-      localStorage.setItem('onboardingState', JSON.stringify({ hasSeenWelcome: true }));
       localStorage.setItem('sessionId', JSON.stringify('session-1'));
     });
 
@@ -148,7 +68,6 @@ describe('user store', () => {
       USER_DATA_KEYS.forEach((key) => expect(localStorage.getItem(key)).toBeNull());
       TAB_KEYS.forEach((key) => expect(sessionStorage.getItem(key)).toBeNull());
       expect(localStorage.getItem('language')).toBe('fr');
-      expect(stored('onboardingState')).toEqual({ hasSeenWelcome: true });
       expect(resetAnalytics).toHaveBeenCalled();
     });
 
@@ -190,7 +109,6 @@ describe('user store', () => {
       localStorage.setItem('sessionId', JSON.stringify('session-1'));
       localStorage.setItem('chatThreadId', 'thread-1');
       localStorage.setItem('language', 'fr');
-      localStorage.setItem('onboardingState', JSON.stringify({ hasSeenWelcome: true }));
     });
 
     it('drops the user and session ids so the next visit starts a new guest', () => {
@@ -209,7 +127,6 @@ describe('user store', () => {
       expect(chat.chatMessagesList).toEqual([]);
       expect(localStorage.getItem('chatThreadId')).toBeNull();
       expect(localStorage.getItem('language')).toBe('fr');
-      expect(localStorage.getItem('onboardingState')).not.toBeNull();
       expect(resetAnalytics).toHaveBeenCalled();
     });
 
