@@ -6,6 +6,7 @@ import i18n from '@/localisation/i18n';
 import ProfilePage from '../ProfilePage.vue';
 import { useAccountAccessStore } from '@/stores/accountAccess';
 import type { Environment } from '@/types';
+import { turnFeatureOff } from '@/__tests__/turnFeatureOff';
 
 const login = vi.fn();
 const logout = vi.fn();
@@ -123,7 +124,7 @@ describe('ProfilePage', () => {
   });
 
   it('hides the privacy choices when the analytics feature is off', () => {
-    env.name = 'test';
+    turnFeatureOff('analytics');
     const wrapper = mount(ProfilePage, { global: { plugins: [i18n] } });
     expect(wrapper.find('[data-testid="profile-consent-settings"]').exists()).toBe(false);
   });

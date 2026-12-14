@@ -1,4 +1,4 @@
-// Runs with VITE_ENVIRONMENT=dev (chromium-auth project), like staging and prod (auth is on there)
+// auth is on in the test build, as in prod
 import { test, expect } from './base';
 import { fakeUser, keycloakSignIn, signInOnKeycloak } from './keycloak';
 
@@ -124,12 +124,10 @@ test.describe('auth', () => {
         })
       );
       await page.goto('/tutor');
-      // dev asks first whether the teacher already has a course
-      await page.getByTestId('option-scratch').click();
 
       await page.getByTestId('file-input').setInputFiles('./e2e/files/test_tutor.pdf');
       await page.getByTestId('tutor-next-button').click();
-      // no course details were filled in: dev warns first
+      // no course details were filled in: it warns first
       await page.getByRole('button', { name: 'Continuer quand même' }).click();
 
       await expect(page.getByTestId('signup-prompt')).toContainText('documents gratuits du jour');

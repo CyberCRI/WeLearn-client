@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useChatStore } from '@/stores/chat';
 import { useChatHistoryStore } from '@/stores/chatHistory';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
+import { turnFeatureOff } from '@/__tests__/turnFeatureOff';
 
 describe('QandA', () => {
   beforeEach(() => {
@@ -12,6 +13,7 @@ describe('QandA', () => {
   });
 
   it('renders properly', () => {
+    vi.spyOn(useChatHistoryStore(), 'fetchThreads').mockResolvedValue();
     const wrapper = mount(QandAVue);
     expect(wrapper.element).toMatchSnapshot();
   });
@@ -35,7 +37,8 @@ describe('QandA', () => {
     expect(fetchThreads).toHaveBeenCalledTimes(1);
   });
 
-  it('does not load it elsewhere', () => {
+  it('does not load it where it is off', () => {
+    turnFeatureOff('chatHistory');
     const fetchThreads = vi.spyOn(useChatHistoryStore(), 'fetchThreads').mockResolvedValue();
 
     mount(QandAVue);

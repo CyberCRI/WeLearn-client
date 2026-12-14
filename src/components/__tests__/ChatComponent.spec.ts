@@ -9,6 +9,7 @@ import { useChatStore, CHAT_STATUS } from '@/stores/chat';
 import { useChatHistoryStore } from '@/stores/chatHistory';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 import { track } from '@/utils/analytics';
+import { turnFeatureOff } from '@/__tests__/turnFeatureOff';
 
 vi.mock('@/utils/analytics', () => ({ track: vi.fn() }));
 
@@ -91,9 +92,11 @@ describe('ChatComponent', () => {
     });
   });
 
+  // without the chat history, the chat is cleared instead
   describe('clearing the chat', () => {
     let store: ReturnType<typeof useChatStore>;
     beforeEach(() => {
+      turnFeatureOff('chatHistory');
       store = useChatStore();
       store.chatStatus = CHAT_STATUS.DONE;
       store.chatMessagesList = [{ role: 'user', content: 'hello' }];

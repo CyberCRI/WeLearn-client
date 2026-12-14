@@ -123,7 +123,7 @@ describe('router', () => {
     });
   });
 
-  describe('outside dev (no auth)', () => {
+  describe('where auth is off', () => {
     it('lets protected routes through without login', async () => {
       await router.push('/bookmarks');
 
@@ -145,7 +145,7 @@ describe('router', () => {
     });
   });
 
-  describe('in dev (auth)', () => {
+  describe('where auth is on', () => {
     beforeEach(() => {
       flags.hasAuth = true;
     });

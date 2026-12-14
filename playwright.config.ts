@@ -15,11 +15,9 @@ dotenv.config({ path: path.resolve(configDir, '..', '.env.test') });
 
 const PORT = 5180;
 const AUTH_PORT = 5181;
-// keycloak, analytics, the new learn modules and guests of the syllabus v2 paths are off in the test build
+// the test build has every feature prod has (a unit test checks it): the dev project only runs
+// the specs of features that are on in dev but not in prod
 const DEV_SPECS = [
-  'auth.spec.ts',
-  'profile.spec.ts',
-  'consent.spec.ts',
   'learnModules.spec.ts',
   'syllabusV2Guest.spec.ts',
   'syllabusV2Draft.spec.ts',
@@ -42,8 +40,7 @@ const SERVER_TIMEOUT = 180_000;
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
-// same shape as ProjectOptions in e2e/base.ts, not imported: e2e stays out of tsconfig.node
-export default defineConfig<{ isDevEnvironment: boolean }>({
+export default defineConfig({
   testDir: './e2e',
   /* Run tests in files in parallel */
   fullyParallel: true,
@@ -68,19 +65,18 @@ export default defineConfig<{ isDevEnvironment: boolean }>({
   /* Configure projects for major browsers */
   projects: [
     {
-      // VITE_ENVIRONMENT=test: no auth nor analytics
+      // VITE_ENVIRONMENT=test: the features of prod, Keycloak against the mock in e2e/keycloak.ts
       name: 'chromium',
       testIgnore: DEV_SPECS,
       use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${PORT}` }
     },
     {
-      // VITE_ENVIRONMENT=dev: Keycloak auth on, against the mock in e2e/keycloak.ts, and analytics on
-      name: 'chromium-auth',
+      // VITE_ENVIRONMENT=dev: the features that are on in dev only
+      name: 'chromium-dev',
       testMatch: DEV_SPECS,
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: `http://localhost:${AUTH_PORT}`,
-        isDevEnvironment: true
+        baseURL: `http://localhost:${AUTH_PORT}`
       }
     }
   ],

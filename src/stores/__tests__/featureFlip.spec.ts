@@ -50,7 +50,7 @@ describe('featureFlip store', () => {
   it.each<[Environment, boolean]>([
     ['dev', true],
     ['staging', true],
-    ['test', false],
+    ['test', true],
     ['prod', true]
   ])('auth in %s: %s', (name, expected) => {
     env.name = name;
@@ -62,7 +62,7 @@ describe('featureFlip store', () => {
   it.each<[Environment, boolean]>([
     ['dev', true],
     ['staging', true],
-    ['test', false],
+    ['test', true],
     ['prod', true]
   ])('analytics in %s: %s', (name, expected) => {
     env.name = name;
@@ -113,78 +113,78 @@ describe('featureFlip preview', () => {
     const store = openWith('');
 
     expect(store.previewFeatures).toEqual([]);
-    expect(store.isFeatureEnabled('auth')).toBe(false);
+    expect(store.isFeatureEnabled('syllabusV2')).toBe(false);
   });
 
   it('turns on only the requested features', () => {
-    const store = openWith('?preview=auth');
+    const store = openWith('?preview=syllabusV2');
 
-    expect(store.isFeatureEnabled('auth')).toBe(true);
-    expect(store.isFeatureEnabled('analytics')).toBe(false);
-    expect(store.previewFeatures).toEqual(['auth']);
+    expect(store.isFeatureEnabled('syllabusV2')).toBe(true);
+    expect(store.isFeatureEnabled('learnFoundations')).toBe(false);
+    expect(store.previewFeatures).toEqual(['syllabusV2']);
   });
 
   it('takes a comma list and ignores unknown names', () => {
-    const store = openWith('?preview=auth,%20analytics,foo,toString');
+    const store = openWith('?preview=syllabusV2,%20learnFoundations,foo,toString');
 
-    expect(store.previewFeatures).toEqual(['auth', 'analytics']);
+    expect(store.previewFeatures).toEqual(['syllabusV2', 'learnFoundations']);
   });
 
   it('never previews the features page, so test and prod never get it', () => {
-    const store = openWith('?preview=featuresPage,auth');
+    const store = openWith('?preview=featuresPage,syllabusV2');
 
-    expect(store.previewFeatures).toEqual(['auth']);
+    expect(store.previewFeatures).toEqual(['syllabusV2']);
     expect(store.isFeatureEnabled('featuresPage')).toBe(false);
   });
 
   it('keeps the previews chosen on the features page for the next load', () => {
     const store = openWith('');
-    store.keepPreviewFeatures(['auth', 'featuresPage', 'auth']);
-    expect(openWith('').previewFeatures).toEqual(['auth']);
+    store.keepPreviewFeatures(['syllabusV2', 'featuresPage', 'syllabusV2']);
+    expect(openWith('').previewFeatures).toEqual(['syllabusV2']);
 
     openWith('').keepPreviewFeatures([]);
     expect(localStorage.getItem('featurePreview')).toBeNull();
   });
 
   it('tells a feature its environment turns on from a previewed one', () => {
-    const store = openWith('?preview=auth');
+    const store = openWith('?preview=syllabusV2');
 
     expect(store.isOnInEnvironment('chat')).toBe(true);
-    expect(store.isOnInEnvironment('auth')).toBe(false);
+    expect(store.isOnInEnvironment('syllabusV2')).toBe(false);
   });
 
   it('survives a reload without the param', () => {
-    openWith('?preview=auth');
+    openWith('?preview=syllabusV2');
     const store = openWith('');
 
-    expect(store.isFeatureEnabled('auth')).toBe(true);
+    expect(store.isFeatureEnabled('syllabusV2')).toBe(true);
   });
 
   it('adds to the features already saved', () => {
-    openWith('?preview=auth');
-    const store = openWith('?preview=analytics');
+    openWith('?preview=syllabusV2');
+    const store = openWith('?preview=learnFoundations');
 
-    expect(store.previewFeatures).toEqual(['auth', 'analytics']);
+    expect(store.previewFeatures).toEqual(['syllabusV2', 'learnFoundations']);
   });
 
   it('is cleared by preview=off', () => {
-    openWith('?preview=auth');
+    openWith('?preview=syllabusV2');
     openWith('?preview=off');
     const store = openWith('');
 
-    expect(store.isFeatureEnabled('auth')).toBe(false);
+    expect(store.isFeatureEnabled('syllabusV2')).toBe(false);
     expect(localStorage.getItem('featurePreview')).toBeNull();
   });
 
   it('drops unknown names from a tampered storage value', () => {
-    localStorage.setItem('featurePreview', JSON.stringify(['foo', 'auth']));
+    localStorage.setItem('featurePreview', JSON.stringify(['foo', 'syllabusV2']));
     const store = openWith('');
 
-    expect(store.previewFeatures).toEqual(['auth']);
+    expect(store.previewFeatures).toEqual(['syllabusV2']);
   });
 
   it('ignores a storage value that is not a list', () => {
-    localStorage.setItem('featurePreview', JSON.stringify('auth'));
+    localStorage.setItem('featurePreview', JSON.stringify('syllabusV2'));
     const store = openWith('');
 
     expect(store.previewFeatures).toEqual([]);
@@ -192,6 +192,13 @@ describe('featureFlip preview', () => {
 });
 
 describe('featureEnvironments.json', () => {
+  // the e2e specs run against the test build: what prod has must be there to be tested
+  it.each(
+    Object.entries(featureEnvironments).filter(([, entry]) => entry.environments.includes('prod'))
+  )('%s, on in prod, is on in the test build too', (_, entry) => {
+    expect(entry.environments).toContain('test');
+  });
+
   // a typo would silently turn a feature off there: the docs script refuses it too
   it.each(Object.entries(featureEnvironments))(
     '%s lists known environments only',

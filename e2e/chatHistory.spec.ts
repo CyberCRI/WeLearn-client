@@ -1,4 +1,4 @@
-// the chat history, behind the chatHistory flag (off in this project, so opened with ?preview).
+// the chat history, behind the chatHistory flag (on in the test build, as in prod).
 // the chat api, its list of chats included, is mocked in base.ts
 import { test, expect, type Page } from './base';
 
@@ -18,16 +18,8 @@ const openHistory = async (page: Page) => {
 };
 
 test.describe('Chat history', () => {
-  test('is not there without the flag: the chat is cleared instead', async ({ page }) => {
-    await page.goto('/q-and-a');
-    await ask(page, 'How do forests store carbon?');
-
-    await expect(page.getByTestId('chat-history-toggle')).toHaveCount(0);
-    await expect(page.locator('.chat-toolbar .delete-button')).toBeVisible();
-  });
-
   test('keeps each chat, reopens one and deletes them', async ({ page }) => {
-    await page.goto('/q-and-a?preview=chatHistory');
+    await page.goto('/q-and-a');
     await ask(page, 'How do forests store carbon?');
     await expect(page.getByTestId('chat-history-toggle')).toContainText('1');
 
@@ -86,7 +78,7 @@ test.describe('Chat history', () => {
   });
 
   test('deletes all the chats at once, after asking', async ({ page }) => {
-    await page.goto('/q-and-a?preview=chatHistory');
+    await page.goto('/q-and-a');
     await ask(page, 'How do forests store carbon?');
     await page.getByTestId('chat-new').click();
     await ask(page, 'What is a circular economy?');
@@ -118,7 +110,7 @@ test.describe('Chat history', () => {
   });
 
   test('comes back from the api after a reload', async ({ page }) => {
-    await page.goto('/q-and-a?preview=chatHistory');
+    await page.goto('/q-and-a');
     await ask(page, 'How do forests store carbon?');
 
     const list = page.waitForResponse((response) => /\/qna\/chat\/threads$/.test(response.url()));

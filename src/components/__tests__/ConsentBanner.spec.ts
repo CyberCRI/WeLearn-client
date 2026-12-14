@@ -7,6 +7,7 @@ import { grantAnalyticsConsent, revokeAnalyticsConsent } from '@/utils/analytics
 import { postConsents } from '@/utils/fetch';
 import { PRIVACY_POLICY_VERSION } from '@/utils/privacyPolicy';
 import type { Environment } from '@/types';
+import { turnFeatureOff } from '@/__tests__/turnFeatureOff';
 
 vi.mock('@/utils/analytics', () => ({
   grantAnalyticsConsent: vi.fn(),
@@ -57,7 +58,7 @@ describe('ConsentBanner', () => {
   });
 
   it('never shows when the analytics feature is off', () => {
-    env.name = 'test';
+    turnFeatureOff('analytics');
 
     expect(mountBanner().find('[data-testid="consent-banner"]').exists()).toBe(false);
   });

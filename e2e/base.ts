@@ -3,13 +3,7 @@ import { test as base } from '@playwright/test';
 import { connectionEvidence, connectionIdeas, courseAdaptation, courseReading, docs } from './data';
 import { mockKeycloak, type KeycloakMock } from './keycloak';
 
-// set per project in playwright.config.ts
-export type ProjectOptions = {
-  // analytics (and its consent banner) is feature-flipped on in dev only
-  isDevEnvironment: boolean;
-};
-
-type Fixtures = ProjectOptions & {
+type Fixtures = {
   // start the test with an existing Keycloak session, use `test.use({ loggedIn: true })`
   loggedIn: boolean;
   keycloak: KeycloakMock;
@@ -29,7 +23,6 @@ let chatThreadsCreated = 0;
 const apiNow = () => new Date().toISOString().replace('Z', '');
 
 export const test = base.extend<Fixtures>({
-  isDevEnvironment: [false, { option: true }],
   loggedIn: [false, { option: true }],
   startUrl: ['/', { option: true }],
   hasDoneSyllabusEval: [true, { option: true }],
@@ -39,7 +32,7 @@ export const test = base.extend<Fixtures>({
   // depends on `keycloak` so Keycloak is mocked before the first navigation
   page: async (
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    { page, keycloak, startUrl, hasDoneSyllabusEval, isDevEnvironment },
+    { page, keycloak, startUrl, hasDoneSyllabusEval },
     use
   ) => {
     if (hasDoneSyllabusEval) {
@@ -253,14 +246,14 @@ export const test = base.extend<Fixtures>({
       }
     });
 
-    // analytics is off in test mode; never let a stray call reach mixpanel
+    // mixpanel only starts after the banner is accepted; never let a call reach it
     await page.route('**/*.mixpanel.com/**', async (route) => {
       await route.fulfill({ status: 200, body: '1' });
     });
 
     await page.goto(startUrl);
     // Refuse analytics first, so the banner doesn't cover the page
-    if (isDevEnvironment) await page.getByTestId('consent-refuse').click();
+    await page.getByTestId('consent-refuse').click();
     await page.waitForLoadState();
 
     await use(page);

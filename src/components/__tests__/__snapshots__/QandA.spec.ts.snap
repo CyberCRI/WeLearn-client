@@ -16,8 +16,218 @@ exports[`QandA > renders properly 1`] = `
       data-v-8765cc6e=""
       data-v-dbbc9003=""
     >
+      <div
+        class="chat-toolbar has-history"
+        data-v-8765cc6e=""
+      >
+        <button
+          aria-expanded="false"
+          aria-label="chatHistory.open"
+          class="button is-small"
+          data-testid="chat-history-toggle"
+          data-v-8765cc6e=""
+        >
+          
+          <span
+            class="icon is-small"
+            data-v-8765cc6e=""
+          >
+            <svg
+              aria-hidden="true"
+              data-v-8765cc6e=""
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <!-- lucide v0.460.0 (ISC): clock -->
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+              />
+              <polyline
+                points="12 6 12 12 16 14"
+              />
+            </svg>
+          </span>
+          <span
+            data-v-8765cc6e=""
+          >
+            chatHistory.title
+          </span>
+          <!--v-if-->
+          
+        </button>
+        <button
+          class="button is-small"
+          data-testid="chat-new"
+          data-v-8765cc6e=""
+          disabled=""
+        >
+          
+          <span
+            class="icon is-small"
+            data-v-8765cc6e=""
+          >
+            <svg
+              aria-hidden="true"
+              data-v-8765cc6e=""
+              fill="none"
+              height="22"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+              width="22"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <!-- lucide v0.460.0 (ISC): square-pen -->
+              <path
+                d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+              />
+              <path
+                d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"
+              />
+            </svg>
+          </span>
+          <span
+            data-v-8765cc6e=""
+          >
+            chatHistory.newChat
+          </span>
+          
+        </button>
+      </div>
+      
+      <!--v-if-->
+      <aside
+        aria-hidden="true"
+        aria-labelledby="chat-history-title"
+        class="history-panel"
+        data-testid="chat-history-panel"
+        data-v-b94e5d02=""
+        inert="true"
+      >
+        <div
+          class="history-header"
+          data-v-b94e5d02=""
+        >
+          <h2
+            class="history-title"
+            data-v-b94e5d02=""
+            id="chat-history-title"
+          >
+            chatHistory.panelTitle
+          </h2>
+          <button
+            aria-label="chatHistory.close"
+            class="close-button"
+            data-testid="chat-history-close"
+            data-v-04b6d1fb=""
+            data-v-b94e5d02=""
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              data-v-04b6d1fb=""
+              fill="none"
+              height="20"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+              width="20"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <!-- lucide v0.460.0 (ISC): x -->
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="history-new"
+          data-v-b94e5d02=""
+        >
+          <button
+            class="button is-primary is-fullwidth"
+            data-testid="chat-history-new"
+            data-v-b94e5d02=""
+          >
+            
+            <span
+              class="icon is-small"
+              data-v-b94e5d02=""
+            >
+              <svg
+                aria-hidden="true"
+                data-v-b94e5d02=""
+                fill="none"
+                height="22"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="22"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <!-- lucide v0.460.0 (ISC): square-pen -->
+                <path
+                  d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+                />
+                <path
+                  d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"
+                />
+              </svg>
+            </span>
+            <span
+              data-v-b94e5d02=""
+            >
+              chatHistory.newChat
+            </span>
+            
+          </button>
+        </div>
+        <!--v-if-->
+        <div
+          class="history-list"
+          data-v-b94e5d02=""
+        >
+          <div
+            class="history-empty"
+            data-v-b94e5d02=""
+          >
+            <p
+              class="history-empty-title"
+              data-v-b94e5d02=""
+            >
+              chatHistory.empty
+            </p>
+            <p
+              data-v-b94e5d02=""
+            >
+              chatHistory.emptyHint
+            </p>
+          </div>
+        </div>
+        <!-- at the bottom, away from "new conversation": it can't be undone -->
+        <!--v-if-->
+      </aside>
+      <!-- outside the panel: its transform would trap a fixed modal. v-if: ModalComponent only reads isOpen on mount -->
       <!--v-if-->
       <!--v-if-->
+      
       <!-- v-if: ModalComponent only reads isOpen on mount -->
       <!--v-if-->
       <!-- a chat being loaded has nothing on screen yet: laid out like the empty chat -->

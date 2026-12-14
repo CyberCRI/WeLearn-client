@@ -6,6 +6,7 @@ import i18n from '@/localisation/i18n';
 import { basePostAxios } from '@/utils/fetch';
 import { resetAnalytics, track } from '@/utils/analytics';
 import type { Environment } from '@/types';
+import { turnFeatureOff } from '@/__tests__/turnFeatureOff';
 
 const { env, keycloak } = vi.hoisted(() => ({
   env: { name: 'dev' as Environment },
@@ -81,8 +82,8 @@ describe('auth store', () => {
   });
 
   describe('init', () => {
-    it('skips keycloak in the test build', async () => {
-      env.name = 'test';
+    it('skips keycloak where auth is off', async () => {
+      turnFeatureOff('auth');
       const store = useAuthStore();
 
       expect(store.shouldAuthenticate).toBe(false);
@@ -210,7 +211,7 @@ describe('auth store', () => {
     });
 
     it('is never a guest where auth is off', () => {
-      env.name = 'test';
+      turnFeatureOff('auth');
 
       expect(useAuthStore().isGuest).toBe(false);
     });
