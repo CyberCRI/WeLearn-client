@@ -355,7 +355,6 @@ export const fr = {
       text: 'WeLearn est développé par le Learning Planet Institute dans le cadre du projet TEDS (« Transition écologique pour un développement soutenable »), porté avec la Fondation UVED et CY Cergy Paris Université. Il a bénéficié d’une aide de l’État gérée par l’Agence nationale de la recherche au titre de France 2030 (référence'
     }
   },
-  moreDocuments: 'Explorer d’autres ressources',
   learn: {
     discipline,
     title: 'Se former',
@@ -480,6 +479,11 @@ export const fr = {
   },
 
   sources: 'Sources',
+  citation: {
+    chipLabel: 'Source {number}',
+    openSource: 'Ouvrir la source',
+    noneCited: 'Cette réponse ne cite aucune source.'
+  },
   sourcesList: {
     fetching: 'Recherche parmi {docs_nb} documents...',
     formulatingAnswer: 'Préparation de votre réponse...',

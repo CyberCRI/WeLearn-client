@@ -1025,6 +1025,61 @@ describe('chat store', () => {
     });
   });
 
+  describe('cited sources', () => {
+    const doc = (url: string) => ({ id: url, payload: { document_url: url } });
+    const answer = (content: string) => [
+      { role: 'user' as const, content: 'q' },
+      { role: 'assistant' as const, content }
+    ];
+
+    it('keeps every document the conversation found, so earlier citations still resolve', async () => {
+      mockStream([sse({ content: 'Hi', docs: [doc('https://a.org')] })]);
+      const store = useChatStore();
+      await store.onSendMessage('first');
+      mockStream([sse({ content: 'Again', docs: [doc('https://b.org')] })]);
+      await store.onSendMessage('second');
+
+      expect(Object.keys(store.sourcesByUrl)).toEqual(['https://a.org', 'https://b.org']);
+      // in memory only
+      expect(JSON.stringify({ ...localStorage })).not.toContain('https://a.org');
+    });
+
+    it('lists the documents the last answer cites, with its numbers', () => {
+      const store = useChatStore();
+      store.sourcesList = [doc('https://a.org'), doc('https://b.org')] as unknown as Document[];
+      store.chatMessagesList = answer('x [[Doc 2]](https://b.org) y [[Doc 9]](https://z.org)');
+
+      expect(
+        store.lastAnswerSources.map(({ number, doc }) => [number, doc.payload.document_url])
+      ).toEqual([[2, 'https://b.org']]);
+
+      // a question on its way: no answer to cite from
+      store.chatMessagesList.push({ role: 'user', content: 'next' });
+      expect(store.lastAnswerSources).toEqual([]);
+    });
+
+    it('asks the sources panel for a source, again for the same one', () => {
+      const store = useChatStore();
+      store.focusSource('https://a.org');
+      const first = store.focusedSource;
+      store.focusSource('https://a.org');
+
+      expect(store.focusedSource).toEqual({ url: 'https://a.org' });
+      expect(store.focusedSource).not.toBe(first);
+    });
+
+    it('forgets them with the conversation', () => {
+      const store = useChatStore();
+      store.sourcesList = [doc('https://a.org')] as unknown as Document[];
+      store.focusSource('https://a.org');
+
+      store.startNewChat();
+
+      expect(store.sourcesByUrl).toEqual({});
+      expect(store.focusedSource).toBeNull();
+    });
+  });
+
   describe('startNewChat', () => {
     it('empties the conversation, like $reset', async () => {
       mockStream([

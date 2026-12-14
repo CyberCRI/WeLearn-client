@@ -20,6 +20,8 @@ import EditIcon from '@/components/icons/EditIcon.vue';
 import { useChatHistoryStore } from '@/stores/chatHistory';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 import { useChatHistory } from '@/composables/useChatHistory';
+import CitationCard from '@/components/chat/CitationCard.vue';
+import { sourceCard, type SourceCard } from '@/utils/citations';
 
 const store = useChatStore();
 const historyStore = useChatHistoryStore();
@@ -36,6 +38,47 @@ const computedStatus = computed(() => store.chatStatus);
 // plain hash jumps get lost in the nested scroll containers on phones, so scroll explicitly
 const scrollToSources = () =>
   document.getElementById('sourcesAnchor')?.scrollIntoView({ behavior: 'smooth' });
+
+// the source card of a citation chip: a preview while the pointer or the focus is on the chip,
+// kept open by a click when the sources panel does not list its document
+const CARD_WIDTH = 360;
+const CARD_CLOSE_DELAY = 250;
+const citation = ref<{ card: SourceCard; top: number; left: number } | null>(null);
+let isCardPinned = false;
+let closeTimer: number | undefined;
+
+const showCard = (url: string, chip: DOMRect) => {
+  window.clearTimeout(closeTimer);
+  citation.value = {
+    card: sourceCard(url, store.sourcesByUrl[url]),
+    top: chip.bottom + 6,
+    left: Math.max(8, Math.min(chip.left, window.innerWidth - CARD_WIDTH - 8))
+  };
+};
+const closeCard = () => {
+  window.clearTimeout(closeTimer);
+  isCardPinned = false;
+  citation.value = null;
+};
+const handleCitePreview = (url: string, chip: DOMRect) => {
+  if (!isCardPinned) showCard(url, chip);
+};
+const keepCard = () => window.clearTimeout(closeTimer);
+const handleCiteLeave = () => {
+  if (isCardPinned) return;
+  window.clearTimeout(closeTimer);
+  closeTimer = window.setTimeout(closeCard, CARD_CLOSE_DELAY);
+};
+// a document of the last answer is shown in the sources panel; an earlier answer's gets the card
+const handleCiteOpen = (url: string, chip: DOMRect) => {
+  closeCard();
+  if (store.lastAnswerSources.some(({ doc }) => doc.payload.document_url === url)) {
+    store.focusSource(url);
+    return;
+  }
+  showCard(url, chip);
+  isCardPinned = true;
+};
 
 const confirmClear = ref(false);
 const clearChat = () => {
@@ -114,6 +157,9 @@ const clearChat = () => {
             :citationsRemoved="citations_removed"
             :isLast="index === store.chatMessagesList.length - 1"
             :shouldDisable="computedStatus !== CHAT_STATUS.DONE"
+            @citePreview="handleCitePreview"
+            @citeLeave="handleCiteLeave"
+            @citeOpen="handleCiteOpen"
           />
         </div>
         <!-- until the history is in: the sources then load in the sources list -->
@@ -154,8 +200,15 @@ const clearChat = () => {
         </div>
       </template>
     </ChatArea>
+    <CitationCard
+      v-if="citation"
+      v-bind="citation"
+      @close="closeCard"
+      @mouseenter="keepCard"
+      @mouseleave="handleCiteLeave"
+    />
     <a
-      v-if="computedStatus === CHAT_STATUS.DONE && store.sourcesList.length"
+      v-if="computedStatus === CHAT_STATUS.DONE && store.lastAnswerSources.length"
       class="sourcesListLink phone"
       href="#sourcesAnchor"
       @click.prevent="scrollToSources"

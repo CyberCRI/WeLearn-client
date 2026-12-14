@@ -48,3 +48,41 @@ describe('ChatBuble', () => {
     }
   });
 });
+
+describe('ChatBuble citations', () => {
+  const URL = "https://fr.wikipedia.org/wiki/Agence_de_l'eau_(France)";
+  const answer = `Water agencies fund it [[Doc 3]](${URL}).`;
+
+  it('shows a citation as a numbered chip', () => {
+    const chip = mountBubble(answer).find('a.cite-chip');
+    expect(chip.text()).toBe('3');
+    expect(chip.attributes('data-cite-url')).toBe(URL);
+    expect(chip.attributes('aria-label')).toBe('Source 3');
+  });
+
+  it('asks the chat to preview the source on hover or focus, and to drop it after', async () => {
+    const wrapper = mountBubble(answer);
+    const chip = wrapper.find('a.cite-chip');
+    await chip.trigger('mouseover');
+    await chip.trigger('focusin');
+    expect(wrapper.emitted('citePreview')?.map(([url]) => url)).toEqual([URL, URL]);
+    await chip.trigger('mouseout');
+    expect(wrapper.emitted('citeLeave')).toHaveLength(1);
+    // the rest of the answer asks nothing
+    await wrapper.find('.chat-bubble-content').trigger('mouseover');
+    expect(wrapper.emitted('citePreview')).toHaveLength(2);
+  });
+
+  it('asks the chat to show the source on a click, but lets a ctrl-click open a new tab', async () => {
+    const wrapper = mountBubble(answer);
+    const chip = wrapper.find('a.cite-chip');
+    await chip.trigger('click', { ctrlKey: true });
+    expect(wrapper.emitted('citeOpen')).toBeUndefined();
+    await chip.trigger('click');
+    expect(wrapper.emitted('citeOpen')?.[0][0]).toBe(URL);
+  });
+
+  it('leaves the citations of a user message as typed', () => {
+    expect(mountBubble(answer, true).find('a.cite-chip').exists()).toBe(false);
+  });
+});

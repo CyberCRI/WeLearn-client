@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { computed, ref, type ComputedRef, type Ref } from 'vue';
+import { computed, ref, watch, type ComputedRef, type Ref } from 'vue';
 import type { Document, ChatMessage, ChatProcessingMetadata } from '@/types';
 import { baseGetAxios, deleteChatThread, fetchStream, getChatThreadDocs } from '@/utils/fetch';
 import { getQueryParamValue } from '@/utils/urlsUtils';
@@ -12,6 +12,7 @@ import {
   clearFromSessionStorage
 } from '@/utils/storage';
 import { extractProcessingMetadata } from '@/utils/chatProcessing';
+import { citedSources } from '@/utils/citations';
 import i18n from '@/localisation/i18n';
 import { useFiltersStore } from '@/stores/filters';
 import { track } from '@/utils/analytics';
@@ -77,6 +78,32 @@ export const useChatStore = defineStore('chat', () => {
   const lastMessageId: Ref<string | null> = ref(null);
   // the sources of a chat opened again, asked after its history is shown
   const isLoadingSources: Ref<boolean> = ref(false);
+  // every document this conversation found, by url: the citation chips of earlier answers keep
+  // their details when a later search returns other documents. in memory only, like the chat.
+  // ponytail: after a reload only the last search comes back (the api keeps no other), so a chip
+  // of an older search shows its url alone
+  const sourcesByUrl: Ref<Record<string, Document>> = ref({});
+  watch(
+    sourcesList,
+    (docs) => {
+      for (const doc of docs) {
+        const url = doc?.payload?.document_url;
+        if (url) sourcesByUrl.value[url] = doc;
+      }
+    },
+    { immediate: true, flush: 'sync' }
+  );
+  // the documents the last answer cites, with its numbers: what the sources panel lists
+  const lastAnswerSources = computed(() => {
+    const last = chatMessagesList.value.at(-1);
+    return last?.role === 'assistant' ? citedSources(last.content || '', sourcesByUrl.value) : [];
+  });
+  // the source a citation chip asks the sources panel to show; a new object each time, so the
+  // same source can be shown again
+  const focusedSource: Ref<{ url: string } | null> = ref(null);
+  const focusSource = (url: string) => {
+    focusedSource.value = { url };
+  };
 
   const isChatEmpty: ComputedRef<Boolean> = computed(() => chatMessagesList.value.length === 0);
   const chatStatus: Ref<(typeof CHAT_STATUS)[CHAT_STATUSES_TYPE]> = ref(CHAT_STATUS.EMPTY);
@@ -674,6 +701,8 @@ export const useChatStore = defineStore('chat', () => {
   function clearConversation() {
     chatMessagesList.value = [];
     sourcesList.value = [];
+    sourcesByUrl.value = {};
+    focusedSource.value = null;
     reformulatedQuery.value = null;
     forgetThread();
     clearFromSessionStorage(SOURCES_KEY);
@@ -789,6 +818,10 @@ export const useChatStore = defineStore('chat', () => {
     chatMessagesList,
     questionQueues,
     sourcesList,
+    sourcesByUrl,
+    lastAnswerSources,
+    focusedSource,
+    focusSource,
     reformulatedQuery,
     lastMessageId,
     isLoadingSources,
