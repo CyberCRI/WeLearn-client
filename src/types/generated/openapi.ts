@@ -406,23 +406,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/tutor/api/generate': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Generate Syllabus */
-    post: operations['tutor-generate_syllabus'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/tutor/course/adaptation': {
     parameters: {
       query?: never;
@@ -545,23 +528,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/tutor/mas_files/content': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Extract Files Content Baml */
-    post: operations['tutor-extract_files_content_baml'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/tutor/search_datasets': {
     parameters: {
       query?: never;
@@ -613,40 +579,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/tutor/syllabus/competency_map': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Generate Competency Map */
-    post: operations['tutor-generate_competency_map'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tutor/syllabus/description': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Baml Test */
-    post: operations['tutor-baml_test'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/tutor/syllabus/feedback': {
     parameters: {
       query?: never;
@@ -662,57 +594,6 @@ export interface paths {
      *     and a change that fails is refunded.
      */
     post: operations['tutor-handle_syllabus_feedback'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tutor/syllabus/learning_objectives': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Baml Learning Objectives */
-    post: operations['tutor-baml_learning_objectives'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tutor/syllabus/learning_outcomes': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Baml Learning Outcomes */
-    post: operations['tutor-baml_learning_outcomes'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tutor/syllabus/sustainability_integration': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Integrate Sustainability */
-    post: operations['tutor-integrate_sustainability'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1241,11 +1122,6 @@ export interface components {
       /** Files */
       files: string[];
     };
-    /** Body_tutor-extract_files_content_baml */
-    'Body_tutor-extract_files_content_baml': {
-      /** Files */
-      files: string[];
-    };
     /** Body_tutor-read_course_document */
     'Body_tutor-read_course_document': {
       /**
@@ -1425,31 +1301,6 @@ export interface components {
       title: string;
       /** Why */
       why: string;
-    };
-    /** CompetencyMapping */
-    CompetencyMapping: {
-      /** Greencomp Competencies */
-      greencomp_competencies: string[];
-      /** Outcome Number */
-      outcome_number: number;
-      /** Rationale */
-      rationale: string;
-    };
-    /** CompetencyMappingRequest */
-    CompetencyMappingRequest: {
-      /** Framework */
-      framework?: {
-        [key: string]: string;
-      } | null;
-      /** Outcomes */
-      outcomes: components['schemas']['LearningOutcome'][];
-      /** Output Language */
-      output_language: string;
-    };
-    /** CompetencyMappings */
-    CompetencyMappings: {
-      /** Mappings */
-      mappings: components['schemas']['CompetencyMapping'][];
     };
     /** ConfirmedCourse */
     ConfirmedCourse: {
@@ -1649,43 +1500,6 @@ export interface components {
       /** Name */
       name: string;
     };
-    /** CourseDescription */
-    CourseDescription: {
-      /** Text */
-      text: string;
-      /** Word Count */
-      word_count: number;
-    };
-    /** CourseDescriptionRequest */
-    CourseDescriptionRequest: {
-      /** Context Text */
-      context_text: string;
-      course_metadata: components['schemas']['CourseMetadata'];
-      /** Mode */
-      mode: string;
-    };
-    /** CourseMetadata */
-    CourseMetadata: {
-      /** Class Size */
-      class_size: number;
-      /** Discipline */
-      discipline: string;
-      /** Level */
-      level: string;
-      /** Num Sessions */
-      num_sessions: number;
-      /** Output Language */
-      output_language: string;
-      /** Session Duration */
-      session_duration: number;
-      session_mode: components['schemas']['SessionMode'];
-      /** Session Type */
-      session_type: string;
-      /** Topic */
-      topic: string;
-      /** User Description */
-      user_description?: string | null;
-    };
     /** CourseReadResponse */
     CourseReadResponse: {
       /**
@@ -1763,23 +1577,6 @@ export interface components {
       subtopics: string[];
       /** Title */
       title: string;
-    };
-    /** Document */
-    Document: {
-      /** Corpus */
-      corpus: string;
-      /** Description */
-      description: string;
-      /** Relevance Score */
-      relevance_score?: number | null;
-      /** Sdg */
-      sdg: number[];
-      /** Text */
-      text: string;
-      /** Title */
-      title: string;
-      /** Url */
-      url: string;
     };
     /** DocumentClickUpdateResponse */
     DocumentClickUpdateResponse: {
@@ -1955,21 +1752,6 @@ export interface components {
       /** Extracts */
       extracts: components['schemas']['ExtractorOutput'][];
     };
-    /** FileSummary */
-    FileSummary: {
-      /** Confidence */
-      confidence: number;
-      /** Description */
-      description?: string | null;
-      /** Detected Document Type */
-      detected_document_type: string;
-      /** Objectives */
-      objectives: string[];
-      /** Reasoning */
-      reasoning?: string | null;
-      /** Summary */
-      summary?: string | null;
-    };
     /** GreenCompLink */
     GreenCompLink: {
       /** How */
@@ -2042,17 +1824,6 @@ export interface components {
       /** Role */
       role: string;
     };
-    /** IntegrateSustainabilityRequest */
-    IntegrateSustainabilityRequest: {
-      course_metadata: components['schemas']['CourseMetadata'];
-      /** Description */
-      description: string;
-      /** Mode */
-      mode: string;
-      objectives: components['schemas']['LearningObjectives'];
-      /** Sdg Resources */
-      sdg_resources: components['schemas']['Document'][];
-    };
     /** LatestChatThreadResponse */
     LatestChatThreadResponse: {
       /**
@@ -2061,54 +1832,6 @@ export interface components {
        * @example 6fca8d02-0bc2-48a5-9c95-4942ca57e651
        */
       thread_id?: string | null;
-    };
-    /** LearningObjective */
-    LearningObjective: {
-      /** Bloom Level */
-      bloom_level?: string | null;
-      /** Number */
-      number: number;
-      /** Text */
-      text: string;
-    };
-    /** LearningObjectives */
-    LearningObjectives: {
-      /** Objectives */
-      objectives: components['schemas']['LearningObjective'][];
-    };
-    /** LearningObjectivesRequest */
-    LearningObjectivesRequest: {
-      /** Context Text */
-      context_text: string;
-      course_metadata: components['schemas']['CourseMetadata'];
-      /** Description */
-      description: string;
-      /** Mode */
-      mode: string;
-    };
-    /** LearningOutcome */
-    LearningOutcome: {
-      /** Assessment Method */
-      assessment_method: string;
-      /** Number */
-      number: number;
-      /** Related Objectives */
-      related_objectives: number[];
-      /** Text */
-      text: string;
-    };
-    /** LearningOutcomes */
-    LearningOutcomes: {
-      /** Outcomes */
-      outcomes: components['schemas']['LearningOutcome'][];
-    };
-    /** LearningOutcomesRequest */
-    LearningOutcomesRequest: {
-      course_metadata: components['schemas']['CourseMetadata'];
-      /** Description */
-      description: string;
-      objectives: components['schemas']['LearningObjectives'];
-      sustainability_map: components['schemas']['SustainabilityIntegration'];
     };
     /** LogoutResponse */
     LogoutResponse: {
@@ -2348,25 +2071,6 @@ export interface components {
        */
       sdg_filter?: number[] | null;
     };
-    /**
-     * SessionMode
-     * @enum {string}
-     */
-    SessionMode: 'PRESENTIEL' | 'DISTANCIEL' | 'HYBRIDE';
-    /** SessionPlan */
-    SessionPlan: {
-      /** Class Size */
-      class_size: number;
-      /** Duration */
-      duration: number;
-      mode: components['schemas']['SessionMode'];
-      /** Objectives */
-      objectives: number[];
-      /** Session Number */
-      session_number: number;
-      /** Type */
-      type: string;
-    };
     /** SignUpRequest */
     SignUpRequest: {
       /** Email */
@@ -2408,28 +2112,6 @@ export interface components {
       /** Summaries */
       summaries: string[];
     };
-    /** SustainabilityConnection */
-    SustainabilityConnection: {
-      /** Connection Explanation */
-      connection_explanation: string;
-      /** Key Resources */
-      key_resources: components['schemas']['Document'][];
-      /** Objective Number */
-      objective_number: number;
-      /** Sdg Themes */
-      sdg_themes: string[];
-    };
-    /** SustainabilityIntegration */
-    SustainabilityIntegration: {
-      /** Connections */
-      connections: components['schemas']['SustainabilityConnection'][];
-      /** Integration Strategy */
-      integration_strategy: string;
-      /** Resources Used */
-      resources_used: components['schemas']['Document'][];
-      /** Suggested Objectives */
-      suggested_objectives?: components['schemas']['LearningObjective'][] | null;
-    };
     /** SyllabusFeedback */
     SyllabusFeedback: {
       /** Documents */
@@ -2448,41 +2130,6 @@ export interface components {
       syllabus: components['schemas']['SyllabusResponseAgent'][];
       /** Syllabus Message Id */
       syllabus_message_id?: string | null;
-    };
-    /** SyllabusGenerationRequest */
-    SyllabusGenerationRequest: {
-      /** Context */
-      context?: components['schemas']['FileSummary'] | string | null;
-      course_metadata: components['schemas']['CourseMetadata'];
-      /** Mode */
-      mode: string;
-      /** Provided Description */
-      provided_description?: string | null;
-      /** Provided Objectives */
-      provided_objectives?: string[] | null;
-      /** Rag Resources */
-      rag_resources?: components['schemas']['Document'][] | null;
-    };
-    /**
-     * SyllabusGenerationResponse
-     * @description `/tutor/api/generate` output: the BAML outputs the orchestrator stores.
-     */
-    SyllabusGenerationResponse: {
-      competencies?: components['schemas']['CompetencyMappings'] | null;
-      description?: components['schemas']['CourseDescription'] | null;
-      /** Message */
-      message?: string | null;
-      objectives?: components['schemas']['LearningObjectives'] | null;
-      outcomes?: components['schemas']['LearningOutcomes'] | null;
-      /** Sessions */
-      sessions?: components['schemas']['SessionPlan'][] | null;
-      /**
-       * Status
-       * @enum {string}
-       */
-      status: 'success' | 'error';
-      sustainability?: components['schemas']['SustainabilityIntegration'] | null;
-      validation: components['schemas']['SyllabusValidation'];
     };
     /** SyllabusResponse */
     SyllabusResponse: {
@@ -2509,17 +2156,6 @@ export interface components {
     SyllabusUserUpdate: {
       /** Syllabus */
       syllabus: string;
-    };
-    /** SyllabusValidation */
-    SyllabusValidation: {
-      /** Major Issues */
-      major_issues: string[];
-      /** Minor Issues */
-      minor_issues: string[];
-      /** Passed */
-      passed: boolean;
-      /** Suggestions */
-      suggestions: string[];
     };
     /** TutorSearchResponse */
     TutorSearchResponse: {
@@ -3443,57 +3079,6 @@ export interface operations {
       };
     };
   };
-  'tutor-generate_syllabus': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SyllabusGenerationRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SyllabusGenerationResponse'];
-        };
-      };
-      /** @description Invalid or expired token, or, with guest restrictions on, a guest without a known session (code SESSION_NOT_FOUND) */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Guest daily quota used up (code GUEST_QUOTA_EXCEEDED, with `feature` and `retry_after` in seconds, and a Retry-After header), or the access of a time-limited account has ended (code ACCESS_EXPIRED) */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
   'tutor-propose_course_adaptation': {
     parameters: {
       query?: never;
@@ -3886,87 +3471,6 @@ export interface operations {
       };
     };
   };
-  'tutor-extract_files_content_baml': {
-    parameters: {
-      query?: {
-        lang?: 'en' | 'fr' | 'english' | 'french';
-        mode?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'multipart/form-data': components['schemas']['Body_tutor-extract_files_content_baml'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['FileSummary'] | null;
-        };
-      };
-      /** @description Too many files (code TOO_MANY_FILES) or unreadable file */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description A file is too large (code FILE_TOO_LARGE) */
-      413: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
   'tutor-tutor_search_datasets': {
     parameters: {
       query?: {
@@ -4090,126 +3594,6 @@ export interface operations {
       };
     };
   };
-  'tutor-generate_competency_map': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CompetencyMappingRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CompetencyMappings'];
-        };
-      };
-      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
-  'tutor-baml_test': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CourseDescriptionRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CourseDescription'];
-        };
-      };
-      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
   'tutor-handle_syllabus_feedback': {
     parameters: {
       query?: never;
@@ -4243,186 +3627,6 @@ export interface operations {
       };
       /** @description Guest daily quota used up (code GUEST_QUOTA_EXCEEDED, with `feature` and `retry_after` in seconds, and a Retry-After header), or the access of a time-limited account has ended (code ACCESS_EXPIRED) */
       403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
-  'tutor-baml_learning_objectives': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['LearningObjectivesRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LearningObjectives'];
-        };
-      };
-      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
-  'tutor-baml_learning_outcomes': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['LearningOutcomesRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LearningOutcomes'];
-        };
-      };
-      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
-  'tutor-integrate_sustainability': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['IntegrateSustainabilityRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SustainabilityIntegration'];
-        };
-      };
-      /** @description No bearer token while guest restrictions are on (code ACCOUNT_REQUIRED), or invalid or expired token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
-      503: {
         headers: {
           [name: string]: unknown;
         };
