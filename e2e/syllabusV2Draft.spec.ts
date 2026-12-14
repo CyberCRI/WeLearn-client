@@ -1,4 +1,4 @@
-// Runs with VITE_ENVIRONMENT=dev (chromium-auth project): auth and syllabusV2 are on. a draft is
+// Runs with VITE_ENVIRONMENT=dev (chromium-dev project): syllabusV2 is on. a draft is
 // kept only for a logged-in teacher. the "I have a course" path is mocked in base.ts
 import { test, expect } from './base';
 import { acceptFirstConnection, confirmCourse } from './coursePath';

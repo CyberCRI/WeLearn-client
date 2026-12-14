@@ -1,4 +1,4 @@
-// Runs with VITE_ENVIRONMENT=dev (chromium-auth project), where the hidden features page is on
+// Runs with VITE_ENVIRONMENT=dev (chromium-dev project), where the hidden features page is on
 import { test, expect } from './base';
 
 test.describe('features page', () => {

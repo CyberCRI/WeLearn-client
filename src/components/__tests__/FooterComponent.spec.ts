@@ -4,6 +4,7 @@ import { mount, RouterLinkStub } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import FooterComponent from '../FooterComponent.vue';
 import type { Environment } from '@/types';
+import { turnFeatureOff } from '@/__tests__/turnFeatureOff';
 
 const isAuthenticated = ref(false);
 
@@ -46,7 +47,7 @@ describe('FooterComponent', () => {
   });
 
   it('hides the privacy choices when the analytics feature is off', () => {
-    env.name = 'test';
+    turnFeatureOff('analytics');
     const wrapper = mountFooter();
     expect(wrapper.find('[data-testid="consent-settings"]').exists()).toBe(false);
   });

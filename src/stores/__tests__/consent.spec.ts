@@ -6,6 +6,7 @@ import { grantAnalyticsConsent, revokeAnalyticsConsent } from '@/utils/analytics
 import { getConsents, postConsents } from '@/utils/fetch';
 import { PRIVACY_POLICY_VERSION } from '@/utils/privacyPolicy';
 import type { DeviceConsents, Environment } from '@/types';
+import { turnFeatureOff } from '@/__tests__/turnFeatureOff';
 
 vi.mock('@/utils/analytics', () => ({
   grantAnalyticsConsent: vi.fn(),
@@ -104,7 +105,7 @@ describe('consent store', () => {
     });
 
     it('never asks when the analytics feature is off', () => {
-      env.name = 'test';
+      turnFeatureOff('analytics');
 
       expect(useConsentStore().shouldAsk).toBe(false);
     });
@@ -239,7 +240,7 @@ describe('consent store', () => {
 
   describe('syncWithApi', () => {
     it('does nothing where the analytics feature is off', async () => {
-      env.name = 'test';
+      turnFeatureOff('analytics');
 
       await useConsentStore().syncWithApi();
 
@@ -431,7 +432,7 @@ describe('consent store', () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
       vi.mocked(postConsents).mockRejectedValue(new Error('down'));
 
-      expect(await useConsentStore().record('profile', true)).toBe(false);
+      expect(await useConsentStore().record('research', true)).toBe(false);
     });
   });
 });

@@ -18,11 +18,11 @@ build. A feature on everywhere can lose its entry once nothing reads it anymore.
 | `learnFrameworks` | ✅ | ✅ | ❌ | ❌ | `/learn/frameworks?preview=learnFrameworks` | Learn module: frameworks |
 | `learnDiscipline` | ✅ | ✅ | ✅ | ✅ | — | Learn module: discipline (the former microlearning) |
 | `workshop` | ✅ | ❌ | ❌ | ❌ | `?preview=workshop` | Workshop, reserved: no page reads it yet |
-| `auth` | ✅ | ✅ | ❌ | ✅ | `?preview=auth` | Keycloak login, accounts and guest limits on the client side; off in the test build |
-| `analytics` | ✅ | ✅ | ❌ | ✅ | `?preview=analytics` | Mixpanel and its consent banner; off in the test build, whose e2e specs check that Mixpanel is never called |
+| `auth` | ✅ | ✅ | ✅ | ✅ | — | Keycloak login, accounts and guest limits on the client side |
+| `analytics` | ✅ | ✅ | ✅ | ✅ | — | Mixpanel and its consent banner |
 | `featuresPage` | ✅ | ✅ | ❌ | ❌ | never | This list as a page, with a button to preview each feature in this browser; never previewed, so never on prod |
 | `syllabusV2` | ✅ | ✅ | ❌ | ❌ | `/tutor?preview=syllabusV2` | Syllabus v2: path choice, the "I have a course" path, drafts and the before/after self-evaluation. Every change of the rework sits behind it, so prod stays as it is |
-| `chatHistory` | ✅ | ✅ | ❌ | ❌ | `/q-and-a?preview=chatHistory` | Chat history: a panel listing the user's chats, to start a new one, reopen or delete one |
+| `chatHistory` | ✅ | ✅ | ✅ | ✅ | — | Chat history: a panel listing the user's chats, to start a new one, reopen or delete one |
 
 ## Preview a feature
 

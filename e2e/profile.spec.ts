@@ -1,4 +1,4 @@
-// Runs with VITE_ENVIRONMENT=dev (chromium-auth project); without auth /profile redirects, see nav.spec.ts
+// auth is on in the test build, as in prod
 import { test, expect } from './base';
 import { fakeUser, signInOnKeycloak } from './keycloak';
 

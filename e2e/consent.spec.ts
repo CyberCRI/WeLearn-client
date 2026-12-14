@@ -1,5 +1,4 @@
-// Runs with VITE_ENVIRONMENT=dev (chromium-auth project): analytics is feature-flipped off elsewhere,
-// see nav.spec.ts
+// analytics and its consent banner are on in the test build, as in prod
 import { test, expect } from './base';
 import type { Page } from '@playwright/test';
 

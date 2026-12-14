@@ -272,6 +272,10 @@ export const en = {
       audience:
         'WeLearn is built first for higher education teachers, instructional designers and programme leads. Teachers can also hand it to their students, for example to find reliable resources on an SDG topic.'
     },
+    video: {
+      title: 'WeLearn in a few minutes',
+      intro: 'A short video tutorial (in French) that walks you through the tool.'
+    },
     resources: {
       title: 'Carefully selected resources',
       intro:
@@ -408,27 +412,6 @@ export const en = {
   noFiltersSelected: 'No filters selected',
   noResults: 'No results for this search',
   openSidebar: 'Show sidebar',
-  onboarding: {
-    welcome: {
-      title: 'Welcome to WeLearn!',
-      description:
-        'We’re excited to have you on board. WeLearn is your AI-powered learning platform designed to support you in integrating sustainability into your courses.',
-      help: "You can learn more about WeLearn's features in the <strong>Help</strong> section of the navigation bar.",
-      action: 'Let’s start!'
-    },
-    metricsData: {
-      explanation: {
-        1: 'Help us better understand our community by sharing your institution and role. This information is',
-        2: ' optional',
-        3: ' and used for statistical purposes only.'
-      },
-      institutionLabel: 'Institution (university, organization, etc.)',
-      institutionPlaceholder: 'University of Bordeaux',
-      roleLabel: 'Role (professor, student, etc.)',
-      rolePlaceholder: 'Professor',
-      consentLabel: 'I do not wish to share this information.'
-    }
-  },
   profile: {
     title: 'My profile',
     name: 'Name',
@@ -496,6 +479,11 @@ export const en = {
     exportingBibliography: 'Exporting...'
   },
   terms: 'Privacy Policy',
+  video: {
+    play: 'Play the video',
+    notice:
+      'The video is played by YouTube (youtube-nocookie.com): nothing is loaded from YouTube until you start it, then YouTube receives your IP address.'
+  },
   privacyPolicy: {
     title: 'WeLearn privacy policy',
     lastUpdated: 'Last updated: {date} (version {version})'
@@ -523,11 +511,6 @@ export const en = {
         label: 'Research',
         description:
           'During a research workshop, your questions, the answers, your syllabi and the documents you open are kept for the research team.'
-      },
-      profile: {
-        label: 'Institution and role',
-        description:
-          'The institution and role you share in the welcome window, used for usage statistics.'
       }
     },
     choices: {

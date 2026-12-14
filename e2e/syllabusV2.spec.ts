@@ -164,27 +164,32 @@ test.describe('Tutor existing course path (syllabusV2)', () => {
     await expect(acceptedCount).toContainText('1 modification acceptée');
   });
 
-  test('goes from the course to its updated word document', async ({ page }) => {
-    await confirmCourse(page);
-    await acceptFirstConnection(page);
-    await expect(page.getByTestId('accepted-count')).toContainText('1 modification acceptée');
+  // a guest's download waits for the login, see syllabusV2Guest.spec.ts
+  test.describe('logged in', () => {
+    test.use({ loggedIn: true });
 
-    // screen 4: the syllabus's own text, the accepted change where it goes
-    await page.getByTestId('to-updated').click();
-    const updated = page.getByTestId('updated');
-    await expect(updated.getByTestId('complete-document')).toBeVisible();
-    await expect(updated.getByTestId('document-line').nth(1)).toHaveText('Theme 1: Soil ecology');
-    await expect(updated.getByTestId('added').getByTestId('change-text')).toHaveText(
-      'Add how soils store carbon.'
-    );
-    await expect(page.getByTestId('additions-recap')).toBeVisible();
+    test('goes from the course to its updated word document', async ({ page }) => {
+      await confirmCourse(page);
+      await acceptFirstConnection(page);
+      await expect(page.getByTestId('accepted-count')).toContainText('1 modification acceptée');
 
-    // downloaded as word, and counted
-    const counted = page.waitForRequest('**/metric/syllabus_downloaded');
-    const downloading = page.waitForEvent('download');
-    await updated.getByTestId('download-complete').click();
-    expect((await downloading).suggestedFilename()).toBe('Ecology-complet-mis-a-jour.docx');
-    await counted;
+      // screen 4: the syllabus's own text, the accepted change where it goes
+      await page.getByTestId('to-updated').click();
+      const updated = page.getByTestId('updated');
+      await expect(updated.getByTestId('complete-document')).toBeVisible();
+      await expect(updated.getByTestId('document-line').nth(1)).toHaveText('Theme 1: Soil ecology');
+      await expect(updated.getByTestId('added').getByTestId('change-text')).toHaveText(
+        'Add how soils store carbon.'
+      );
+      await expect(page.getByTestId('additions-recap')).toBeVisible();
+
+      // downloaded as word, and counted
+      const counted = page.waitForRequest('**/metric/syllabus_downloaded');
+      const downloading = page.waitForEvent('download');
+      await updated.getByTestId('download-complete').click();
+      expect((await downloading).suggestedFilename()).toBe('Ecology-complet-mis-a-jour.docx');
+      await counted;
+    });
   });
 
   test('tells a file without text (a scanned pdf)', async ({ page }) => {

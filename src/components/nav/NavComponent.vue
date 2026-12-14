@@ -16,7 +16,7 @@ import { useAuthStore } from '@/stores/auth';
 
 const featureFlip = useFeatureFlipStore();
 const { isAuthenticated } = useAuth();
-// without auth (every env but dev) the nav keeps bookmarks and has no user menu
+// without auth the nav keeps bookmarks and has no user menu
 const { shouldAuthenticate } = useAuthStore();
 
 // Features (tools) on the left; personal/utility items on the right.

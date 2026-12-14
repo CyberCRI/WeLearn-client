@@ -3,4 +3,4 @@
 // date together with any change of substance in those files
 export const PRIVACY_POLICY_VERSION = '1.2';
 // yyyy-mm-dd
-export const PRIVACY_POLICY_UPDATED_AT = '2026-12-02';
+export const PRIVACY_POLICY_UPDATED_AT = '2026-12-14';

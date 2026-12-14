@@ -43,7 +43,7 @@ export const isOlderThan = (savedAt: unknown, maxAgeMs: number, now = Date.now()
 };
 
 // written by older versions and no longer used: the chat and search text now stays in memory or
-// in the tab, the welcome form answers are not kept at all
+// in the tab, the welcome window (and its institution and role form) is gone
 const LEGACY_KEYS = [
   'analyticsConsent',
   'chat',
@@ -53,7 +53,8 @@ const LEGACY_KEYS = [
   'searchInput',
   'searchResults',
   'searchMessageId',
-  'userMetricsData'
+  'userMetricsData',
+  'onboardingState'
 ];
 
 export const clearLegacyKeys = () => LEGACY_KEYS.forEach(clearFromStorage);

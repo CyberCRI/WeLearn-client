@@ -8,6 +8,8 @@ import SearchIcon from '@/components/icons/SearchIcon.vue';
 import QnAIcon from '@/components/icons/QnAIcon.vue';
 import BookIcon from '@/components/icons/BookIcon.vue';
 import LinesLeaningIcon from '@/components/icons/LinesLeaningIcon.vue';
+import YoutubeEmbed from '@/components/YoutubeEmbed.vue';
+import tutorialPoster from '@/assets/tutorial_poster.jpg';
 
 const sourcesStore = useSourcesStore();
 const { isFeatureEnabled } = useFeatureFlipStore();
@@ -20,6 +22,9 @@ const TOOLS = [
   { id: 'search', nav: 'search', to: '/search', icon: SearchIcon, color: '--learn-blue' }
 ] as const;
 const tools = computed(() => TOOLS.filter((t) => isFeatureEnabled(t.id)));
+
+// the tutorial on youtube; its poster is a local copy of the thumbnail, so nothing loads from youtube before a click
+const TUTORIAL_VIDEO_ID = 'fveMflg5lHI';
 
 const STATS = ['documents', 'analysed', 'sdgs'] as const;
 const CRITERIA = ['open', 'reliable', 'relevant'] as const;
@@ -67,6 +72,17 @@ const statValue = (stat: (typeof STATS)[number]) =>
         </RouterLink>
       </div>
       <p class="note">{{ $t('about.tools.audience') }}</p>
+    </section>
+
+    <section aria-labelledby="about-video">
+      <h2 id="about-video" class="title is-5">{{ $t('about.video.title') }}</h2>
+      <p class="subtitle is-6">{{ $t('about.video.intro') }}</p>
+      <YoutubeEmbed
+        :video-id="TUTORIAL_VIDEO_ID"
+        :title="$t('about.video.title')"
+        :poster="tutorialPoster"
+        class="video"
+      />
     </section>
 
     <section aria-labelledby="about-resources">
@@ -303,6 +319,10 @@ const statValue = (stat: (typeof STATS)[number]) =>
   margin-top: 0.25rem;
   font-size: 0.9rem;
   color: var(--neutral-70);
+}
+
+.video {
+  margin-top: 1.25rem;
 }
 
 .note {

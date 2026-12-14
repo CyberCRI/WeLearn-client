@@ -49,33 +49,38 @@ test.describe('Tutor self-evaluation (syllabusV2)', () => {
     expect(sent).toEqual([]);
   });
 
-  test('asks "after" under the updated syllabus once it is downloaded, with the path', async ({
-    page
-  }) => {
-    const sent = formAnswers(page);
-    await page.goto('/tutor?preview=syllabusV2');
-    await page.getByTestId('syllabus-eval-start').locator('.skip-link').click();
-    await confirmCourse(page);
-    await acceptFirstConnection(page);
-    await page.getByTestId('to-updated').click();
+  // a guest's download waits for the login, see syllabusV2Guest.spec.ts
+  test.describe('logged in', () => {
+    test.use({ loggedIn: true });
 
-    // the updated syllabus first, no form until it is downloaded
-    const updated = page.getByTestId('updated');
-    await expect(updated.getByTestId('complete-document')).toBeVisible();
-    await expect(page.getByTestId('syllabus-eval-end')).toHaveCount(0);
-    const downloading = page.waitForEvent('download');
-    await updated.getByTestId('download-complete').click();
-    await downloading;
+    test('asks "after" under the updated syllabus once it is downloaded, with the path', async ({
+      page
+    }) => {
+      const sent = formAnswers(page);
+      await page.goto('/tutor?preview=syllabusV2');
+      await page.getByTestId('syllabus-eval-start').locator('.skip-link').click();
+      await confirmCourse(page);
+      await acceptFirstConnection(page);
+      await page.getByTestId('to-updated').click();
 
-    const form = page.getByTestId('syllabus-eval-end');
-    await expect(form).toContainText('Comptez-vous utiliser ce syllabus dans un prochain cours');
-    await form.locator('.questionAndScale button.scaleValue').first().click();
-    await form.locator('.btn-primary').click();
+      // the updated syllabus first, no form until it is downloaded
+      const updated = page.getByTestId('updated');
+      await expect(updated.getByTestId('complete-document')).toBeVisible();
+      await expect(page.getByTestId('syllabus-eval-end')).toHaveCount(0);
+      const downloading = page.waitForEvent('download');
+      await updated.getByTestId('download-complete').click();
+      await downloading;
 
-    await expect(form).toHaveCount(0);
-    await expect(updated.getByTestId('complete-document')).toBeVisible();
-    await expect
-      .poll(() => sent.map(({ question, answer }) => `${question}=${answer}`))
-      .toEqual(['link=1', 'path=existing']);
+      const form = page.getByTestId('syllabus-eval-end');
+      await expect(form).toContainText('Comptez-vous utiliser ce syllabus dans un prochain cours');
+      await form.locator('.questionAndScale button.scaleValue').first().click();
+      await form.locator('.btn-primary').click();
+
+      await expect(form).toHaveCount(0);
+      await expect(updated.getByTestId('complete-document')).toBeVisible();
+      await expect
+        .poll(() => sent.map(({ question, answer }) => `${question}=${answer}`))
+        .toEqual(['link=1', 'path=existing']);
+    });
   });
 });

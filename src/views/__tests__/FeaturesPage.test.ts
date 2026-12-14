@@ -5,7 +5,7 @@ import FeaturesPage from '../FeaturesPage.vue';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 import { reloadPage } from '@/utils/navigation';
 
-// the test build: chat on, syllabusV2 off, analytics previewed in this browser
+// the test build: chat on, syllabusV2 off, learnFoundations previewed in this browser
 vi.mock('@/utils/env', () => ({
   ENVIRONMENTS: ['dev', 'staging', 'test', 'prod'],
   ENVIRONMENT_NAME: 'test'
@@ -18,7 +18,7 @@ const row = (wrapper: ReturnType<typeof mount>, feature: string) =>
 describe('FeaturesPage', () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem('featurePreview', JSON.stringify(['analytics']));
+    localStorage.setItem('featurePreview', JSON.stringify(['learnFoundations']));
     vi.mocked(reloadPage).mockClear();
     setActivePinia(createPinia());
   });
@@ -31,7 +31,7 @@ describe('FeaturesPage', () => {
     expect(row(wrapper, 'chat').get('[data-testid="status"]').text()).toBe(
       'features.status.environment'
     );
-    expect(row(wrapper, 'analytics').get('[data-testid="status"]').text()).toBe(
+    expect(row(wrapper, 'learnFoundations').get('[data-testid="status"]').text()).toBe(
       'features.status.preview'
     );
     expect(row(wrapper, 'syllabusV2').get('[data-testid="status"]').text()).toBe(
@@ -46,9 +46,9 @@ describe('FeaturesPage', () => {
     const keep = vi.spyOn(store, 'keepPreviewFeatures');
 
     await row(wrapper, 'syllabusV2').get('[data-testid="start-preview"]').trigger('click');
-    expect(keep).toHaveBeenLastCalledWith(['analytics', 'syllabusV2']);
+    expect(keep).toHaveBeenLastCalledWith(['learnFoundations', 'syllabusV2']);
 
-    await row(wrapper, 'analytics').get('[data-testid="stop-preview"]').trigger('click');
+    await row(wrapper, 'learnFoundations').get('[data-testid="stop-preview"]').trigger('click');
     expect(keep).toHaveBeenLastCalledWith([]);
 
     await wrapper.get('[data-testid="stop-all-previews"]').trigger('click');

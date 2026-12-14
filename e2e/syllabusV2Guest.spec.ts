@@ -1,4 +1,4 @@
-// Runs with VITE_ENVIRONMENT=dev (chromium-auth project): auth and syllabusV2 are on, and a
+// Runs with VITE_ENVIRONMENT=dev (chromium-dev project): syllabusV2 is on, and a
 // visitor who has not logged in is a guest. the "I have a course" path is mocked in base.ts
 import { test, expect } from './base';
 import { acceptFirstConnection, confirmCourse, connectionCards } from './coursePath';

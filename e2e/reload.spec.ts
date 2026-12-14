@@ -23,7 +23,10 @@ test.describe('after a reload', () => {
     await page.reload();
     await history;
 
-    await expect(page.getByText('How do forests store carbon?')).toBeVisible();
+    // in the conversation, not in the chat history panel that lists it too
+    await expect(
+      page.locator('.bubbles-wrapper').getByText('How do forests store carbon?')
+    ).toBeVisible();
     await expect(page.getByText('An answer from the API')).toBeVisible();
     await expect(page.getByText('Document one test')).toBeVisible();
     const { local, session } = await storedKeys(page);

@@ -1,6 +1,9 @@
 import { test, expect } from './base';
 
 test.describe('select bookmark', () => {
+  // a guest is asked to sign up instead, see auth.spec.ts
+  test.use({ loggedIn: true });
+
   test('click on select a bookmark', async ({ page }) => {
     await page.goto('/search');
 
