@@ -6,6 +6,7 @@ import UserAvatar from './UserAvatar.vue';
 import CopyIcon from './icons/CopyIcon.vue';
 import TooltipComponent from './TooltipComponent.vue';
 import { renderMarkdown } from '@/utils/markdown';
+import i18n from '@/localisation/i18n';
 import { computed, ref, type Ref } from 'vue';
 
 const copied = ref(false);
@@ -20,10 +21,36 @@ const props = defineProps<{
   shouldDisable: boolean;
 }>();
 
+// the citation chips of the answer: the chat shows their source (card or sources panel)
+const emit = defineEmits<{
+  citePreview: [url: string, chip: DOMRect];
+  citeLeave: [];
+  citeOpen: [url: string, chip: DOMRect];
+}>();
+
+const citationLabel = (number: number) => i18n.global.t('citation.chipLabel', { number });
+
 // user messages are shown as typed, only the answers are markdown
 const answerHtml = computed(() =>
-  props.isUSer ? '' : renderMarkdown(props.message, { externalLinks: true })
+  props.isUSer ? '' : renderMarkdown(props.message, { externalLinks: true, citationLabel })
 );
+
+const chipOf = (event: Event) =>
+  (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a.cite-chip') ?? null;
+const handleCitePreview = (event: Event) => {
+  const chip = chipOf(event);
+  if (chip) emit('citePreview', chip.dataset.citeUrl ?? '', chip.getBoundingClientRect());
+};
+const handleCiteLeave = (event: Event) => {
+  if (chipOf(event)) emit('citeLeave');
+};
+const handleCiteClick = (event: MouseEvent) => {
+  const chip = chipOf(event);
+  // ctrl/⌘-click still opens the document in a new tab
+  if (!chip || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  emit('citeOpen', chip.dataset.citeUrl ?? '', chip.getBoundingClientRect());
+};
 
 const copyMessage = (msg: string) => {
   if (timeOut.value) {
@@ -45,7 +72,15 @@ const copyMessage = (msg: string) => {
     </div>
     <p v-if="isUSer" class="chat-bubble-content user-message">{{ message }}</p>
     <div v-else class="chat-bubble-answer">
-      <p class="chat-bubble-content" v-html="answerHtml" />
+      <p
+        class="chat-bubble-content"
+        v-html="answerHtml"
+        @click="handleCiteClick"
+        @mouseover="handleCitePreview"
+        @mouseout="handleCiteLeave"
+        @focusin="handleCitePreview"
+        @focusout="handleCiteLeave"
+      />
       <p
         v-if="(citationsRemoved ?? 0) > 0"
         class="is-size-7 has-text-grey mt-2"
@@ -130,6 +165,30 @@ const copyMessage = (msg: string) => {
   & :deep(ol),
   & :deep(ul) {
     padding-left: 1.5em;
+  }
+  /* a citation: its number, the document it points to in the card and the sources panel */
+  & :deep(a.cite-chip) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.3rem;
+    margin: 0 0.1rem;
+    border: 1px solid var(--neutral-20);
+    border-radius: 999px;
+    background: var(--neutral-10);
+    color: var(--neutral-70);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    vertical-align: 0.15em;
+    &:hover,
+    &:focus-visible {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
   }
 }
 

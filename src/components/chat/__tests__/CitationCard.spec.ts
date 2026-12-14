@@ -1,0 +1,75 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
+import CitationCard from '@/components/chat/CitationCard.vue';
+import CloseButton from '@/components/CloseButton.vue';
+import { useMetricsStore } from '@/stores/metrics';
+import type { SourceCard } from '@/utils/citations';
+
+const CARD: SourceCard = {
+  title: "Agence de l'eau",
+  byline: 'Ada · 2024 · Revue X',
+  url: 'https://a.org',
+  passage: 'Water agencies fund water management.',
+  documentId: 'doc-1'
+};
+
+const mountCard = (card: SourceCard = CARD) =>
+  mount(CitationCard, { props: { card, top: 10, left: 20 }, attachTo: document.body });
+
+const cardElement = () => document.querySelector<HTMLElement>('[data-testid="citation-card"]');
+
+describe('CitationCard', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the source under its chip, named by its title', () => {
+    mountCard();
+    const card = cardElement()!;
+    const title = card.querySelector('.citation-card__title')!;
+    expect(card.style.top).toBe('10px');
+    expect(card.getAttribute('aria-labelledby')).toBe(title.id);
+    expect(title.textContent?.trim()).toBe("Agence de l'eau");
+    expect(card.querySelector('.citation-card__byline')?.textContent).toBe('Ada · 2024 · Revue X');
+    expect(card.querySelector('.citation-card__passage')?.textContent).toContain('agencies');
+    expect(card.querySelector('.citation-card__open')?.getAttribute('href')).toBe('https://a.org');
+  });
+
+  it('records an opened source like one from the sources panel', () => {
+    mountCard();
+    const record = vi
+      .spyOn(useMetricsStore(), 'recordClickedDocumentFromchat')
+      .mockResolvedValue(undefined);
+    const link = cardElement()!.querySelector<HTMLElement>('.citation-card__open')!;
+    // jsdom does not navigate
+    link.addEventListener('click', (event) => event.preventDefault());
+    link.click();
+    expect(record).toHaveBeenCalledWith('doc-1');
+  });
+
+  it('closes with its button, Escape or a scroll of the page', async () => {
+    const wrapper = mountCard();
+    await wrapper.findComponent(CloseButton).trigger('click');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    document.body.dispatchEvent(new Event('scroll'));
+    expect(wrapper.emitted('close')).toHaveLength(3);
+  });
+
+  it('stays open while its own passage scrolls', () => {
+    const wrapper = mountCard();
+    cardElement()!.querySelector('.citation-card__passage')!.dispatchEvent(new Event('scroll'));
+    expect(wrapper.emitted('close')).toBeUndefined();
+  });
+
+  it('has no link without a web url', () => {
+    mountCard({ ...CARD, url: '' });
+    expect(cardElement()!.querySelector('.citation-card__title')?.hasAttribute('href')).toBe(false);
+    expect(cardElement()!.querySelector('.citation-card__open')).toBeNull();
+  });
+});

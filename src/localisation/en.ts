@@ -349,7 +349,6 @@ export const en = {
       text: 'WeLearn is developed by the Learning Planet Institute as part of the TEDS project (“Ecological Transition for Sustainable Development”), run with the UVED Foundation and CY Cergy Paris University. It received State funding managed by the French National Research Agency under France 2030 (ref.'
     }
   },
-  moreDocuments: 'Explore more documents',
   learn: {
     discipline,
     title: 'Learn',
@@ -471,6 +470,11 @@ export const en = {
   },
 
   sources: 'Sources',
+  citation: {
+    chipLabel: 'Source {number}',
+    openSource: 'Open the source',
+    noneCited: 'This answer cites no source.'
+  },
   sourcesList: {
     fetching: 'Searching across {docs_nb} documents...',
     formulatingAnswer: 'Preparing your answer...',

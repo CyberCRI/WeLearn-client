@@ -63,6 +63,92 @@ describe('ChatComponent', () => {
     expect(bubbles.map((bubble) => bubble.props('citationsRemoved'))).toEqual([undefined, 2]);
   });
 
+  describe('citation chips', () => {
+    const OLD = 'https://old.org';
+    const NEW = 'https://new.org';
+    const CHIP = { bottom: 100, left: 40 } as DOMRect;
+    const doc = (url: string) => ({
+      payload: { document_id: `id-${url}`, document_url: url, document_title: `title ${url}` }
+    });
+    let store: ReturnType<typeof useChatStore>;
+    const card = () => document.querySelector('[data-testid="citation-card"]');
+    const cardTitle = () => card()?.querySelector('.citation-card__title')?.textContent?.trim();
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      store = useChatStore();
+      // an earlier answer cites a document of an earlier search
+      store.sourcesList = [doc(OLD)] as unknown as typeof store.sourcesList;
+      store.sourcesList = [doc(NEW)] as unknown as typeof store.sourcesList;
+      store.chatMessagesList = [
+        { role: 'user', content: 'q1' },
+        { role: 'assistant', content: `a1 [[Doc 1]](${OLD})` },
+        { role: 'user', content: 'q2' },
+        { role: 'assistant', content: `a2 [[Doc 1]](${NEW})` }
+      ];
+      store.chatStatus = CHAT_STATUS.DONE;
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const lastBubble = (wrapper: ReturnType<typeof mountChat>) =>
+      wrapper.findAllComponents(ChatBuble).at(-1)!;
+
+    it('previews the source while the pointer is on the chip', async () => {
+      const wrapper = mountChat();
+      lastBubble(wrapper).vm.$emit('citePreview', NEW, CHIP);
+      await wrapper.vm.$nextTick();
+      expect(cardTitle()).toBe(`title ${NEW}`);
+      expect((card() as HTMLElement).style.top).toBe('106px');
+
+      lastBubble(wrapper).vm.$emit('citeLeave');
+      vi.advanceTimersByTime(300);
+      await wrapper.vm.$nextTick();
+      expect(card()).toBeNull();
+    });
+
+    it('keeps the preview while the pointer is on the card', async () => {
+      const wrapper = mountChat();
+      lastBubble(wrapper).vm.$emit('citePreview', NEW, CHIP);
+      await wrapper.vm.$nextTick();
+      lastBubble(wrapper).vm.$emit('citeLeave');
+      card()!.dispatchEvent(new MouseEvent('mouseenter'));
+      vi.advanceTimersByTime(300);
+      await wrapper.vm.$nextTick();
+      expect(card()).not.toBeNull();
+    });
+
+    it('shows a source of the last answer in the sources panel', async () => {
+      const wrapper = mountChat();
+      lastBubble(wrapper).vm.$emit('citeOpen', NEW, CHIP);
+      await wrapper.vm.$nextTick();
+      expect(store.focusedSource).toEqual({ url: NEW });
+      expect(card()).toBeNull();
+    });
+
+    it("keeps the card of an earlier answer's source open, until it is closed", async () => {
+      const wrapper = mountChat();
+      const firstAnswer = wrapper.findAllComponents(ChatBuble)[1];
+      firstAnswer.vm.$emit('citeOpen', OLD, CHIP);
+      await wrapper.vm.$nextTick();
+      expect(store.focusedSource).toBeNull();
+      expect(cardTitle()).toBe(`title ${OLD}`);
+
+      // pinned: neither leaving nor hovering another chip changes it
+      firstAnswer.vm.$emit('citeLeave');
+      lastBubble(wrapper).vm.$emit('citePreview', NEW, CHIP);
+      vi.advanceTimersByTime(300);
+      await wrapper.vm.$nextTick();
+      expect(cardTitle()).toBe(`title ${OLD}`);
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await wrapper.vm.$nextTick();
+      expect(card()).toBeNull();
+    });
+  });
+
   describe('sending a message', () => {
     let store: ReturnType<typeof useChatStore>;
     beforeEach(() => {
@@ -147,9 +233,14 @@ describe('ChatComponent', () => {
   it('scrolls to the sources from the phone link', async () => {
     const store = useChatStore();
     store.chatStatus = CHAT_STATUS.DONE;
-    store.chatMessagesList = [{ role: 'user', content: 'hello' }];
-    // only the sources length matters here, not the document shape
-    store.sourcesList = [{ id: 'doc' }] as unknown as typeof store.sourcesList;
+    // the link shows once the answer cites a source the panel lists
+    store.sourcesList = [
+      { payload: { document_url: 'https://a.org' } }
+    ] as unknown as typeof store.sourcesList;
+    store.chatMessagesList = [
+      { role: 'user', content: 'hello' },
+      { role: 'assistant', content: 'An answer [[Doc 1]](https://a.org).' }
+    ];
     const anchor = document.createElement('div');
     anchor.id = 'sourcesAnchor';
     anchor.scrollIntoView = vi.fn();

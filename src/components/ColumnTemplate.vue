@@ -2,12 +2,11 @@
 import TooltipComponent from '@/components/TooltipComponent.vue';
 import ChevronDown from '@/components/icons/ChevronDown.vue';
 
-import { ref } from 'vue';
-
 // filtersFirst: on narrow screens put the right panel above the content instead of below it
 defineProps<{ filtersFirst?: boolean }>();
 
-const isOpen = ref(true);
+// v-model:isOpen lets a page open the panel itself (the chat, to show a cited source)
+const isOpen = defineModel<boolean>('isOpen', { default: true });
 
 const toggleOpen = () => {
   isOpen.value = !isOpen.value;

@@ -16,7 +16,9 @@ type Fixtures = {
 
 // the conversations the mocked chat API holds, emptied for each test: the first new chat is
 // 'e2e-thread', the next ones 'e2e-thread-2', 'e2e-thread-3'... each keeps its first question
-const CHAT_ANSWER = 'An answer from the API';
+// cites both docs, as the api writes its checked citations: the sources panel lists what is cited
+const CHAT_ANSWER =
+  'An answer from the API [[Doc 1]](https://documentonetest.com) [[Doc 2]](https://documenttwotest.com).';
 const chatThreads = new Map<string, { question: string; updatedAt: string }>();
 let chatThreadsCreated = 0;
 // the api's timestamps: utc, without a timezone

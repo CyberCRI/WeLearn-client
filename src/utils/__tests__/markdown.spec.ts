@@ -59,6 +59,49 @@ describe('renderMarkdown', () => {
   });
 });
 
+describe('renderMarkdown citations', () => {
+  const citationLabel = (number: number) => `Source ${number}`;
+  const chipsOf = (markdown: string) =>
+    Array.from(
+      toDom(renderMarkdown(markdown, { externalLinks: true, citationLabel })).querySelectorAll(
+        'a.cite-chip'
+      )
+    );
+
+  it('turns a citation into a numbered chip that keeps the url as written', () => {
+    const url = "https://fr.wikipedia.org/wiki/Économie_de_l'eau_(France)";
+    const [chip] = chipsOf(`Water [[Doc 3]](${url}).`);
+    expect(chip.textContent).toBe('3');
+    expect(chip.getAttribute('data-cite-url')).toBe(url);
+    expect(chip.getAttribute('aria-label')).toBe('Source 3');
+    expect(chip.getAttribute('target')).toBeNull();
+  });
+
+  it('leaves the other links as they are', () => {
+    const dom = toDom(
+      renderMarkdown('[paper](https://a.org)', { externalLinks: true, citationLabel })
+    );
+    expect(dom.querySelector('a.cite-chip')).toBeNull();
+    expect(dom.querySelector('a')?.getAttribute('target')).toBe('_blank');
+  });
+
+  it('makes no chip without a label, nor in code', () => {
+    expect(
+      toDom(renderMarkdown('[[Doc 1]](https://a.org)')).querySelector('a.cite-chip')
+    ).toBeNull();
+    expect(chipsOf('`[[Doc 1]](https://a.org)`')).toHaveLength(0);
+  });
+
+  it.each([
+    'https://e.org/a"onmouseover="alert(1)',
+    'javascript:alert(1)',
+    'https://e.org/"><img src=x onerror=alert(1)>'
+  ])('lets no citation url inject markup: %s', (url) => {
+    const html = renderMarkdown(`x [[Doc 1]](${url})`, { externalLinks: true, citationLabel });
+    expect(hasDanger(html)).toBe(false);
+  });
+});
+
 describe('sanitizeHtml', () => {
   it.each(payloads)('strips scripts and event handlers from %s', (payload) => {
     expect(hasDanger(sanitizeHtml(payload))).toBe(false);
