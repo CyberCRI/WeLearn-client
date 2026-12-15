@@ -98,4 +98,65 @@ describe('EnvironmentalImpactCard', () => {
     await wrapper.get('[data-testid="environmental-impact-error"] button').trigger('click');
     expect(refresh).toHaveBeenCalledOnce();
   });
+
+  it('shows loading, fresh totals and coverage dates', () => {
+    const store = useEnvironmentalImpactStore();
+    store.isLoading = true;
+    let wrapper = mount(EnvironmentalImpactCard, { global: { plugins: [i18n] } });
+    expect(wrapper.text()).toContain('profile.environmentalImpact.title');
+
+    store.isLoading = false;
+    store.impact = {
+      status: 'recorded_usage',
+      coverage: {
+        coverage_started_at: '2026-11-14T12:00:00Z',
+        processed_through: null,
+        last_success_at: null
+      },
+      totals: {
+        observed_run_count: 1,
+        energy_kwh: metric({ minimum: '0', maximum: '0' }),
+        gwp_kgco2e: metric(null),
+        water_l: metric({ minimum: '0.000001', maximum: '0.000001' })
+      },
+      freshness: 'fresh',
+      partial: false
+    };
+    wrapper = mount(EnvironmentalImpactCard, { global: { plugins: [i18n] } });
+    expect(wrapper.find('[data-testid="environmental-impact-stale"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="environmental-impact-partial"]').exists()).toBe(false);
+  });
+
+  it('does not render malformed coverage timestamps', () => {
+    const store = useEnvironmentalImpactStore();
+    store.impact = {
+      status: 'unavailable',
+      coverage: {
+        coverage_started_at: 'not-a-date',
+        processed_through: 'also-not-a-date',
+        last_success_at: 'never'
+      },
+      totals: null,
+      freshness: 'unavailable',
+      partial: null
+    };
+
+    const wrapper = mount(EnvironmentalImpactCard, { global: { plugins: [i18n] } });
+    expect(wrapper.find('.impact-coverage dd').exists()).toBe(false);
+  });
+
+  it('shows a recorded state safely when totals are not yet available', () => {
+    const store = useEnvironmentalImpactStore();
+    store.impact = {
+      status: 'recorded_usage',
+      coverage: null,
+      totals: null,
+      freshness: 'fresh',
+      partial: false
+    };
+
+    const wrapper = mount(EnvironmentalImpactCard, { global: { plugins: [i18n] } });
+    expect(wrapper.find('[data-testid="environmental-impact-run-count"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="environmental-impact-stale"]').exists()).toBe(false);
+  });
 });

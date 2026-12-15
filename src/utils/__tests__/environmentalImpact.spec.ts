@@ -22,11 +22,25 @@ describe('environmental impact formatting', () => {
   it('distinguishes missing bounds and invalid text', () => {
     expect(formatImpactRange(null, 'en')).toBeNull();
     expect(formatImpactDecimal('not-a-decimal', 'en')).toBe('—');
+    expect(formatImpactDecimal('1e999', 'en')).toBe('1 × 10⁹⁹⁹');
   });
 
   it('formats API coverage timestamps in the active language', () => {
     expect(formatImpactDate('2026-12-14T12:00:00Z', 'en')).not.toBeNull();
     expect(formatImpactDate('2026-12-14T12:00:00Z', 'fr')).not.toBeNull();
     expect(formatImpactDate(null, 'en')).toBeNull();
+    expect(formatImpactDate('not-a-date', 'en')).toBeNull();
+  });
+
+  it('formats fixed, negative and fractional decimal forms', () => {
+    expect(formatImpactDecimal('1.25', 'en')).toBe('1.25');
+    expect(formatImpactDecimal('-1.25', 'en')).toBe('-1.25');
+    expect(formatImpactDecimal('.25', 'fr')).toBe('0,25');
+    expect(formatImpactDecimal('0.25', 'en')).toBe('0.25');
+    expect(formatImpactDecimal('+1.25', 'en')).toBe('1.25');
+    expect(formatImpactDecimal('12e-50', 'en')).toBe('1.2 × 10⁻⁴⁹');
+    expect(formatImpactDecimal('-1e-50', 'en')).toBe('-1 × 10⁻⁵⁰');
+    expect(formatImpactDecimal('1e3', 'en')).toBe('1,000');
+    expect(formatImpactDecimal('-0', 'en')).toBe('0');
   });
 });

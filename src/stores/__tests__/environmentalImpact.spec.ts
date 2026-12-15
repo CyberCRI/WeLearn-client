@@ -17,39 +17,40 @@ const featureFlip = vi.hoisted(() => ({
 }));
 vi.mock('@/stores/featureFlip', () => ({ useFeatureFlipStore: () => featureFlip }));
 
-const recorded = (runs: number) => ({
-  status: 'recorded_usage',
-  coverage: null,
-  totals: {
-    observed_run_count: runs,
-    energy_kwh: {
-      bounds: null,
-      contributing_run_count: 0,
-      missing_run_count: 0,
-      error_run_count: runs,
-      invalid_run_count: 0,
-      unavailable_run_count: runs
+const recorded = (runs: number) =>
+  ({
+    status: 'recorded_usage',
+    coverage: null,
+    totals: {
+      observed_run_count: runs,
+      energy_kwh: {
+        bounds: null,
+        contributing_run_count: 0,
+        missing_run_count: 0,
+        error_run_count: runs,
+        invalid_run_count: 0,
+        unavailable_run_count: runs
+      },
+      gwp_kgco2e: {
+        bounds: null,
+        contributing_run_count: 0,
+        missing_run_count: 0,
+        error_run_count: runs,
+        invalid_run_count: 0,
+        unavailable_run_count: runs
+      },
+      water_l: {
+        bounds: null,
+        contributing_run_count: 0,
+        missing_run_count: 0,
+        error_run_count: runs,
+        invalid_run_count: 0,
+        unavailable_run_count: runs
+      }
     },
-    gwp_kgco2e: {
-      bounds: null,
-      contributing_run_count: 0,
-      missing_run_count: 0,
-      error_run_count: runs,
-      invalid_run_count: 0,
-      unavailable_run_count: runs
-    },
-    water_l: {
-      bounds: null,
-      contributing_run_count: 0,
-      missing_run_count: 0,
-      error_run_count: runs,
-      invalid_run_count: 0,
-      unavailable_run_count: runs
-    }
-  },
-  freshness: 'fresh',
-  partial: true
-});
+    freshness: 'fresh',
+    partial: true
+  }) as const;
 
 describe('environmental impact store', () => {
   beforeEach(() => {
@@ -85,6 +86,18 @@ describe('environmental impact store', () => {
     await store.refresh();
 
     expect(fetchMocks.getEnvironmentalImpact).toHaveBeenCalledTimes(callsBeforeGuest);
+    expect(store.impact).toBeNull();
+  });
+
+  it('clears old data when an authenticated account has no subject claim', async () => {
+    auth.isAuthenticated = true;
+    auth.tokenParsed = {};
+    const store = useEnvironmentalImpactStore();
+    store.impact = recorded(2);
+
+    await store.refresh();
+
+    expect(fetchMocks.getEnvironmentalImpact).not.toHaveBeenCalled();
     expect(store.impact).toBeNull();
   });
 
