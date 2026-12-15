@@ -2,11 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises } from '@vue/test-utils';
 import { useBookmarksStore } from '../bookmarks';
-import { deleteAllBookmarks, deleteBookmark, getBookmarks, postBookmark } from '@/utils/fetch';
+import { deleteAllBookmarks, deleteBookmark, getBookmarks, postBookmark } from '@/api/user';
 import type { Document } from '@/types';
 import { track } from '@/utils/analytics';
 
-vi.mock('@/utils/fetch', () => ({
+vi.mock('@/api/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/user')>()),
   postBookmark: vi.fn(),
   deleteBookmark: vi.fn(),
   deleteAllBookmarks: vi.fn(),

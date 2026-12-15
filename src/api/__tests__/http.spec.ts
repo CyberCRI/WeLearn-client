@@ -10,9 +10,10 @@ const keycloakMock = vi.hoisted(() => ({
 const { logout } = vi.hoisted(() => ({ logout: vi.fn() }));
 
 vi.mock('@/utils/keycloak', () => ({ default: keycloakMock }));
-vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ logout }) }));
 
-import http, { getAuthHeaders } from '../api';
+import http, { getAuthHeaders, onSessionEnd } from '../http';
+
+onSessionEnd(logout);
 
 describe('getAuthHeaders', () => {
   beforeEach(() => {
@@ -162,7 +163,7 @@ describe('api base url', () => {
     vi.stubEnv('VITE_API_VERSION', '/api/v1');
     vi.resetModules();
 
-    const api = await import('../api');
+    const api = await import('../http');
 
     expect(api.API_BASE).toBe('https://api.example.org');
     expect(api.default.defaults.baseURL).toBe('https://api.example.org/api/v1');

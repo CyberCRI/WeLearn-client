@@ -1,12 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useSourcesStore } from '../sources';
-import { baseGetAxios, exportBibliography } from '@/utils/fetch';
+import { baseGetAxios } from '@/api/requests';
+import { exportBibliography } from '@/api/bibliography';
 import type { Corpus, Document } from '@/types';
 import { track } from '@/utils/analytics';
 
-vi.mock('@/utils/fetch', () => ({
-  baseGetAxios: vi.fn(),
+vi.mock('@/api/requests', () => ({
+  baseGetAxios: vi.fn()
+}));
+vi.mock('@/api/bibliography', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/bibliography')>()),
   exportBibliography: vi.fn()
 }));
 

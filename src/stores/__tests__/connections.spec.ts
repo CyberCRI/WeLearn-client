@@ -7,7 +7,7 @@ import {
   changeOf,
   useConnectionsStore
 } from '../connections';
-import { basePostAxios } from '@/utils/fetch';
+import { basePostAxios } from '@/api/requests';
 import { track } from '@/utils/analytics';
 import { proposal } from '@/__tests__/coursePathFixtures';
 import type {
@@ -17,7 +17,9 @@ import type {
   EvidencedResource
 } from '@/types';
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 vi.mock('@/utils/analytics', () => ({ track: vi.fn() }));
 const handleQuotaError = vi.fn(
   (error: any) => error?.response?.data?.detail?.code === 'GUEST_QUOTA_EXCEEDED'

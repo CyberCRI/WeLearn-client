@@ -13,7 +13,9 @@ import {
   text
 } from '@/__tests__/coursePathFixtures';
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 
 const mountWith = (dev: Partial<Development> = {}) => {
   const store = seedConnection(dev);

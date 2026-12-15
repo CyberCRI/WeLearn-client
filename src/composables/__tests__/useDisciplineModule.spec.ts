@@ -1,7 +1,7 @@
 import { nextTick, reactive } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDisciplineModule } from '../useDisciplineModule';
-import { basePostAxios } from '@/utils/fetch';
+import { basePostAxios } from '@/api/requests';
 import { flushPromises } from '@vue/test-utils';
 import { ScreensEnum } from '@/types/learn/discipline';
 import { track } from '@/utils/analytics';
@@ -17,7 +17,7 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: routing.push, replace: vi.fn() })
 }));
 
-vi.mock('@/utils/fetch', () => ({
+vi.mock('@/api/requests', () => ({
   basePostAxios: vi.fn()
 }));
 

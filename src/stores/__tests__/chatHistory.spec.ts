@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { CHAT_TITLE_MAX_LENGTH, toChatTitle, useChatHistoryStore } from '../chatHistory';
-import { deleteAllChatThreads, deleteChatThread, getChatThreads } from '@/utils/fetch';
+import { deleteAllChatThreads, deleteChatThread, getChatThreads } from '@/api/chat';
 import { whenSessionReady } from '@/utils/auth';
 import type { ChatThread } from '@/types';
 
-vi.mock('@/utils/fetch', () => ({
+vi.mock('@/api/chat', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/chat')>()),
   deleteAllChatThreads: vi.fn(),
   deleteChatThread: vi.fn(),
   getChatThreads: vi.fn()

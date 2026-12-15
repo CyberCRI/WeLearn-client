@@ -9,7 +9,7 @@ import {
   type AppendixLabels
 } from '@/utils/pedagogicalAppendix';
 import { convertMarkdownToDocx, downloadDocx } from '@/utils/md-to-docx';
-import { basePostAxios } from '@/utils/fetch';
+import { postSyllabusDownloaded } from '@/api/metric';
 import { track } from '@/utils/analytics';
 import { clearFromStorage, getFromStorage, isOlderThan, saveToStorage } from '@/utils/storage';
 import { useAuthStore } from '@/stores/auth';
@@ -77,7 +77,7 @@ const downloadSyllabus = async (syllabus: SyllabusExport): Promise<boolean> => {
   }
   track('Syllabus Downloaded', {});
   try {
-    await basePostAxios('/metric/syllabus_downloaded');
+    await postSyllabusDownloaded();
   } catch (error) {
     console.error('Error during metrics update:', error);
   }

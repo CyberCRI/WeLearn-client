@@ -1,5 +1,5 @@
 import { reactive } from 'vue';
-import { basePostAxios } from '@/utils/fetch';
+import { postFormData } from '@/api/metric';
 import {
   clearFromStorage,
   clearFromStorageWhere,
@@ -78,7 +78,7 @@ export function useEvalForms() {
 
     const results = await Promise.allSettled(
       toSend.map((key) =>
-        basePostAxios('/metric/form_data', {
+        postFormData({
           form_name,
           question: key,
           answer: String(ans[key] ?? ''),

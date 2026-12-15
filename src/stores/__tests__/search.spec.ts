@@ -2,11 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useSearchStore } from '../search';
 import { useFiltersStore } from '../filters';
-import { getSDGsFromQuery, getSearch } from '@/utils/fetch';
+import { getSDGsFromQuery, getSearch } from '@/api/search';
 import { RELEVANCE_FACTOR } from '@/utils/constants';
 import { track } from '@/utils/analytics';
 
-vi.mock('@/utils/fetch', () => ({
+vi.mock('@/api/search', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/search')>()),
   getSearch: vi.fn(),
   getSDGsFromQuery: vi.fn()
 }));

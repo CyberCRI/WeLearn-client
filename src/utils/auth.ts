@@ -1,8 +1,7 @@
-import { basePostAxios } from '@/utils/fetch';
+import { postUserAndSession } from '@/api/user';
 import { useUserStore } from '@/stores/user';
 import { useAuthStore } from '@/stores/auth';
 import { apiErrorCode } from '@/utils/apiErrors';
-import type { ApiResponse } from '@/types/api';
 
 // made when the module loads, so a page that asks before App.vue's boot call waits for it too
 let markSessionReady: () => void;
@@ -32,13 +31,7 @@ export const getUserAndSession = async (referer?: string): Promise<string> => {
 };
 
 const handleUserAndSessionPost = async (referer?: string): Promise<string> => {
-  const parts: string[] = [];
-  if (referer) parts.push(`referer=${encodeURIComponent(referer)}`);
-
-  const query = parts.length ? `?${parts.join('&')}` : '';
-  const response = await basePostAxios<ApiResponse<'/user/user_and_session', 'post'>>(
-    `/user/user_and_session${query}`
-  );
+  const response = await postUserAndSession(referer);
 
   if (!response || !response.data) {
     throw new Error('Invalid response from server');

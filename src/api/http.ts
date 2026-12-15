@@ -1,8 +1,15 @@
 import axios from 'axios';
 import keycloak from '@/utils/keycloak';
 import { ACCESS_EXPIRED_CODE } from '@/utils/apiErrors';
-// only used inside the handlers, so the cycle (auth store → fetch → api) is safe at load time
-import { useAuthStore } from '@/stores/auth';
+
+export type SessionEndReason = { isExpired: true } | { isAccessEnded: true };
+
+// the auth store registers its logout here. the api layer never imports the stores, which
+// import it: a cycle that also deadlocks tests mocking an api module with importOriginal
+let endSession: (reason: SessionEndReason) => unknown = () => {};
+export const onSessionEnd = (handler: typeof endSession): void => {
+  endSession = handler;
+};
 
 const getSessionIdFromStorage = () => {
   try {
@@ -28,7 +35,7 @@ export const getAuthHeaders = async (): Promise<Record<string, string>> => {
     await keycloak.updateToken(30);
   } catch (error) {
     // the session is over: don't send the request without a token while the page redirects
-    useAuthStore().logout({ isExpired: true });
+    endSession({ isExpired: true });
     throw error;
   }
   if (keycloak.token) headers.Authorization = `Bearer ${keycloak.token}`;
@@ -62,7 +69,7 @@ export const handleUnauthorized = (status?: number, code?: string): void => {
   const isAccessEnded = status === 403 && code === ACCESS_EXPIRED_CODE;
   if (status !== 401 && !isAccessEnded) return;
   try {
-    useAuthStore().logout(isAccessEnded ? { isAccessEnded } : { isExpired: true });
+    endSession(isAccessEnded ? { isAccessEnded } : { isExpired: true });
   } catch (logoutError) {
     console.error(`Logout after a ${status} failed:`, logoutError);
   }

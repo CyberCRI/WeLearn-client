@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { type Ref, computed, ref } from 'vue';
-import { basePostAxios } from '@/utils/fetch';
+import { adaptCourse, findConnectionEvidence, findConnectionIdeas } from '@/api/syllabus';
 import { track } from '@/utils/analytics';
 import { apiErrorCode, apiRetryAfter, isAborted, isUnreachable } from '@/utils/apiErrors';
 import { evidenceState } from '@/utils/connections';
@@ -15,7 +15,6 @@ import type {
   ConnectionEvidence,
   ConnectionIdea
 } from '@/types';
-import type { ApiResponse } from '@/types/api';
 
 // screen 3 "sustainability additions" (syllabus v2, flag syllabusV2): the API suggests a few
 // sustainability connections for the confirmed course, then finds and judges the WeLearn
@@ -175,10 +174,7 @@ export const useConnectionsStore = defineStore('connections', () => {
     await takeSlot();
     try {
       if (signal.aborted || !confirmedFor.value) return;
-      const { data } = await basePostAxios<
-        ApiResponse<'/tutor/course/connection_evidence', 'post'>
-      >(
-        '/tutor/course/connection_evidence',
+      const { data } = await findConnectionEvidence(
         { course: confirmedFor.value, idea: ideaOf(connection), lang: language },
         { signal }
       );
@@ -206,11 +202,7 @@ export const useConnectionsStore = defineStore('connections', () => {
     noneReason.value = null;
     status.value = 'thinking';
     try {
-      const { data } = await basePostAxios<ApiResponse<'/tutor/course/connection_ideas', 'post'>>(
-        '/tutor/course/connection_ideas',
-        { course, lang },
-        { signal }
-      );
+      const { data } = await findConnectionIdeas({ course, lang }, { signal });
       if (signal.aborted) return;
       noneReason.value = data.none_reason;
       connections.value = data.ideas.map((idea) => ({
@@ -277,8 +269,7 @@ export const useConnectionsStore = defineStore('connections', () => {
     await takeSlot();
     try {
       if (signal.aborted) return;
-      const { data } = await basePostAxios<ApiResponse<'/tutor/course/adaptation', 'post'>>(
-        '/tutor/course/adaptation',
+      const { data } = await adaptCourse(
         { course, connection: chosenOf(connection), lang: language },
         { signal }
       );

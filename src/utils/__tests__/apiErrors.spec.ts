@@ -11,7 +11,7 @@ import {
   isThreadNotFound,
   isUnreachable
 } from '../apiErrors';
-import { StreamResponseError } from '../fetch';
+import { StreamResponseError } from '@/api/requests';
 
 const axiosError = (detail: unknown) => ({ response: { status: 401, data: { detail } } });
 
