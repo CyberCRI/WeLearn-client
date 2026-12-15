@@ -24,6 +24,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
+env:
+  # the tag staging's Argo CD app follows: moved onto each release commit (tag-staging below)
+  STAGING_TAG: staging_deploy
+
 jobs:
   # decides whether this ref pushes its image and gets a deploy tag, and which version the
   # image reports
@@ -37,6 +41,7 @@ jobs:
       deploy: ${{ steps.check.outputs.deploy }}
       extra-tags: ${{ steps.docker-tag.outputs.extra-tags }}
       app-version: ${{ steps.version.outputs.app-version }}
+      release: ${{ steps.version.outputs.release }}
     steps:
       - id: check
         env:
@@ -66,25 +71,6 @@ jobs:
             echo "Image built only, not pushed, no deploy tag: $reason" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      # the image also gets the <ref>_deploy tag, so it must be a valid docker tag:
-      # [A-Za-z0-9_][A-Za-z0-9._-]{0,127}. a branch like feat/x is refused here, with a clear
-      # error, instead of failing later in the push. only checked when the image is pushed
-      - id: docker-tag
-        env:
-          DEPLOY: ${{ steps.check.outputs.deploy }}
-          REF_NAME: ${{ github.ref_name }}
-        run: |
-          if [ "$DEPLOY" != "true" ]; then
-            echo "extra-tags=" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          tag="${REF_NAME}_deploy"
-          if ! printf '%s' "$tag" | grep -Eq '^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$'; then
-            echo "::error::'$tag' is not a valid docker tag (allowed: letters, digits, '_', '.', '-'; max 128 characters; cannot start with '.' or '-'). Rename the branch, e.g. with '_' instead of '/'."
-            exit 1
-          fi
-          echo "extra-tags=$tag" >> "$GITHUB_OUTPUT"
-
       # the version written in /version.json. the commit that merges a release PR changes
       # .release-please-manifest.json: its main build reports that version (v0.11.0), and that
       # image is the one deploy-prod.yml sends to prod. any other build reports the commit SHA.
@@ -99,12 +85,46 @@ jobs:
         run: |
           manifest=.release-please-manifest.json
           version="$SHA"
+          release=false
           if [ "$REF_NAME" = "main" ] && git cat-file -e "HEAD~1:$manifest" 2>/dev/null \
             && ! git diff --quiet HEAD~1 HEAD -- "$manifest"; then
             version="v$(jq -r '."."' "$manifest")"
-            echo "Release commit: the image reports $version" >> "$GITHUB_STEP_SUMMARY"
+            release=true
+            echo "Release commit: the image reports $version and goes to staging ($STAGING_TAG)" >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "app-version=$version" | tee -a "$GITHUB_OUTPUT"
+          echo "release=$release" | tee -a "$GITHUB_OUTPUT"
+
+      # the image also gets the <ref>_deploy tag, so it must be a valid docker tag:
+      # [A-Za-z0-9_][A-Za-z0-9._-]{0,127}. a branch like feat/x is refused here, with a clear
+      # error, instead of failing later in the push. only checked when the image is pushed.
+      # a release commit also gets the staging tag. the output is what build-push.yaml's
+      # extra-tags input takes: full references (registry/image:tag), one per line; a bare tag
+      # would be read as an image of docker hub, and its push refused
+      - id: docker-tag
+        env:
+          DEPLOY: ${{ steps.check.outputs.deploy }}
+          REF_NAME: ${{ github.ref_name }}
+          RELEASE: ${{ steps.version.outputs.release }}
+          IMAGE: ${{ vars.DOCKER_PROD_REGISTRY }}/welearn-client
+        run: |
+          if [ "$DEPLOY" != "true" ]; then
+            echo "extra-tags=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tag="${REF_NAME}_deploy"
+          if ! printf '%s' "$tag" | grep -Eq '^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$'; then
+            echo "::error::'$tag' is not a valid docker tag (allowed: letters, digits, '_', '.', '-'; max 128 characters; cannot start with '.' or '-'). Rename the branch, e.g. with '_' instead of '/'."
+            exit 1
+          fi
+          {
+            echo "extra-tags<<EXTRA_TAGS"
+            echo "$IMAGE:$tag"
+            if [ "$RELEASE" = "true" ]; then
+              echo "$IMAGE:$STAGING_TAG"
+            fi
+            echo "EXTRA_TAGS"
+          } >> "$GITHUB_OUTPUT"
 
   # every push builds the image once the checks passed; only deploy targets push it.
   # the name says which: the inner job of the shared workflow is always called build-push
@@ -120,11 +140,10 @@ jobs:
       registry-name: ${{ vars.DOCKER_PROD_REGISTRY }}
       image-name: welearn-client
       image-tag: ${{ github.sha }}
-      # <ref>_deploy, empty when the image is not pushed. needs the extra-tags input of
-      # build-push.yaml (pinned to the extratags branch of CyberCRI/github-workflows: back to @main once merged).
-      # that input takes full references (registry/image:tag): a bare tag is read as an image of
-      # docker hub, and its push is refused
-      extra-tags: ${{ needs.deploy-target.outputs.extra-tags && format('{0}/welearn-client:{1}', vars.DOCKER_PROD_REGISTRY, needs.deploy-target.outputs.extra-tags) || '' }}
+      # <ref>_deploy (+ the staging tag for a release), empty when the image is not pushed (see
+      # deploy-target). needs the extra-tags input of build-push.yaml (pinned to the extratags
+      # branch of CyberCRI/github-workflows: back to @main once merged)
+      extra-tags: ${{ needs.deploy-target.outputs.extra-tags }}
       recursive-submodule-checkout: true
       push: ${{ needs.deploy-target.outputs.deploy == 'true' }}
       build-args: |
@@ -264,3 +283,30 @@ jobs:
     # build-docker now runs on every push: only deploy targets get a deploy tag
     if: needs.deploy-target.outputs.deploy == 'true'
     uses: CyberCRI/github-workflows/.github/workflows/tag-deploy.yaml@main
+
+  # a release commit moves the staging tag onto itself, and Argo CD deploys it to staging for
+  # QA. it waits for the image push, so staging never starts on an image that isn't there yet.
+  # deploy-prod.yml then sends that same image to prod
+  tag-staging:
+    name: Move the staging tag
+    needs:
+      - build-docker
+      - deploy-target
+    if: needs.deploy-target.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # a lightweight tag, like the <ref>_deploy tags, created the first time and moved after
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          VERSION: ${{ needs.deploy-target.outputs.app-version }}
+        run: |
+          ref="tags/$STAGING_TAG"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/$ref" --silent 2> /dev/null; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/$ref" -f sha="$SHA" -F force=true --silent
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/$ref" -f sha="$SHA" --silent
+          fi
+          echo "$STAGING_TAG moved to \`$SHA\` ($VERSION): staging runs it once Argo CD syncs" >> "$GITHUB_STEP_SUMMARY"

@@ -6,8 +6,8 @@ name: Release PR
 # tags the merge commit vX.Y.Z and publishes its GitHub release, then release.yml adds the
 # "Features by environment" section.
 # The merge commit also changes .release-please-manifest.json, so its main build (ci.yml) writes
-# vX.Y.Z in /version.json: that image goes to dev and staging, and deploy-prod.yml sends the same
-# image to prod. Config: release-please-config.json.
+# vX.Y.Z in /version.json and moves the staging_deploy tag onto it: that image goes to staging for
+# QA, and deploy-prod.yml sends the same image to prod. Config: release-please-config.json.
 #
 # Tags and PRs made with the default GITHUB_TOKEN start no other workflow: release.yml is called
 # from here, and the release PR gets no CI run (its only changes are CHANGELOG.md and the manifest).

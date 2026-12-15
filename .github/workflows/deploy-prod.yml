@@ -4,7 +4,9 @@ run-name: Deploy ${{ inputs.tag }} to prod
 # Sends a release to prod, by hand, once it passed QA on staging: Actions > Deploy to prod >
 # Run workflow, with the release tag (v0.11.0). Nothing is built: the image is the one the main
 # build made for the tag's commit, the same one dev and staging ran (release-please.yml, ci.yml).
-#   1. check: the tag exists, its commit is on main, and a main CI run of that commit passed;
+#   1. check: the tag exists, its commit is on main, and a main CI run of that commit passed.
+#      a warning (not a failure) says when staging_deploy is elsewhere: that release skipped QA
+#      on staging, unless this is a rollback;
 #   2. image: that image exists in the registry, and gets the vX_deploy and vX tags;
 #   3. deploy tag: the vX_deploy git tag goes on the commit, and Argo CD deploys it to prod.
 # Running it again with an older tag deploys that older release (a rollback).
@@ -22,6 +24,10 @@ concurrency:
   cancel-in-progress: false
 
 permissions: {}
+
+env:
+  # the tag staging's Argo CD app follows (ci.yml moves it onto each release commit)
+  STAGING_TAG: staging_deploy
 
 jobs:
   check:
@@ -62,6 +68,12 @@ jobs:
           fi
           echo "sha=$sha" | tee -a "$GITHUB_OUTPUT"
           echo "$TAG is commit \`$sha\`, on main, with a passing main CI run" >> "$GITHUB_STEP_SUMMARY"
+          staging=$(git rev-parse -q --verify "refs/tags/$STAGING_TAG^{commit}" || true)
+          if [ "$staging" != "$sha" ]; then
+            msg="$TAG is not what staging runs ($STAGING_TAG is on ${staging:-no commit}): it was not tested there, unless this is a rollback"
+            echo "::warning::$msg"
+            echo "**Warning:** $msg" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # same runner and login as the image build (build-push.yaml in CyberCRI/github-workflows)
   image:
