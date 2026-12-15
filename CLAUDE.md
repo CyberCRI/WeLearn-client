@@ -55,13 +55,14 @@ src/
   router/index.ts    # routes + auth guard + query-param carry-over
   api/               # one file per API router (chat = /qna, search, syllabus = /tutor, user, metric, bibliography),
                      # on top of http.ts (axios instance, auth headers) and requests.ts (baseGetAxios..., fetchStream)
-  views/             # one per route
-  components/        # shared UI; feature subfolders: chat/ (history panel), tutor/ (draft/, review/, updated/, development/), learn/ (steps/, discipline/), nav/, dropdowns/, icons/, modals/
+  views/             # one per route: assembles the features' components
+  features/          # one folder per feature, named like the API's src/app/<feature>, each with components/, stores/,
+                     # composables/, utils/ and their __tests__/. syllabus/ = the /tutor page (tutor is being renamed syllabus)
+  components/        # shared UI; feature subfolders not moved yet: chat/ (history panel), learn/ (steps/, discipline/), nav/, dropdowns/, icons/, modals/
   learn/             # Learn hub: modules list (moduleList.ts), progress, per-module structure (modules/<id>.ts)
-  stores/            # one Pinia store per feature: chat, chatHistory, search, tutor (from-scratch syllabus), course, connections, courseDraft,
-                     # syllabusEval (syllabus v2), bookmarks, sources, filters, user, auth, accountAccess, guestQuota, consent, metrics,
-                     # featureFlip
-  composables/       # useAuth, useChatHistory (the chat history panel), useDisciplineModule (screen state machine), useEvalForms, useOpenAll, useSyllabusExport
+  stores/            # Pinia stores not moved to a feature yet: chat, chatHistory, search, bookmarks, sources, filters, user, auth,
+                     # accountAccess, guestQuota, consent, metrics, featureFlip
+  composables/       # useAuth, useChatHistory (the chat history panel), useDisciplineModule (screen state machine), useEvalForms, useOpenAll
   utils/             # storage.ts, apiErrors.ts, md-to-docx/, ...
   localisation/      # en.ts / fr.ts (+ authentication/, learn/ sub-namespaces); learn/content/ holds the learn module text, outside vue-i18n
   types/             # shared types; learn/ has the learn modules' (discipline.ts, modules.ts)
@@ -79,11 +80,11 @@ tests/unit.setup.ts  # global $t mock → returns the key
    1. upload files (max 3, 5 MB each; pdf/txt/docx)
    2. summaries
    3. pick resources
-   4. edit the syllabus, give feedback, download it as .docx (`utils/md-to-docx`)
+   4. edit the syllabus, give feedback, download it as .docx (`features/syllabus/utils/md-to-docx`)
 
    `ScratchWizard.vue` maps each step to a store action (`stepToAction`). Only one request runs at a time (`AbortController` in `startRequest`). Finished steps fold into a recap.
 
-   Where `syllabusV2` is on (`dev`, `staging`), the page first asks a self-evaluation (`syllabusEval` store, first time only), then the path (`PathChoice.vue`): "from scratch" runs the same wizard, "I have a course" runs `ExistingCourseFlow.vue` (one course file → review the course → sustainability additions → updated syllabus; `course` and `connections` stores). A logged-in teacher can keep a draft of that path in the browser (`courseDraft` store).
+   The syllabus code is in `src/features/syllabus/` (stores: `tutor` for the wizard, `course`, `connections`, `courseDraft`, `syllabusEval`). Where `syllabusV2` is on (`dev`, `staging`), the page first asks a self-evaluation (`syllabusEval` store, first time only), then the path (`PathChoice.vue`): "from scratch" runs the same wizard, "I have a course" runs `ExistingCourseFlow.vue` (one course file → review the course → sustainability additions → updated syllabus; `course` and `connections` stores). A logged-in teacher can keep a draft of that path in the browser (`courseDraft` store).
 
 5. **`/learn` (Learn / Se former):** a hub of short modules listed in `src/learn/moduleList.ts`, each behind its own feature flip (`learnFoundations` and `learnFrameworks` on `dev` and `staging` only, `learnDiscipline` everywhere); the hub lists and numbers only the enabled ones. `foundations` and `frameworks` run in `LearnModule.vue` from typed steps, with progress through `src/learn/progress.ts`. Module content stays in the front, in two parts: the structure (`src/learn/modules/<id>.ts`: ids, order, answers, the same in every language) and one text file per language (`src/localisation/learn/content/<id>.<lang>.ts`, typed from the structure's ids, not in vue-i18n). `buildModule` merges them, and components only read content through `getModuleContent` / `useModuleContent`. UI labels (buttons, kickers, tags) go in vue-i18n under `learn.module.*` / `learn.discipline.*`, never in the content. `/learn/discipline` (old `/microlearning`, which redirects) is the discipline module: a screen state machine in `useDisciplineModule` (welcome → briefing → self-eval before → trail of steps → self-eval after → complete). Its content follows the same split: `DISCIPLINES` and `buildDiscipline` in `src/learn/modules/discipline.ts`, the text in `src/localisation/learn/content/discipline.<lang>.ts`. The self-evaluation answers are sent once each to `/metric/form_data` (`useEvalForms`, which keeps in localStorage which forms are done); the other answers stay in memory.
 6. **`/search`:** document similarity search (the query needs >5 words or >50 chars) plus SDG detection (`/search/sdg_classify`: the API calls an external classifier, VU Amsterdam's Aurora, so the browser never does).
@@ -95,6 +96,7 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
 ## Conventions
 
 - **API calls:** every call to the WeLearn API is a function in `src/api/<router>.ts`, the file named after the API router it calls (`api/chat.ts` holds the `/qna` calls, `api/syllabus.ts` the `/tutor` ones). Stores, composables and components import those functions and never write an endpoint path themselves. The functions are built on `src/api/requests.ts` (`baseGetAxios`, `basePostAxios`, `baseDeleteAxios`, `fetchStream` for streaming endpoints) and the `http` axios instance in `src/api/http.ts`, which add the `X-API-Key`, `X-Session-Id` and Bearer token, refresh the token and end the session on a 401 (the auth store registers its logout with `onSessionEnd`: `src/api/` never imports a store). Don't call `fetch`/`axios` directly for the WeLearn API. In tests, mock `@/api/requests` to check the endpoint and body, or mock one function of an API module with `importOriginal` so its other functions stay real.
+- **Features:** a file that only one feature uses lives in `src/features/<feature>/`; it moves to the root `components/`, `composables/`, `utils/` or `stores/` (shared) once a second feature needs it. Imports go one way, as in the API: shared ← `api/` ← user ← search ← chat, syllabus ← `views/`; `learn` stands alone. A feature never imports a feature of the same level or above (chat never imports syllabus). Import files directly, no `index.ts` that re-exports a folder (it defeats Vite's tree shaking).
 - **Store pattern:** async actions live in the store. Track state with `isLoading`, error flags such as `hasXError` / `shouldRetryAction` and an `errorCode` from `error.response.data.detail.code`. Stores expose `$reset()` when they persist state.
 - **Analytics:** track product events with `track('Event Name', props)` from `@/utils/analytics`, never by importing `mixpanel-browser` directly. Declare each event and its props in `AnalyticsEvents` (`src/types/index.ts`). Send only counts, lengths, enums and ids, never free text, file content, names or emails. When you add an event, update the Mixpanel section of `public/terms_*.md` if the kind of data changes. The heatmap clicks send the `aria-label` and `title` of the clicked element and its parents: give the class `mp-sensitive` to any element whose label or title holds the user's own text (their name, a file name, a course title or excerpt).
 - **Persistence:** use `saveToStorage` / `getFromStorage` / `clearFromStorage` (localStorage) or `saveToSessionStorage` / `getFromSessionStorage` / `clearFromSessionStorage` (sessionStorage, gone when the tab closes) from `utils/storage.ts`, which handle JSON for you. Stores that survive a reload initialize from storage (`ref(getFromStorage('chatSubject') || undefined)`). Keep as little as possible: no chat text in storage, search text only in sessionStorage, and what belongs to a user is cleared on logout or user change (`clearUserData`). A new key must also be listed in the browser-storage part of `public/terms_*.md`.
@@ -117,7 +119,7 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
     - Icons: anything in `icons/`
   - If an existing component is close but not quite right, extend it with a prop or slot without breaking current usages. Don't fork it. If you really must fork, add a `// ponytail:` comment explaining why.
   - Views in `src/views/` should mostly compose components and wire stores. Don't hand-code buttons, modals, inputs or inline SVGs in a page.
-  - When a piece of markup is needed in more than one place, or a page section grows large, extract it into a component in `components/` (or a feature subfolder such as `components/tutor/`).
+  - When a piece of markup is needed in more than one place, or a page section grows large, extract it into a component in `components/` (or in its feature's `components/`, such as `features/syllabus/components/`).
 - **Naming:**
   - **PascalCase:** `.vue` files and component imports (`ChatInput.vue`, `import ChatInput from ...`). Also types, interfaces and enums (`ChatMessage`, `TutorSyllabus`, `ScreensEnum`). Use PascalCase tags in templates (`<ChatInput />`).
   - **camelCase:** variables, functions, refs/computeds, store actions, props, emitted events (`selectAll`, `update:courseTitle`), i18n keys (`chatInputPlaceholder`), localStorage keys (`chatThreadId`), Pinia store ids (`'featureFlip'`), and `.ts` files (`chatProcessing.ts`, `urlsUtils.ts`).
@@ -136,7 +138,7 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
 
 - Unit tests sit in `__tests__/` next to the code (`*.spec.ts` or `*.test.ts`). Component tests mount with `@vue/test-utils`, call `setActivePinia(createPinia())` in `beforeEach`, and often use snapshots. Update snapshots on purpose (`-u`) and never blindly.
 - `$t` is mocked globally and returns the key, so assertions compare against i18n keys, not text.
-- Pure logic in `utils/` and exported helpers (for example `cleanSyllabus` in `stores/tutor.ts`) should get plain unit tests.
+- Pure logic in `utils/` and exported helpers (for example `cleanSyllabus` in `features/syllabus/stores/tutor.ts`) should get plain unit tests.
 - E2E: extend `test` from `e2e/base.ts`, which mocks the `/user`, `/search`, ... routes. Add mocks there for new endpoints. The `test` build has the features of prod (auth and guest limits included): a test that needs an account uses `test.use({ loggedIn: true })`.
 - A unit test of a flag's "off" branch turns it off with `turnFeatureOff` (`src/__tests__/turnFeatureOff.ts`): no environment has the prod features off.
 

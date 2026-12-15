@@ -20,7 +20,7 @@ import { useChatStore } from '@/stores/chat';
 import { useGuestQuotaStore } from '@/stores/guestQuota';
 import { useAccountAccessStore } from '@/stores/accountAccess';
 import { useConsentStore } from '@/stores/consent';
-import { dropExpiredPendingSyllabus } from '@/utils/syllabusDownload';
+import { dropExpiredPendingSyllabus } from '@/features/syllabus/utils/syllabusDownload';
 
 const { getSourcesList, getInfoPerCorpus } = useSourcesStore();
 const { getBookmarks } = useBookmarksStore();

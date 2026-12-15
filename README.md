@@ -107,11 +107,13 @@ The project follows a standard Vue 3 application structure:
 
 - **`src/`**: All the source code of the web application.
   - `src/views/`: One view per page of the app.
-  - `src/components/`: Reusable Vue components, with feature subfolders (`tutor/`, `learn/`, `icons/`, ...).
-  - `src/stores/`: Pinia stores for state management, one per feature.
+  - `src/features/<feature>/`: The code of one feature (components, stores, composables, utils), named like the API's features; `syllabus/` is the `/tutor` page.
+  - `src/api/`: One module per API router.
+  - `src/components/`: Shared Vue components (`icons/`, `modals/`, ...).
+  - `src/stores/`: Shared Pinia stores.
   - `src/learn/`: The Learn hub's module list, progress and module structures.
-  - `src/composables/`: Reusable composition functions.
-  - `src/utils/`: API helpers, storage and other utilities.
+  - `src/composables/`: Shared composition functions.
+  - `src/utils/`: Storage and other shared utilities.
   - `src/localisation/`: English and French translations.
   - `src/types/`: Shared TypeScript types. `src/types/generated/` is generated from the API contract, see below.
 - **Unit tests** live in `__tests__/` folders next to the code they test. `tests/` only holds the global test setup.

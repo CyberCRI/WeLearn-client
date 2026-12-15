@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
-import ScratchWizard from '@/components/tutor/ScratchWizard.vue';
-import ExistingCourseFlow from '@/components/tutor/ExistingCourseFlow.vue';
-import PathChoice from '@/components/tutor/PathChoice.vue';
+import ScratchWizard from '@/features/syllabus/components/ScratchWizard.vue';
+import ExistingCourseFlow from '@/features/syllabus/components/ExistingCourseFlow.vue';
+import PathChoice from '@/features/syllabus/components/PathChoice.vue';
 import GuestQuotaNotice from '@/components/GuestQuotaNotice.vue';
 import AutoEvaluationStart from '@/components/learn/discipline/AutoEvaluationStart.vue';
-import DraftResume from '@/components/tutor/draft/DraftResume.vue';
-import { useTutorStore } from '@/stores/tutor';
+import DraftResume from '@/features/syllabus/components/draft/DraftResume.vue';
+import { useTutorStore } from '@/features/syllabus/stores/tutor';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
-import { useSyllabusEvalStore } from '@/stores/syllabusEval';
-import { useCourseDraftStore } from '@/stores/courseDraft';
-import { downloadPendingSyllabus } from '@/utils/syllabusDownload';
+import { useSyllabusEvalStore } from '@/features/syllabus/stores/syllabusEval';
+import { useCourseDraftStore } from '@/features/syllabus/stores/courseDraft';
+import { downloadPendingSyllabus } from '@/features/syllabus/utils/syllabusDownload';
 import type { CoursePath } from '@/types';
 
 const store = useTutorStore();
