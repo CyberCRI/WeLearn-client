@@ -23,6 +23,7 @@ build. A feature on everywhere can lose its entry once nothing reads it anymore.
 | `featuresPage` | ✅ | ✅ | ❌ | ❌ | never | This list as a page, with a button to preview each feature in this browser; never previewed, so never on prod |
 | `syllabusV2` | ✅ | ✅ | ❌ | ❌ | `/tutor?preview=syllabusV2` | Syllabus v2: path choice, the "I have a course" path, drafts and the before/after self-evaluation. Every change of the rework sits behind it, so prod stays as it is |
 | `chatHistory` | ✅ | ✅ | ✅ | ✅ | — | Chat history: a panel listing the user's chats, to start a new one, reopen or delete one |
+| `environmentalImpact` | ❌ | ❌ | ❌ | ❌ | `/profile?preview=environmentalImpact` | Estimated account environmental impact recorded for covered model calls |
 
 ## Preview a feature
 

@@ -9,6 +9,7 @@ import { PENDING_SYLLABUS_KEY } from '@/utils/syllabusDownload';
 import { DRAFT_KEY } from '@/utils/courseDraft';
 import { clearProgress } from '@/learn/progress';
 import { clearSavedForms } from '@/composables/useEvalForms';
+import { useEnvironmentalImpactStore } from '@/stores/environmentalImpact';
 
 export const useUserStore = defineStore('user', () => {
   // the previous user's history must not show up for the next one;
@@ -19,6 +20,7 @@ export const useUserStore = defineStore('user', () => {
     useChatHistoryStore().$reset();
     useSearchStore().$reset();
     useBookmarksStore().$reset();
+    useEnvironmentalImpactStore().$reset();
     // a guest's syllabus waiting for a login must not download for someone else
     clearFromStorage(PENDING_SYLLABUS_KEY);
     // the draft of a syllabus holds its whole text: it belongs to the account

@@ -194,7 +194,9 @@ describe('featureFlip preview', () => {
 describe('featureEnvironments.json', () => {
   // the e2e specs run against the test build: what prod has must be there to be tested
   it.each(
-    Object.entries(featureEnvironments).filter(([, entry]) => entry.environments.includes('prod'))
+    Object.entries(featureEnvironments).filter(([, entry]) =>
+      (entry.environments as readonly string[]).includes('prod')
+    )
   )('%s, on in prod, is on in the test build too', (_, entry) => {
     expect(entry.environments).toContain('test');
   });

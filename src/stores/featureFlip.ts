@@ -4,6 +4,14 @@ import featureEnvironments from '@/featureEnvironments.json';
 import { clearFromStorage, getFromStorage, saveToStorage } from '@/utils/storage';
 import type { Environment } from '@/types';
 
+type FeatureEntry = {
+  environments: readonly Environment[];
+  page: string | null;
+  description: string;
+  preview?: boolean;
+};
+const featureEntries = featureEnvironments as unknown as Record<Feature, FeatureEntry>;
+
 // where each feature is on, with what docs/features.md says about it (`yarn docs:features` writes
 // that page from this file). a new page gets an entry there and a `meta.feature` on its route;
 // remove the entry once the feature is on everywhere and nothing reads it anymore
@@ -14,7 +22,7 @@ const isEnvironment = (value: string): value is Environment =>
 
 // a name that is not an environment is left out here, and refused by the docs script
 export const environmentsOf = (feature: Feature): readonly Environment[] =>
-  featureEnvironments[feature].environments.filter(isEnvironment);
+  featureEntries[feature].environments.filter(isEnvironment);
 
 // `?preview=auth,analytics` turns features on for this browser where their env keeps them off,
 // `?preview=off` turns it back off. kept in storage because the param is lost on reload and on

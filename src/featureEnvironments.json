@@ -74,5 +74,10 @@
     "environments": ["dev", "staging", "test", "prod"],
     "page": "/q-and-a",
     "description": "Chat history: a panel listing the user's chats, to start a new one, reopen or delete one"
+  },
+  "environmentalImpact": {
+    "environments": [],
+    "page": "/profile",
+    "description": "Estimated account environmental impact recorded for covered model calls"
   }
 }

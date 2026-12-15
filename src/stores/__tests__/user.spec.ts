@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useUserStore } from '../user';
 import { useChatStore } from '../chat';
 import { useBookmarksStore } from '../bookmarks';
+import { useEnvironmentalImpactStore } from '../environmentalImpact';
 import { identifyUser, resetAnalytics } from '@/utils/analytics';
 
 vi.mock('@/utils/analytics', () => ({
@@ -132,6 +133,14 @@ describe('user store', () => {
 
     it("empties the previous user's bookmarks", () => {
       const reset = vi.spyOn(useBookmarksStore(), '$reset');
+
+      useUserStore().forgetUser();
+
+      expect(reset).toHaveBeenCalledTimes(1);
+    });
+
+    it("empties the previous user's environmental impact", () => {
+      const reset = vi.spyOn(useEnvironmentalImpactStore(), '$reset');
 
       useUserStore().forgetUser();
 
