@@ -4,8 +4,13 @@ import { apiErrorCode } from './apiErrors';
 import type { ApiRequestBody, ApiResponse } from '@/types/api';
 
 // pass the response type from `@/types/api`, e.g. baseGetAxios<ApiResponse<'/user/bookmarks'>>
-export const baseGetAxios = async <T = any>(endpoint: string): Promise<T> => {
-  const response = await http.get<T>(`${endpoint}`);
+export const baseGetAxios = async <T = any>(
+  endpoint: string,
+  config?: AxiosRequestConfig
+): Promise<T> => {
+  const response = config
+    ? await http.get<T>(`${endpoint}`, config)
+    : await http.get<T>(`${endpoint}`);
 
   if (response.status !== 200) throw new Error('Error fetching data');
 
@@ -163,6 +168,10 @@ export const getGuestQuota = () =>
   baseGetAxios<ApiResponse<'/user/guest_quota'>>('/user/guest_quota');
 
 export const getAccountAccess = () => baseGetAxios<ApiResponse<'/user/access'>>('/user/access');
+
+// the server derives the account and source from the authenticated request
+export const getEnvironmentalImpact = (config?: AxiosRequestConfig) =>
+  baseGetAxios<ApiResponse<'/user/environmental-impact'>>('/user/environmental-impact', config);
 
 // the user's privacy choices in force, and whether this site collects research data now
 export const getConsents = () => baseGetAxios<ApiResponse<'/user/consents'>>('/user/consents');

@@ -13,6 +13,7 @@ import {
   fetchStream,
   getBookmarks,
   getChatThreadDocs,
+  getEnvironmentalImpact,
   getSDGsFromQuery,
   getSearch,
   postBookmark,
@@ -128,6 +129,26 @@ describe('fetch', () => {
 describe('fetch helpers', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  describe('getEnvironmentalImpact', () => {
+    it('uses the typed account endpoint and forwards cancellation', async () => {
+      const impact = {
+        status: 'recorded_usage',
+        coverage: null,
+        totals: null,
+        freshness: 'fresh',
+        partial: false
+      } as const;
+      vi.spyOn(http, 'get').mockResolvedValue({ status: 200, data: impact });
+      const controller = new AbortController();
+
+      await expect(getEnvironmentalImpact({ signal: controller.signal })).resolves.toEqual(impact);
+
+      expect(http.get).toHaveBeenCalledWith('/user/environmental-impact', {
+        signal: controller.signal
+      });
+    });
   });
 
   describe('getSDGsFromQuery', () => {
