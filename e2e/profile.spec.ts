@@ -69,6 +69,134 @@ test.describe('profile', () => {
       await expect(page.getByTestId('user-menu-login')).toBeVisible();
       expect(keycloak.logoutCalls).toBe(1);
     });
+
+    test('shows recorded tiny environmental ranges and stale coverage', async ({ page }) => {
+      await page.route('**/user/environmental-impact', (route) =>
+        route.fulfill({
+          json: {
+            status: 'recorded_usage',
+            coverage: {
+              coverage_started_at: '2026-11-14T12:00:00Z',
+              processed_through: '2026-12-14T11:58:00Z',
+              last_success_at: '2026-12-14T12:00:00Z'
+            },
+            totals: {
+              observed_run_count: 4,
+              energy_kwh: {
+                bounds: { minimum: '1E-50', maximum: '2E-50' },
+                contributing_run_count: 2,
+                missing_run_count: 1,
+                error_run_count: 1,
+                invalid_run_count: 0,
+                unavailable_run_count: 2
+              },
+              gwp_kgco2e: {
+                bounds: { minimum: '0', maximum: '0' },
+                contributing_run_count: 4,
+                missing_run_count: 0,
+                error_run_count: 0,
+                invalid_run_count: 0,
+                unavailable_run_count: 0
+              },
+              water_l: {
+                bounds: null,
+                contributing_run_count: 0,
+                missing_run_count: 4,
+                error_run_count: 0,
+                invalid_run_count: 0,
+                unavailable_run_count: 4
+              }
+            },
+            freshness: 'stale',
+            partial: true
+          }
+        })
+      );
+      await page.goto('/profile?preview=environmentalImpact');
+
+      await expect(page.getByTestId('environmental-impact-card')).toBeVisible();
+      await expect(page.getByTestId('environmental-impact-energy')).toContainText('10');
+      await expect(page.getByTestId('environmental-impact-carbon')).toContainText('0');
+      await expect(page.getByTestId('environmental-impact-water')).toContainText('—');
+      await expect(page.getByTestId('environmental-impact-stale')).toBeVisible();
+      await expect(page.getByTestId('environmental-impact-partial')).toBeVisible();
+    });
+
+    test('shows no usage and unavailable responses', async ({ page }) => {
+      await page.route('**/user/environmental-impact', (route) =>
+        route.fulfill({
+          json: {
+            status: 'no_recorded_usage',
+            coverage: null,
+            totals: null,
+            freshness: 'fresh',
+            partial: false
+          }
+        })
+      );
+      await page.goto('/profile?preview=environmentalImpact');
+      await expect(page.getByTestId('environmental-impact-empty')).toBeVisible();
+
+      await page.route('**/user/environmental-impact', (route) =>
+        route.fulfill({
+          json: {
+            status: 'unavailable',
+            coverage: null,
+            totals: null,
+            freshness: 'unavailable',
+            partial: null
+          }
+        })
+      );
+      await page.reload();
+      await expect(page.getByTestId('environmental-impact-unavailable')).toBeVisible();
+    });
+
+    test('keeps tiny values readable on a mobile viewport', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.route('**/user/environmental-impact', (route) =>
+        route.fulfill({
+          json: {
+            status: 'recorded_usage',
+            coverage: null,
+            totals: {
+              observed_run_count: 1,
+              energy_kwh: {
+                bounds: { minimum: '1E-50', maximum: '2E-50' },
+                contributing_run_count: 1,
+                missing_run_count: 0,
+                error_run_count: 0,
+                invalid_run_count: 0,
+                unavailable_run_count: 0
+              },
+              gwp_kgco2e: {
+                bounds: { minimum: '0', maximum: '0' },
+                contributing_run_count: 1,
+                missing_run_count: 0,
+                error_run_count: 0,
+                invalid_run_count: 0,
+                unavailable_run_count: 0
+              },
+              water_l: {
+                bounds: { minimum: '0', maximum: '0' },
+                contributing_run_count: 1,
+                missing_run_count: 0,
+                error_run_count: 0,
+                invalid_run_count: 0,
+                unavailable_run_count: 0
+              }
+            },
+            freshness: 'fresh',
+            partial: false
+          }
+        })
+      );
+      await page.goto('/profile?preview=environmentalImpact');
+
+      await expect(page.getByTestId('environmental-impact-card')).toBeVisible();
+      await expect(page.getByTestId('environmental-impact-energy')).toContainText('10');
+      await expect(page.locator('.profile')).toBeVisible();
+    });
   });
 
   test.describe('logged out', () => {
