@@ -179,6 +179,17 @@ The coding rules are in [CLAUDE.md](CLAUDE.md). It is written for AI agents, but
 - Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `build`, `ci`.
 - Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 
+### Releasing
+
+Releases are made with [release-please](https://github.com/googleapis/release-please) (`.github/workflows/release-please.yml`, config in `release-please-config.json`). Each image is built once, on `main`, and the image tested on staging is the one that goes to prod.
+
+1. **Release PR.** After each merge to `main`, release-please updates one open PR, `chore(main): release X.Y.Z`. It holds the next version and its `CHANGELOG.md` entry, both worked out from the commit types since the last release: `fix` gives a patch version, `feat` a minor one, and a breaking change (`feat!:`) a minor one too while the version is below 1.0. The PR titles become the changelog, so write them for a reader.
+2. **Release.** Merging that PR is the release. release-please tags the merge commit `vX.Y.Z` and publishes the GitHub release, then `release.yml` adds the "Features by environment" section. The merge commit's `main` build reports `vX.Y.Z` in `/version.json`. Once its image is pushed, CI moves the `staging_deploy` tag onto it, and Argo CD deploys it to staging. Dev keeps following `main`. Staging only moves on a release, so merges to `main` during QA don't change it.
+3. **QA on staging,** on that build. If something has to be fixed, merge the fix: the release PR then offers the next patch version, and merging it moves staging to that one. Release tags never move.
+4. **Prod.** Run **Actions > Deploy to prod > Run workflow** with the tag (`v0.11.0`). `.github/workflows/deploy-prod.yml` checks that the tag's commit is on `main` and that its `main` CI passed (and warns when it isn't the release on staging), adds the `vX.Y.Z_deploy` and `vX.Y.Z` tags to that commit's image without building it again, then creates the `vX.Y.Z_deploy` git tag. Argo CD deploys it. Running it with an older tag rolls prod back to that release.
+
+`package.json` keeps version `0.0.0`: the version lives in `.release-please-manifest.json`, which only release-please changes. Also leave `appVersion` in `k8s/welearn-client/Chart.yaml` alone: it ends up in the Deployment's selector, which Kubernetes refuses to change, so a bump breaks the Argo CD sync.
+
 ### Which version is deployed
 
 Each environment serves `/version.json`, written when the Docker image is built:
@@ -186,9 +197,10 @@ Each environment serves `/version.json`, written when the Docker image is built:
 ```bash
 curl https://welearn.k8s.lp-i.dev/version.json # dev
 curl https://welearn.k8s.lp-i.xyz/version.json # staging
+curl https://welearn-demo.learningplanetinstitute.org/version.json # prod
 ```
 
-- `version`: the release tag (`v0.9.0`) for an image built from a tag; otherwise the commit SHA.
+- `version`: the release (`v0.11.0`) for the image of the commit that merged a release PR; otherwise the commit SHA.
 - `commit`: always the commit SHA the image was built from.
 - A local `docker build` without build-args gives `dev` / `unknown`.
 
