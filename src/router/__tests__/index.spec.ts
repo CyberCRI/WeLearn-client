@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises } from '@vue/test-utils';
 import router from '../index';
 import keycloak from '@/utils/keycloak';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/user/stores/auth';
 
 const flags = vi.hoisted(() => ({ hasAuth: false, disabled: [] as string[] }));
 

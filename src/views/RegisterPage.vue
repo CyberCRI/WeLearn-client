@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, reactive, ref } from 'vue';
 import { storeToRefs } from 'pinia';
-import { useAuthStore } from '@/stores/auth';
-import AuthPageLayout from '@/components/AuthPageLayout.vue';
+import { useAuthStore } from '@/features/user/stores/auth';
+import AuthPageLayout from '@/layouts/AuthPageLayout.vue';
 import ButtonComponent from '@/components/ButtonComponent.vue';
 import TextInputComponent from '@/components/TextInputComponent.vue';
 import ToasterComponent from '@/components/ToasterComponent.vue';

@@ -14,7 +14,7 @@ vi.mock('@/api/user', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/user')>()),
   getGuestQuota: vi.fn()
 }));
-vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ isAuthenticated: true }) }));
+vi.mock('@/features/user/stores/auth', () => ({ useAuthStore: () => ({ isAuthenticated: true }) }));
 
 const FOUND = {
   savedAt: '2026-11-20T10:00:00.000Z',

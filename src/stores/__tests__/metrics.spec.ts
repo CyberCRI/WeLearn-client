@@ -3,8 +3,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useMetricsStore } from '../metrics';
 import { updateClickedDocument } from '@/utils/metrics';
 import { track } from '@/utils/analytics';
-import { useChatStore } from '../chat';
-import { useSearchStore } from '../search';
+import { useChatStore } from '../../features/chat/stores/chat';
+import { useSearchStore } from '../../features/search/stores/search';
 
 vi.mock('@/utils/metrics', () => ({
   updateClickedDocument: vi.fn()

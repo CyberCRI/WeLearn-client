@@ -14,7 +14,7 @@ vi.mock('@/api/requests', () => ({
   basePostAxios: vi.fn()
 }));
 const bookmarks = vi.hoisted(() => ({ toggleBookmark: vi.fn(), isBookmarked: () => false }));
-vi.mock('@/stores/bookmarks', () => ({ useBookmarksStore: () => bookmarks }));
+vi.mock('@/features/user/stores/bookmarks', () => ({ useBookmarksStore: () => bookmarks }));
 
 const resource: EvidencedResource = {
   document: {

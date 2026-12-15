@@ -3,8 +3,8 @@ import { isInPage } from '@/utils/urlsUtils';
 import { track } from '@/utils/analytics';
 import type { SourceOrigin } from '@/types';
 import { defineStore } from 'pinia';
-import { useChatStore } from '@/stores/chat';
-import { useSearchStore } from '@/stores/search';
+import { useChatStore } from '@/features/chat/stores/chat';
+import { useSearchStore } from '@/features/search/stores/search';
 
 const PAGE_TO_ORIGIN: [string, SourceOrigin][] = [
   ['q-and-a', 'chat'],

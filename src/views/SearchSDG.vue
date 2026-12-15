@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import Button from '@/components/ButtonComponent.vue';
 import TextArea from '@/components/TextAreaComponent.vue';
-import { useSearchStore } from '@/stores/search';
-import SourcesListComponent from '@/components/SourcesListComponent.vue';
+import { useSearchStore } from '@/features/search/stores/search';
+import SourcesListComponent from '@/features/search/components/SourcesListComponent.vue';
 import SearchIcon from '@/components/icons/SearchIcon.vue';
-import SearchWrapper from '@/components/SearchWrapper.vue';
+import SearchWrapper from '@/features/search/components/SearchWrapper.vue';
 import Pill from '@/components/PillComponent.vue';
-import FiltersComponent from '@/components/FiltersComponent.vue';
-import ColumnTemplate from '@/components/ColumnTemplate.vue';
+import FiltersComponent from '@/features/search/components/FiltersComponent.vue';
+import ColumnTemplate from '@/layouts/ColumnTemplate.vue';
 
 import ChevronDownIcon from '@/components/icons/ChevronDown.vue';
 import { nextTick, ref } from 'vue';

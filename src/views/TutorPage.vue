@@ -3,7 +3,7 @@ import { onMounted } from 'vue';
 import ScratchWizard from '@/features/syllabus/components/ScratchWizard.vue';
 import ExistingCourseFlow from '@/features/syllabus/components/ExistingCourseFlow.vue';
 import PathChoice from '@/features/syllabus/components/PathChoice.vue';
-import GuestQuotaNotice from '@/components/GuestQuotaNotice.vue';
+import GuestQuotaNotice from '@/features/user/components/GuestQuotaNotice.vue';
 import AutoEvaluationStart from '@/components/learn/discipline/AutoEvaluationStart.vue';
 import DraftResume from '@/features/syllabus/components/draft/DraftResume.vue';
 import { useTutorStore } from '@/features/syllabus/stores/tutor';

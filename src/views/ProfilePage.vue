@@ -5,9 +5,9 @@ import { useRouter } from 'vue-router';
 import ButtonComponent from '@/components/ButtonComponent.vue';
 import LogoutIcon from '@/components/icons/LogoutIcon.vue';
 import UserIcon from '@/components/icons/UserIcon.vue';
-import LanguageSelector from '@/components/nav/LanguageSelector.vue';
-import { useAuth } from '@/composables/useAuth';
-import { useAccountAccessStore } from '@/stores/accountAccess';
+import LanguageSelector from '@/layouts/nav/LanguageSelector.vue';
+import { useAuth } from '@/features/user/composables/useAuth';
+import { useAccountAccessStore } from '@/features/user/stores/accountAccess';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 import { isValidEmail } from '@/utils/validation';
 

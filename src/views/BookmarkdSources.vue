@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { useBookmarksStore } from '@/stores/bookmarks';
-import SourcesListComponent from '@/components/SourcesListComponent.vue';
+import { useBookmarksStore } from '@/features/user/stores/bookmarks';
+import SourcesListComponent from '@/features/search/components/SourcesListComponent.vue';
 import DeleteButton from '@/components/DeleteButton.vue';
 import ModalComponent from '@/components/ModalComponent.vue';
 import LoadingComponent from '@/components/LoadingComponent.vue';

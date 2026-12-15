@@ -24,7 +24,9 @@ vi.mock('@/utils/analytics', () => ({ track: vi.fn() }));
 const handleQuotaError = vi.fn(
   (error: any) => error?.response?.data?.detail?.code === 'GUEST_QUOTA_EXCEEDED'
 );
-vi.mock('@/stores/guestQuota', () => ({ useGuestQuotaStore: () => ({ handleQuotaError }) }));
+vi.mock('@/features/user/stores/guestQuota', () => ({
+  useGuestQuotaStore: () => ({ handleQuotaError })
+}));
 
 type PostResult = Awaited<ReturnType<typeof basePostAxios>>;
 const apiError = (status: number, code?: string) => ({

@@ -1,0 +1,22 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ChatError > renders properly 1`] = `
+<div
+  class="chat-error"
+  data-v-b2058948=""
+>
+  <div
+    data-v-b2058948=""
+  >
+    chatError
+  </div>
+  <button
+    class="button is-secondary"
+    data-v-b2058948=""
+  >
+    
+    reload
+    
+  </button>
+</div>
+`;

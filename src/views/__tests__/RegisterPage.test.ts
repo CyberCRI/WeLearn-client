@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import RegisterPage from '../RegisterPage.vue';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/user/stores/auth';
 
 vi.mock('@/utils/keycloak', () => ({ default: { login: vi.fn() } }));
 // the auth feature is on, as where keycloak is rolled out

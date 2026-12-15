@@ -53,17 +53,22 @@ src/
   main.ts            # creates the app, then waits for authStore.init() (Keycloak) before mounting
   App.vue            # layout + boot calls: sources, corpus info, user/session (then latest chat thread, guest quota), bookmarks, account access
   router/index.ts    # routes + auth guard + query-param carry-over
+  views/             # one per route: assembles the features' components
+  layouts/           # app shell and page templates: AppLayout, AppHeader, nav/, FooterComponent, ColumnTemplate, AuthPageLayout
+  features/          # one folder per feature, named like the API's src/app/<feature>, each with components/, stores/,
+                     # composables/, utils/ and their __tests__/:
+                     #   user/      stores auth, user, accountAccess, guestQuota, consent, bookmarks; modals/, consent banner
+                     #   search/    stores search, filters, sources; filters, sources list, document cards, dropdowns/
+                     #   chat/      stores chat, chatHistory; the chat components, history panel, citation cards
+                     #   syllabus/  the /tutor page (tutor is being renamed syllabus): stores tutor (wizard), course,
+                     #              connections, courseDraft, syllabusEval; md-to-docx
   api/               # one file per API router (chat = /qna, search, syllabus = /tutor, user, metric, bibliography),
                      # on top of http.ts (axios instance, auth headers) and requests.ts (baseGetAxios..., fetchStream)
-  views/             # one per route: assembles the features' components
-  features/          # one folder per feature, named like the API's src/app/<feature>, each with components/, stores/,
-                     # composables/, utils/ and their __tests__/. syllabus/ = the /tutor page (tutor is being renamed syllabus)
-  components/        # shared UI; feature subfolders not moved yet: chat/ (history panel), learn/ (steps/, discipline/), nav/, dropdowns/, icons/, modals/
-  learn/             # Learn hub: modules list (moduleList.ts), progress, per-module structure (modules/<id>.ts)
-  stores/            # Pinia stores not moved to a feature yet: chat, chatHistory, search, bookmarks, sources, filters, user, auth,
-                     # accountAccess, guestQuota, consent, metrics, featureFlip
-  composables/       # useAuth, useChatHistory (the chat history panel), useDisciplineModule (screen state machine), useEvalForms, useOpenAll
-  utils/             # storage.ts, apiErrors.ts, md-to-docx/, ...
+  components/        # shared UI (buttons, modals, pills, inputs, icons/); learn/ (steps/, discipline/) is not moved yet
+  learn/             # Learn hub (not moved yet): modules list (moduleList.ts), progress, per-module structure (modules/<id>.ts)
+  stores/            # shared stores: featureFlip, metrics
+  composables/       # shared: useEvalForms; learn's useDisciplineModule (screen state machine) and useOpenAll (not moved yet)
+  utils/             # shared: storage.ts, apiErrors.ts, analytics.ts, keycloak.ts, citations.ts, markdown.ts, ...
   localisation/      # en.ts / fr.ts (+ authentication/, learn/ sub-namespaces); learn/content/ holds the learn module text, outside vue-i18n
   types/             # shared types; learn/ has the learn modules' (discipline.ts, modules.ts)
 e2e/                 # Playwright specs; e2e/base.ts mocks every API route
@@ -96,7 +101,7 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
 ## Conventions
 
 - **API calls:** every call to the WeLearn API is a function in `src/api/<router>.ts`, the file named after the API router it calls (`api/chat.ts` holds the `/qna` calls, `api/syllabus.ts` the `/tutor` ones). Stores, composables and components import those functions and never write an endpoint path themselves. The functions are built on `src/api/requests.ts` (`baseGetAxios`, `basePostAxios`, `baseDeleteAxios`, `fetchStream` for streaming endpoints) and the `http` axios instance in `src/api/http.ts`, which add the `X-API-Key`, `X-Session-Id` and Bearer token, refresh the token and end the session on a 401 (the auth store registers its logout with `onSessionEnd`: `src/api/` never imports a store). Don't call `fetch`/`axios` directly for the WeLearn API. In tests, mock `@/api/requests` to check the endpoint and body, or mock one function of an API module with `importOriginal` so its other functions stay real.
-- **Features:** a file that only one feature uses lives in `src/features/<feature>/`; it moves to the root `components/`, `composables/`, `utils/` or `stores/` (shared) once a second feature needs it. Imports go one way, as in the API: shared ← `api/` ← user ← search ← chat, syllabus ← `views/`; `learn` stands alone. A feature never imports a feature of the same level or above (chat never imports syllabus). Import files directly, no `index.ts` that re-exports a folder (it defeats Vite's tree shaking).
+- **Features:** a file that only one feature uses lives in `src/features/<feature>/`; it moves to the root `components/`, `composables/`, `utils/` or `stores/` (shared) once a second feature needs it. Imports go one way, as in the API: shared ← `api/` ← user ← search ← chat, syllabus ← `views/`, `layouts/`, `App.vue`, `router/`; `learn` stands alone. Known exceptions still to fix: `features/user/stores/user.ts` (`clearUserData` resets every feature), `stores/metrics.ts` (reads the chat and search stores) and `utils/markdown.ts` (uses the chat's `citations.ts`). A feature never imports a feature of the same level or above (chat never imports syllabus). Import files directly, no `index.ts` that re-exports a folder (it defeats Vite's tree shaking).
 - **Store pattern:** async actions live in the store. Track state with `isLoading`, error flags such as `hasXError` / `shouldRetryAction` and an `errorCode` from `error.response.data.detail.code`. Stores expose `$reset()` when they persist state.
 - **Analytics:** track product events with `track('Event Name', props)` from `@/utils/analytics`, never by importing `mixpanel-browser` directly. Declare each event and its props in `AnalyticsEvents` (`src/types/index.ts`). Send only counts, lengths, enums and ids, never free text, file content, names or emails. When you add an event, update the Mixpanel section of `public/terms_*.md` if the kind of data changes. The heatmap clicks send the `aria-label` and `title` of the clicked element and its parents: give the class `mp-sensitive` to any element whose label or title holds the user's own text (their name, a file name, a course title or excerpt).
 - **Persistence:** use `saveToStorage` / `getFromStorage` / `clearFromStorage` (localStorage) or `saveToSessionStorage` / `getFromSessionStorage` / `clearFromSessionStorage` (sessionStorage, gone when the tab closes) from `utils/storage.ts`, which handle JSON for you. Stores that survive a reload initialize from storage (`ref(getFromStorage('chatSubject') || undefined)`). Keep as little as possible: no chat text in storage, search text only in sessionStorage, and what belongs to a user is cleared on logout or user change (`clearUserData`). A new key must also be listed in the browser-storage part of `public/terms_*.md`.
@@ -105,7 +110,7 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
 - **Comments:** comments are short, lowercase and explain _why_. A `// ponytail:` comment marks a deliberate shortcut or trade-off (for example "kept for a future rewrite" or "native checkbox for the visual only"). Read it before "fixing" that code, and use the same tag when you knowingly take a shortcut.
 - **Components:** use PascalCase file names. Many shared ones end in `Component.vue` (`ButtonComponent`, `ModalComponent`). Icons are SVG components in `components/icons/`.
 - **Reuse existing components:**
-  - Before you write any UI, check `src/components/` (including the `icons/`, `dropdowns/`, `modals/` and `nav/` subfolders) for an existing component. Use it rather than creating a new one or writing raw HTML for it in a view.
+  - Before you write any UI, check `src/components/` (including `icons/`), `src/layouts/` and the `components/` of the features for an existing component. Use it rather than creating a new one or writing raw HTML for it in a view.
   - Common ones to reach for:
     - Buttons: `ButtonComponent`, `DeleteButton`, `CloseButton` (the × of modals and panels)
     - Modals: `ModalWrapper`, `ModalComponent`

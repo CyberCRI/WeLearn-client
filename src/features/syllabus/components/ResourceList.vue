@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import BookmarkComponent from '@/components/BookmarkComponent.vue';
-import { useBookmarksStore } from '@/stores/bookmarks';
+import BookmarkComponent from '@/features/user/components/BookmarkComponent.vue';
+import { useBookmarksStore } from '@/features/user/stores/bookmarks';
 import { sourceLink, sourceName } from '@/features/syllabus/utils/connections';
 import type { EvidencedResource } from '@/types';
 

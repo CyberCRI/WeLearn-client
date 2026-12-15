@@ -22,7 +22,7 @@ import {
   emptyTeachingContext,
   readTeachingContext
 } from '@/features/syllabus/utils/teachingContext';
-import { useGuestQuotaStore } from '@/stores/guestQuota';
+import { useGuestQuotaStore } from '@/features/user/stores/guestQuota';
 import { useConnectionsStore } from '@/features/syllabus/stores/connections';
 import type {
   CourseField,

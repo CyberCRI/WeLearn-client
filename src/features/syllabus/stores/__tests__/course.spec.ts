@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import axios from 'axios';
 import { useCourseStore } from '../course';
 import { MAX_COURSE_FILE_SIZE } from '@/features/syllabus/utils/courseFiles';
-import { useGuestQuotaStore } from '../../../../stores/guestQuota';
+import { useGuestQuotaStore } from '../../../user/stores/guestQuota';
 import { useTutorStore } from '../tutor';
 import { useConnectionsStore } from '../connections';
 import { basePostAxios } from '@/api/requests';
@@ -20,7 +20,7 @@ vi.mock('@/api/user', async (importOriginal) => ({
 }));
 
 const auth = vi.hoisted(() => ({ isGuest: false, askToSignUp: vi.fn() }));
-vi.mock('@/stores/auth', () => ({ useAuthStore: () => auth }));
+vi.mock('@/features/user/stores/auth', () => ({ useAuthStore: () => auth }));
 vi.mock('@/utils/analytics', () => ({ track: vi.fn() }));
 
 type PostResult = Awaited<ReturnType<typeof basePostAxios>>;

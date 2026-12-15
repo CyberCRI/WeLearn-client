@@ -12,7 +12,7 @@ import { convertMarkdownToDocx, downloadDocx } from '@/features/syllabus/utils/m
 import { postSyllabusDownloaded } from '@/api/metric';
 import { track } from '@/utils/analytics';
 import { clearFromStorage, getFromStorage, isOlderThan, saveToStorage } from '@/utils/storage';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/user/stores/auth';
 import type { ApprovedChange } from '@/types';
 
 // a syllabus word document as plain data, the same for every path: markdown (the syllabus made

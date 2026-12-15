@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import axios from 'axios';
 import { useTutorStore } from '../tutor';
 import { useSyllabusEvalStore } from '../syllabusEval';
-import { useGuestQuotaStore } from '../../../../stores/guestQuota';
+import { useGuestQuotaStore } from '../../../user/stores/guestQuota';
 import { useConnectionsStore } from '../connections';
 import { basePostAxios } from '@/api/requests';
 import { getGuestQuota } from '@/api/user';
@@ -43,7 +43,7 @@ vi.mock('@/features/syllabus/utils/md-to-docx', () => ({
 vi.mock('@/utils/analytics', () => ({ track: vi.fn() }));
 
 const auth = vi.hoisted(() => ({ isGuest: false, askToSignUp: vi.fn() }));
-vi.mock('@/stores/auth', () => ({ useAuthStore: () => auth }));
+vi.mock('@/features/user/stores/auth', () => ({ useAuthStore: () => auth }));
 
 type PostResult = Awaited<ReturnType<typeof basePostAxios>>;
 const mockPost = (value: unknown) =>

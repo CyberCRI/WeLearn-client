@@ -4,7 +4,10 @@ import { createPinia, setActivePinia } from 'pinia';
 import { nextTick } from 'vue';
 import TermsPage from '../TermsPage.vue';
 import i18n from '@/localisation/i18n';
-import { PRIVACY_POLICY_UPDATED_AT, PRIVACY_POLICY_VERSION } from '@/utils/privacyPolicy';
+import {
+  PRIVACY_POLICY_UPDATED_AT,
+  PRIVACY_POLICY_VERSION
+} from '@/features/user/utils/privacyPolicy';
 import { formatDay } from '@/utils/time';
 
 // the params are part of the output, so the date and version can be checked
