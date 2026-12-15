@@ -21,9 +21,7 @@ export default mergeConfig(
         include: ['src/**/*.{ts,vue}'],
         exclude: [
           'src/**/__tests__/**',
-          'src/types/**',
-          // static content, never edited
-          'src/stores/microlearning/data.ts'
+          'src/types/**'
         ],
         reporter: ['text-summary', 'html'],
         // floor a little under the current coverage, raise it as tests are added

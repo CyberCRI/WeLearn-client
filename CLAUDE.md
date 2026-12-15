@@ -59,7 +59,7 @@ src/
   stores/            # one Pinia store per feature: chat, chatHistory, search, tutor (from-scratch syllabus), course, connections, courseDraft,
                      # syllabusEval (syllabus v2), bookmarks, sources, filters, user, auth, accountAccess, guestQuota, consent, metrics,
                      # featureFlip
-  composables/       # useAuth, useChatHistory (the chat history panel), useDisciplineModule (screen state machine), useEvalForms, useGoTo, useOpenAll, useSyllabusExport
+  composables/       # useAuth, useChatHistory (the chat history panel), useDisciplineModule (screen state machine), useEvalForms, useOpenAll, useSyllabusExport
   utils/             # api.ts (axios instance), fetch.ts (API helpers), storage.ts, md-to-docx/, ...
   localisation/      # en.ts / fr.ts (+ authentication/, learn/ sub-namespaces); learn/content/ holds the learn module text, outside vue-i18n
   types/             # shared types; learn/ has the learn modules' (discipline.ts, modules.ts)
@@ -107,11 +107,10 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
     - Modals: `ModalWrapper`, `ModalComponent`
     - Pills and tags: `PillComponent`, `GenericPillComponent`
     - Form inputs: `CheckboxCompnent`, `TextInputComponent`, `TextAreaComponent`
-    - Dropdowns: `BaseDropdown`, `DropDownMenu`
     - Cards: `CardComponent`, `CardSimpleComponent`
     - Feedback: `TooltipComponent`, `ToasterComponent`
-    - Loading and errors: `LoadingComponent`, `LoadingOverlay`, `ErrorComponent`
-    - Layout: `ColumnTemplate`, `FullpageTemplate`
+    - Loading and errors: `LoadingComponent`, `ErrorComponent`
+    - Layout: `ColumnTemplate`
     - Progress: `learn/ProgressBar`
     - Icons: anything in `icons/`
   - If an existing component is close but not quite right, extend it with a prop or slot without breaking current usages. Don't fork it. If you really must fork, add a `// ponytail:` comment explaining why.
