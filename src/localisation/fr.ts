@@ -444,7 +444,8 @@ export const fr = {
       energy: 'Énergie',
       carbon: 'Carbone',
       water: 'Eau',
-      rangeHint: 'Intervalle estimé\u00a0; pas un intervalle de confiance statistique.'
+      rangeHint: 'Intervalle estimé\u00a0; pas un intervalle de confiance statistique.',
+      retry: 'Réessayer'
     },
     access: 'Accès',
     accessUntil: "Jusqu'au {date} ({n} jour restant) | Jusqu'au {date} ({n} jours restants)",

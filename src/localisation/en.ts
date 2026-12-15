@@ -434,7 +434,8 @@ export const en = {
       energy: 'Energy',
       carbon: 'Carbon',
       water: 'Water',
-      rangeHint: 'Estimated range; not a statistical confidence interval.'
+      rangeHint: 'Estimated range; not a statistical confidence interval.',
+      retry: 'Try again'
     },
     access: 'Access',
     accessUntil: 'Until {date} ({n} day left) | Until {date} ({n} days left)',

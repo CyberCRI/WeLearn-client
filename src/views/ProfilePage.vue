@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import ButtonComponent from '@/components/ButtonComponent.vue';
@@ -10,10 +10,17 @@ import { useAuth } from '@/composables/useAuth';
 import { useAccountAccessStore } from '@/stores/accountAccess';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 import { isValidEmail } from '@/utils/validation';
+import EnvironmentalImpactCard from '@/components/environmentalImpact/EnvironmentalImpactCard.vue';
+import { useEnvironmentalImpactStore } from '@/stores/environmentalImpact';
 
 const { isAuthenticated, user, userName, login, logout } = useAuth();
 const router = useRouter();
 const isAnalyticsEnabled = useFeatureFlipStore().isFeatureEnabled('analytics');
+const isEnvironmentalImpactEnabled = useFeatureFlipStore().isFeatureEnabled('environmentalImpact');
+const environmentalImpact = useEnvironmentalImpactStore();
+onMounted(() => {
+  if (isAuthenticated.value && isEnvironmentalImpactEnabled) void environmentalImpact.refresh();
+});
 
 // the email row shows the keycloak username when it is an email address (a university login can
 // send an identifier like "jdoe" instead), and the email claim otherwise
@@ -75,6 +82,8 @@ const { isLimited, accessUntilLabel, daysLeft } = storeToRefs(useAccountAccessSt
         </span>
       </ButtonComponent>
     </div>
+
+    <EnvironmentalImpactCard v-if="isAuthenticated && isEnvironmentalImpactEnabled" />
 
     <div v-else class="profile-card p-5">
       <p class="mb-4">{{ $t('profile.notAuthenticated') }}</p>
