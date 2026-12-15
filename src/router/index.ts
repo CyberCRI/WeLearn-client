@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router';
 import SearchSDG from '@/views/SearchSDG.vue';
 import QandA from '@/views/QandA.vue';
-import Bookmarks from '@/views/BookmarkdSources.vue';
+import Bookmarks from '@/views/BookmarkedSources.vue';
 import Tutor from '@/views/TutorPage.vue';
 import NotFound from '@/views/NotFound.vue';
 import DisciplineModule from '@/views/DisciplineModule.vue';

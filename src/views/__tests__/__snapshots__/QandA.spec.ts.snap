@@ -621,14 +621,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="1"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   1 - sdgs.1
                 </p>
@@ -636,14 +636,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="1"
                 type="checkbox"
                 value="1"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -653,14 +653,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="2"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   2 - sdgs.2
                 </p>
@@ -668,14 +668,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="2"
                 type="checkbox"
                 value="2"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -685,14 +685,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="3"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   3 - sdgs.3
                 </p>
@@ -700,14 +700,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="3"
                 type="checkbox"
                 value="3"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -717,14 +717,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="4"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   4 - sdgs.4
                 </p>
@@ -732,14 +732,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="4"
                 type="checkbox"
                 value="4"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -749,14 +749,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="5"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   5 - sdgs.5
                 </p>
@@ -764,14 +764,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="5"
                 type="checkbox"
                 value="5"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -781,14 +781,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="6"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   6 - sdgs.6
                 </p>
@@ -796,14 +796,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="6"
                 type="checkbox"
                 value="6"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -813,14 +813,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="7"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   7 - sdgs.7
                 </p>
@@ -828,14 +828,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="7"
                 type="checkbox"
                 value="7"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -845,14 +845,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="8"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   8 - sdgs.8
                 </p>
@@ -860,14 +860,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="8"
                 type="checkbox"
                 value="8"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -877,14 +877,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="9"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   9 - sdgs.9
                 </p>
@@ -892,14 +892,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="9"
                 type="checkbox"
                 value="9"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -909,14 +909,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="10"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   10 - sdgs.10
                 </p>
@@ -924,14 +924,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="10"
                 type="checkbox"
                 value="10"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -941,14 +941,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="11"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   11 - sdgs.11
                 </p>
@@ -956,14 +956,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="11"
                 type="checkbox"
                 value="11"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -973,14 +973,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="12"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   12 - sdgs.12
                 </p>
@@ -988,14 +988,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="12"
                 type="checkbox"
                 value="12"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -1005,14 +1005,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="13"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   13 - sdgs.13
                 </p>
@@ -1020,14 +1020,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="13"
                 type="checkbox"
                 value="13"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -1037,14 +1037,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="14"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   14 - sdgs.14
                 </p>
@@ -1052,14 +1052,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="14"
                 type="checkbox"
                 value="14"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -1069,14 +1069,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="15"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   15 - sdgs.15
                 </p>
@@ -1084,14 +1084,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="15"
                 type="checkbox"
                 value="15"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -1101,14 +1101,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="16"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   16 - sdgs.16
                 </p>
@@ -1116,14 +1116,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="16"
                 type="checkbox"
                 value="16"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -1133,14 +1133,14 @@ exports[`QandA > renders properly 1`] = `
             <label
               aria-label="17"
               class="container"
-              data-v-7932c334=""
+              data-v-d50e76cd=""
             >
               <div
                 class="checkbox-label"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <p
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   17 - sdgs.17
                 </p>
@@ -1148,14 +1148,14 @@ exports[`QandA > renders properly 1`] = `
                 
               </div>
               <input
-                data-v-7932c334=""
+                data-v-d50e76cd=""
                 id="17"
                 type="checkbox"
                 value="17"
               />
               <span
                 class="checkmark"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               />
             </label>
           </div>
@@ -1204,14 +1204,14 @@ exports[`QandA > renders properly 1`] = `
               <label
                 aria-label="en"
                 class="container"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <div
                   class="checkbox-label"
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   <p
-                    data-v-7932c334=""
+                    data-v-d50e76cd=""
                   >
                     lang.en
                   </p>
@@ -1219,14 +1219,14 @@ exports[`QandA > renders properly 1`] = `
                   
                 </div>
                 <input
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                   id="en"
                   type="checkbox"
                   value="en"
                 />
                 <span
                   class="checkmark"
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 />
               </label>
             </div>
@@ -1236,14 +1236,14 @@ exports[`QandA > renders properly 1`] = `
               <label
                 aria-label="fr"
                 class="container"
-                data-v-7932c334=""
+                data-v-d50e76cd=""
               >
                 <div
                   class="checkbox-label"
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 >
                   <p
-                    data-v-7932c334=""
+                    data-v-d50e76cd=""
                   >
                     lang.fr
                   </p>
@@ -1251,14 +1251,14 @@ exports[`QandA > renders properly 1`] = `
                   
                 </div>
                 <input
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                   id="fr"
                   type="checkbox"
                   value="fr"
                 />
                 <span
                   class="checkmark"
-                  data-v-7932c334=""
+                  data-v-d50e76cd=""
                 />
               </label>
             </div>

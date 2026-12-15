@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`CheckboxCompnentVue > renders properly 1`] = `
+exports[`ChatQueuesPills > renders properly 1`] = `
 <div
   class="queues scroll"
   data-v-6fb956e8=""

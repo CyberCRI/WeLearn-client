@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
-import CheckboxCompnentVue from '../CheckboxCompnent.vue';
+import CheckboxComponent from '../CheckboxComponent.vue';
 
-describe('CheckboxCompnentVue', () => {
+describe('CheckboxComponent', () => {
   it('renders properly', () => {
-    const wrapper = mount(CheckboxCompnentVue, {
+    const wrapper = mount(CheckboxComponent, {
       propsData: {
         label: 'i am a label',
         value: 'i am a value',
@@ -27,7 +27,7 @@ describe('CheckboxCompnentVue', () => {
   };
 
   it('emits the new model value and selectAll when ticked', async () => {
-    const wrapper = mount(CheckboxCompnentVue, {
+    const wrapper = mount(CheckboxComponent, {
       props: { ...baseProps, modelValue: ['a'] }
     });
 
@@ -38,7 +38,7 @@ describe('CheckboxCompnentVue', () => {
   });
 
   it('emits the model value without its value when unticked', async () => {
-    const wrapper = mount(CheckboxCompnentVue, {
+    const wrapper = mount(CheckboxComponent, {
       props: { ...baseProps, modelValue: ['a', 'b'], checked: true }
     });
 

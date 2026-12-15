@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import ChatComponent from '@/features/chat/components/ChatComponent.vue';
 import ChatInput from '@/features/chat/components/ChatInput.vue';
 import ChatEmptyContent from '@/features/chat/components/ChatEmptyContent.vue';
-import ChatBuble from '@/features/chat/components/ChatBuble.vue';
+import ChatBubble from '@/features/chat/components/ChatBubble.vue';
 import { useChatStore, CHAT_STATUS } from '@/features/chat/stores/chat';
 import { useChatHistoryStore } from '@/features/chat/stores/chatHistory';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
@@ -14,7 +14,7 @@ import { turnFeatureOff } from '@/__tests__/turnFeatureOff';
 vi.mock('@/utils/analytics', () => ({ track: vi.fn() }));
 
 const mountChat = () =>
-  mount(ChatComponent, { global: { stubs: { ChatInput: true, ChatBuble: true } } });
+  mount(ChatComponent, { global: { stubs: { ChatInput: true, ChatBubble: true } } });
 
 describe('ChatComponent', () => {
   beforeEach(() => {
@@ -58,7 +58,7 @@ describe('ChatComponent', () => {
       { role: 'assistant', content: 'An answer', citations_removed: 2 }
     ];
     store.chatStatus = CHAT_STATUS.DONE;
-    const bubbles = mountChat().findAllComponents(ChatBuble);
+    const bubbles = mountChat().findAllComponents(ChatBubble);
 
     expect(bubbles.map((bubble) => bubble.props('citationsRemoved'))).toEqual([undefined, 2]);
   });
@@ -94,7 +94,7 @@ describe('ChatComponent', () => {
     });
 
     const lastBubble = (wrapper: ReturnType<typeof mountChat>) =>
-      wrapper.findAllComponents(ChatBuble).at(-1)!;
+      wrapper.findAllComponents(ChatBubble).at(-1)!;
 
     it('previews the source while the pointer is on the chip', async () => {
       const wrapper = mountChat();
@@ -130,7 +130,7 @@ describe('ChatComponent', () => {
 
     it("keeps the card of an earlier answer's source open, until it is closed", async () => {
       const wrapper = mountChat();
-      const firstAnswer = wrapper.findAllComponents(ChatBuble)[1];
+      const firstAnswer = wrapper.findAllComponents(ChatBubble)[1];
       firstAnswer.vm.$emit('citeOpen', OLD, CHIP);
       await wrapper.vm.$nextTick();
       expect(store.focusedSource).toBeNull();

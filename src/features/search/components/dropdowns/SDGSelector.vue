@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import CheckboxCompnentVue from '@/components/CheckboxCompnent.vue';
+import ChatQueuesPills from '@/components/CheckboxComponent.vue';
 import { useFiltersStore } from '@/features/search/stores/filters';
 
 const store = useFiltersStore();
 </script>
 <template>
   <div :key="sdg" class="my-2" v-for="sdg in store.sdgList">
-    <CheckboxCompnentVue
+    <ChatQueuesPills
       :name="sdg.toString()"
       :id="sdg.toString()"
       v-model="store.sdgFilters"

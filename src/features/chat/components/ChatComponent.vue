@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import ChatArea from '@/features/chat/components/ChatArea.vue';
-import ChatBuble from '@/features/chat/components/ChatBuble.vue';
+import ChatBubble from '@/features/chat/components/ChatBubble.vue';
 import ChatInput from '@/features/chat/components/ChatInput.vue';
 import AiNotice from '@/components/AiNotice.vue';
 import ChatError from '@/features/chat/components/ChatError.vue';
@@ -149,7 +149,7 @@ const clearChat = () => {
           :action="(content: string) => store.onSendMessage(content)"
         />
         <div class="bubbles-wrapper">
-          <ChatBuble
+          <ChatBubble
             :key="`${index}-${role}`"
             v-for="({ content, role, citations_removed }, index) in store.chatMessagesList"
             :message="content"
