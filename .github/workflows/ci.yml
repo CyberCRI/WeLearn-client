@@ -5,17 +5,16 @@ run-name: ${{ github.actor }} is testing WeLearn 🚀
 # up in the PR, not after the merge. The image is pushed and deployed (<ref>_deploy tag)
 # only for the refs below; on any other ref the build job reads "Build image only (no push)",
 # the tag job is skipped and the run summary says why:
-#   - main and tags (releases);
+#   - main;
 #   - a branch whose open PR carries the `preview` label. Adding the label triggers this
 #     workflow through workflow_dispatch (see preview.yml), and later pushes redeploy;
 #   - a manual run (workflow_dispatch) on any branch.
+# Tags start no run: a release (release-please.yml) is the main build of the commit that merges
+# the release PR, and deploy-prod.yml sends that same image to prod, without building it again.
 on:
   push:
     branches:
       - '**'
-    tags:
-      - '**'
-      - '!**_deploy'
   workflow_dispatch:
 
 # a new push cancels the run of the previous push. the run started by the `preview` label
@@ -26,28 +25,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # decides whether this ref pushes its image and gets a deploy tag
+  # decides whether this ref pushes its image and gets a deploy tag, and which version the
+  # image reports
   deploy-target:
     name: Decide push and deploy
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: read
     outputs:
       deploy: ${{ steps.check.outputs.deploy }}
       extra-tags: ${{ steps.docker-tag.outputs.extra-tags }}
+      app-version: ${{ steps.version.outputs.app-version }}
     steps:
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
-          REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
         run: |
           deploy=true
           if [ "$EVENT" = "workflow_dispatch" ]; then
             reason="manual run"
-          elif [ "$REF_TYPE" = "tag" ]; then
-            reason="release tag"
           elif [ "$REF_NAME" = "main" ]; then
             reason="main branch"
           else
@@ -86,6 +85,27 @@ jobs:
           fi
           echo "extra-tags=$tag" >> "$GITHUB_OUTPUT"
 
+      # the version written in /version.json. the commit that merges a release PR changes
+      # .release-please-manifest.json: its main build reports that version (v0.11.0), and that
+      # image is the one deploy-prod.yml sends to prod. any other build reports the commit SHA.
+      # HEAD~1 must already have the manifest, so the commit that adds it doesn't count
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: version
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          manifest=.release-please-manifest.json
+          version="$SHA"
+          if [ "$REF_NAME" = "main" ] && git cat-file -e "HEAD~1:$manifest" 2>/dev/null \
+            && ! git diff --quiet HEAD~1 HEAD -- "$manifest"; then
+            version="v$(jq -r '."."' "$manifest")"
+            echo "Release commit: the image reports $version" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "app-version=$version" | tee -a "$GITHUB_OUTPUT"
+
   # every push builds the image once the checks passed; only deploy targets push it.
   # the name says which: the inner job of the shared workflow is always called build-push
   build-docker:
@@ -115,7 +135,7 @@ jobs:
         VITE_KEYCLOAK_URL=$DOCKER_INJECT_VITE_KEYCLOAK_URL
         VITE_KEYCLOAK_REALM=$DOCKER_INJECT_VITE_KEYCLOAK_REALM
         VITE_KEYCLOAK_CLIENT_ID=$DOCKER_INJECT_VITE_KEYCLOAK_CLIENT_ID
-        APP_VERSION=${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+        APP_VERSION=${{ needs.deploy-target.outputs.app-version }}
         APP_COMMIT=${{ github.sha }}
     secrets:
       registry-username: ${{ secrets.DOCKER_PROD_USERNAME }}
