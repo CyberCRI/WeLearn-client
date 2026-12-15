@@ -427,6 +427,25 @@ export const fr = {
     cookies: 'Confidentialité',
     notAvailable: 'Non disponible',
     notAuthenticated: "Vous n'êtes pas connecté·e.",
+    environmentalImpact: {
+      title: 'Impact estimé de l’IA',
+      description:
+        'Impact estimé des appels de modèle enregistrés et éligibles depuis le début du suivi.',
+      coverageSince: 'Début du suivi',
+      processedThrough: 'Traité jusqu’au',
+      lastSync: 'Dernière mise à jour réussie',
+      unavailable: 'Les données d’impact ne sont actuellement pas disponibles.',
+      noRecordedUsage: 'Aucun appel IA éligible enregistré.',
+      recordedUsage:
+        '{n} appel de modèle éligible enregistré | {n} appels de modèle éligibles enregistrés',
+      fresh: 'À jour',
+      stale: 'Les totaux peuvent être obsolètes',
+      partial: 'Certains appels enregistrés manquent d’estimation',
+      energy: 'Énergie',
+      carbon: 'Carbone',
+      water: 'Eau',
+      rangeHint: 'Intervalle estimé\u00a0; pas un intervalle de confiance statistique.'
+    },
     access: 'Accès',
     accessUntil: "Jusqu'au {date} ({n} jour restant) | Jusqu'au {date} ({n} jours restants)",
     accessTemporary: 'Temporaire (6 mois)',
