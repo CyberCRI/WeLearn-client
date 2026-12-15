@@ -1,6 +1,6 @@
 // text of the learn module "Sustainability in your discipline" in English, per discipline.
 // flip.statement, flip.closing and activities.feedback are not shown by the current screens
-import type { DISCIPLINES } from '@/learn/modules/discipline';
+import type { DISCIPLINES } from '@/features/learn/modules/discipline';
 import type { DisciplinesText } from '@/types/learn/discipline';
 
 export const discipline: DisciplinesText<typeof DISCIPLINES> = {

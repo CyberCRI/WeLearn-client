@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import WelcomeScreen from '../WelcomeScreen.vue';
 import TrailHeader from '../TrailHeader.vue';
 import TrailScreen from '../TrailScreen.vue';
-import { DATA } from '@/learn/modules/discipline';
+import { DATA } from '@/features/learn/modules/discipline';
 
 const disciplines = [
   { id: 'math', name: 'Maths' },

@@ -7,7 +7,7 @@ import CursusInfo from '@/features/syllabus/components/CursusInfo.vue';
 import ToasterComponent from '@/components/ToasterComponent.vue';
 import { useTutorStore } from '@/features/syllabus/stores/tutor';
 import { scrollToAnchor } from '@/utils/navigation';
-import AutoEvaluationEnd from '@/components/learn/discipline/AutoEvaluationEnd.vue';
+import AutoEvaluationEnd from '@/components/evaluation/AutoEvaluationEnd.vue';
 import EditableSyllabus from '@/features/syllabus/components/ThirdStep.vue';
 import { useSyllabusEvalStore } from '@/features/syllabus/stores/syllabusEval';
 import AiNotice from '@/components/AiNotice.vue';

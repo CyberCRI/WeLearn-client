@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { ExampleStep } from '@/types/learn/modules';
-import SdgTile from '@/components/SdgTile.vue';
+import SdgTile from '@/features/learn/components/SdgTile.vue';
 
 defineProps<{ step: ExampleStep }>();
 const emit = defineEmits<{ done: [] }>();

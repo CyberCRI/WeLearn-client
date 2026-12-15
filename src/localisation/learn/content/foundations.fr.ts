@@ -1,5 +1,5 @@
 // text of the learn module "Sustainability foundations" in French, keyed by the ids of its structure
-import type { FOUNDATIONS } from '@/learn/modules/foundations';
+import type { FOUNDATIONS } from '@/features/learn/modules/foundations';
 import type { ModuleText } from '@/types/learn/modules';
 
 export const foundations: ModuleText<typeof FOUNDATIONS> = {

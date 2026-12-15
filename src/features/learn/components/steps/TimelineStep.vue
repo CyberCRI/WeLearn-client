@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TimelineStep } from '@/types/learn/modules';
 import SourceChip from './SourceChip.vue';
-import { useOpenAll } from '@/composables/useOpenAll';
+import { useOpenAll } from '@/features/learn/composables/useOpenAll';
 
 const props = defineProps<{ step: TimelineStep }>();
 const emit = defineEmits<{ done: [] }>();

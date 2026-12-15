@@ -9,7 +9,7 @@ import SustainabilityAdditions from '@/features/syllabus/components/Sustainabili
 import TutorStepsBar from '@/features/syllabus/components/TutorStepsBar.vue';
 import UpdatedSyllabus from '@/features/syllabus/components/updated/UpdatedSyllabus.vue';
 import { useCourseStore } from '@/features/syllabus/stores/course';
-import AutoEvaluationEnd from '@/components/learn/discipline/AutoEvaluationEnd.vue';
+import AutoEvaluationEnd from '@/components/evaluation/AutoEvaluationEnd.vue';
 import { useSyllabusEvalStore } from '@/features/syllabus/stores/syllabusEval';
 import { scrollToAnchor } from '@/utils/navigation';
 import type { CourseReadResponse } from '@/types';

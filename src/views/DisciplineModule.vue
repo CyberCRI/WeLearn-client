@@ -78,16 +78,16 @@
 </template>
 
 <script setup lang="ts">
-import { useDisciplineModule } from '@/composables/useDisciplineModule';
+import { useDisciplineModule } from '@/features/learn/composables/useDisciplineModule';
 import { ScreensEnum } from '@/types/learn/discipline';
 import BackLink from '@/components/BackLink.vue';
 
-import WelcomeScreen from '@/components/learn/discipline/WelcomeScreen.vue';
-import BriefingScreen from '@/components/learn/discipline/BriefingScreen.vue';
-import TrailScreen from '@/components/learn/discipline/TrailScreen.vue';
-import CompleteScreen from '@/components/learn/discipline/CompleteScreen.vue';
-import AutoEvaluationStart from '@/components/learn/discipline/AutoEvaluationStart.vue';
-import AutoEvaluationEnd from '@/components/learn/discipline/AutoEvaluationEnd.vue';
+import WelcomeScreen from '@/features/learn/components/discipline/WelcomeScreen.vue';
+import BriefingScreen from '@/features/learn/components/discipline/BriefingScreen.vue';
+import TrailScreen from '@/features/learn/components/discipline/TrailScreen.vue';
+import CompleteScreen from '@/features/learn/components/discipline/CompleteScreen.vue';
+import AutoEvaluationStart from '@/components/evaluation/AutoEvaluationStart.vue';
+import AutoEvaluationEnd from '@/components/evaluation/AutoEvaluationEnd.vue';
 
 const ml = useDisciplineModule();
 </script>

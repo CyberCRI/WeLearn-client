@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import type { ConceptsStep } from '@/types/learn/modules';
 import SourceChip from './SourceChip.vue';
-import { useOpenAll } from '@/composables/useOpenAll';
+import { useOpenAll } from '@/features/learn/composables/useOpenAll';
 
 const props = defineProps<{ step: ConceptsStep }>();
 const emit = defineEmits<{ done: [] }>();

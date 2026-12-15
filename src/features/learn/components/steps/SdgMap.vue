@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { SdgsStep } from '@/types/learn/modules';
-import SdgTile from '@/components/SdgTile.vue';
+import SdgTile from '@/features/learn/components/SdgTile.vue';
 import SourceChip from './SourceChip.vue';
 
 // the 17 goals; "group" re-orders them into the 5 Ps (tiles glide via TransitionGroup), "focus" highlights links.

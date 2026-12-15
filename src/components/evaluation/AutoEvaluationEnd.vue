@@ -37,8 +37,8 @@
 </template>
 
 <script setup lang="ts">
-import QuestionComponent from '@/components/learn/discipline/QuestionComponent.vue';
-import TrailNavigation from '@/components/learn/TrailNavigation.vue';
+import QuestionComponent from '@/components/evaluation/QuestionComponent.vue';
+import TrailNavigation from '@/components/TrailNavigation.vue';
 import type { EvalAnswers } from '@/types/learn/discipline';
 
 withDefaults(

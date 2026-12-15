@@ -2,28 +2,28 @@
 import { computed, ref, watch, type Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import i18n from '@/localisation/i18n';
-import ProgressBar from '@/components/learn/ProgressBar.vue';
-import TrailNavigation from '@/components/learn/TrailNavigation.vue';
+import ProgressBar from '@/components/ProgressBar.vue';
+import TrailNavigation from '@/components/TrailNavigation.vue';
 import ButtonComponent from '@/components/ButtonComponent.vue';
 import BackLink from '@/components/BackLink.vue';
-import ConfidenceCheck from '@/components/learn/ConfidenceCheck.vue';
-import ConceptExplorer from '@/components/learn/steps/ConceptExplorer.vue';
-import DimensionsDiagram from '@/components/learn/steps/DimensionsDiagram.vue';
-import SortActivity from '@/components/learn/steps/SortActivity.vue';
-import TimelineStep from '@/components/learn/steps/TimelineStep.vue';
-import SdgMap from '@/components/learn/steps/SdgMap.vue';
-import GreenCompMap from '@/components/learn/steps/GreenCompMap.vue';
-import WorkedExample from '@/components/learn/steps/WorkedExample.vue';
+import ConfidenceCheck from '@/features/learn/components/ConfidenceCheck.vue';
+import ConceptExplorer from '@/features/learn/components/steps/ConceptExplorer.vue';
+import DimensionsDiagram from '@/features/learn/components/steps/DimensionsDiagram.vue';
+import SortActivity from '@/features/learn/components/steps/SortActivity.vue';
+import TimelineStep from '@/features/learn/components/steps/TimelineStep.vue';
+import SdgMap from '@/features/learn/components/steps/SdgMap.vue';
+import GreenCompMap from '@/features/learn/components/steps/GreenCompMap.vue';
+import WorkedExample from '@/features/learn/components/steps/WorkedExample.vue';
 import {
   getModuleCard,
   isModuleId,
   nextModule,
   useModuleContent,
   visibleModules
-} from '@/learn/modules';
+} from '@/features/learn/modules';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
-import { getProgress, saveProgress, type ModuleProgress } from '@/learn/progress';
-import { SOURCES, sourceUrl, type SourceId } from '@/learn/sources';
+import { getProgress, saveProgress, type ModuleProgress } from '@/features/learn/progress';
+import { SOURCES, sourceUrl, type SourceId } from '@/features/learn/sources';
 import type { Cite, Step } from '@/types/learn/modules';
 import { calculateProgress } from '@/utils/progress';
 import { track } from '@/utils/analytics';

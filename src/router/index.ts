@@ -8,7 +8,7 @@ import DisciplineModule from '@/views/DisciplineModule.vue';
 import { useAuthStore } from '@/features/user/stores/auth';
 import { useFeatureFlipStore, type Feature } from '@/stores/featureFlip';
 import RegisterPage from '@/views/RegisterPage.vue';
-import { isLearnModule, isModuleVisible } from '@/learn/moduleList';
+import { isLearnModule, isModuleVisible } from '@/features/learn/moduleList';
 import type { SignupPromptReason } from '@/types';
 
 declare module 'vue-router' {

@@ -3,14 +3,14 @@ import { clearFromStorage, getFromStorage, saveToStorage } from '@/utils/storage
 import { identifyUser, resetAnalytics } from '@/utils/analytics';
 import { useBookmarksStore } from '@/features/user/stores/bookmarks';
 /* eslint-disable no-restricted-imports -- ponytail: clearUserData resets every feature, so user
-   imports features above it. to fix: each feature registers its own reset with the user store */
+   imports features above it and learn. to fix: each feature registers its own reset with the user store */
 import { useChatStore } from '@/features/chat/stores/chat';
 import { useChatHistoryStore } from '@/features/chat/stores/chatHistory';
 import { useSearchStore } from '@/features/search/stores/search';
 import { PENDING_SYLLABUS_KEY } from '@/features/syllabus/utils/syllabusDownload';
 import { DRAFT_KEY } from '@/features/syllabus/utils/courseDraft';
+import { clearProgress } from '@/features/learn/progress';
 /* eslint-enable no-restricted-imports */
-import { clearProgress } from '@/learn/progress';
 import { clearSavedForms } from '@/composables/useEvalForms';
 
 export const useUserStore = defineStore('user', () => {

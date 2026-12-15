@@ -63,8 +63,8 @@
 import { computed } from 'vue';
 
 import TrailHeader from './TrailHeader.vue';
-import ProgressBar from '../ProgressBar.vue';
-import TrailNavigation from '../TrailNavigation.vue';
+import ProgressBar from '../../../../components/ProgressBar.vue';
+import TrailNavigation from '../../../../components/TrailNavigation.vue';
 
 import FlipCards from './steps/FlipCards.vue';
 import CompetenceCards from './steps/CompetenceCards.vue';

@@ -9,7 +9,7 @@ import CourseReview from '@/features/syllabus/components/review/CourseReview.vue
 import SustainabilityAdditions from '@/features/syllabus/components/SustainabilityAdditions.vue';
 import UpdatedSyllabus from '@/features/syllabus/components/updated/UpdatedSyllabus.vue';
 import StepRecap from '@/features/syllabus/components/StepRecap.vue';
-import AutoEvaluationEnd from '@/components/learn/discipline/AutoEvaluationEnd.vue';
+import AutoEvaluationEnd from '@/components/evaluation/AutoEvaluationEnd.vue';
 import { useConnectionsStore } from '@/features/syllabus/stores/connections';
 import { useCourseStore } from '@/features/syllabus/stores/course';
 import { useCourseDraftStore } from '@/features/syllabus/stores/courseDraft';

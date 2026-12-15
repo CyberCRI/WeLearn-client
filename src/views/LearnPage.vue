@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import i18n from '@/localisation/i18n';
-import LearnModuleCard from '@/components/learn/LearnModuleCard.vue';
-import { getModuleCard, isModuleId, visibleModules } from '@/learn/modules';
-import { getProgress } from '@/learn/progress';
+import LearnModuleCard from '@/features/learn/components/LearnModuleCard.vue';
+import { getModuleCard, isModuleId, visibleModules } from '@/features/learn/modules';
+import { getProgress } from '@/features/learn/progress';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 
 const { isFeatureEnabled } = useFeatureFlipStore();
