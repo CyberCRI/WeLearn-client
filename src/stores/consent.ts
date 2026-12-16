@@ -4,7 +4,7 @@ import i18n from '@/localisation/i18n';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 import { grantAnalyticsConsent, revokeAnalyticsConsent } from '@/utils/analytics';
 import { retryOnceIfRateLimited } from '@/utils/apiErrors';
-import { getConsents, postConsents } from '@/utils/fetch';
+import { getConsents, postConsents } from '@/api/user';
 import { PRIVACY_POLICY_VERSION } from '@/utils/privacyPolicy';
 import { getFromStorage, isOlderThan, saveToStorage } from '@/utils/storage';
 import { parseApiDate } from '@/utils/time';

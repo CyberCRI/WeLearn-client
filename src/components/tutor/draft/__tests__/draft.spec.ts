@@ -7,7 +7,13 @@ import { useCourseDraftStore } from '@/stores/courseDraft';
 import { exists } from '@/__tests__/coursePathFixtures';
 import type { SyllabusDraft } from '@/utils/courseDraft';
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn(), getGuestQuota: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
+vi.mock('@/api/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/user')>()),
+  getGuestQuota: vi.fn()
+}));
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ isAuthenticated: true }) }));
 
 const FOUND = {

@@ -2,9 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises } from '@vue/test-utils';
 import { POST_FORM, PRE_FORM, useSyllabusEvalStore } from '../syllabusEval';
-import { basePostAxios } from '@/utils/fetch';
+import { basePostAxios } from '@/api/requests';
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 
 const sent = () => vi.mocked(basePostAxios).mock.calls.map(([, body]) => body);
 const stored = (form: string) => JSON.parse(localStorage.getItem(`evalForm:${form}`) || 'null');

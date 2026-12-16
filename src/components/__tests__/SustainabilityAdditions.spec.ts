@@ -10,7 +10,9 @@ import type { ConnectionEvidence, Document, EvidencedResource } from '@/types';
 import i18n from '@/localisation/i18n';
 import { development } from '@/__tests__/coursePathFixtures';
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 const bookmarks = vi.hoisted(() => ({ toggleBookmark: vi.fn(), isBookmarked: () => false }));
 vi.mock('@/stores/bookmarks', () => ({ useBookmarksStore: () => bookmarks }));
 

@@ -1,4 +1,4 @@
-import { getSearch, getSDGsFromQuery } from '@/utils/fetch';
+import { getSearch, getSDGsFromQuery } from '@/api/search';
 import { defineStore } from 'pinia';
 import { computed, ref, type Ref } from 'vue';
 import type { Document, Corpus, ErrorDetails } from '@/types';

@@ -6,10 +6,11 @@ import i18n from '@/localisation/i18n';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 // only used inside logout, so the cycle (auth → user → tutor/chat → auth) is safe at load time
 import { useUserStore } from '@/stores/user';
-import { basePostAxios } from '@/utils/fetch';
+import { onSessionEnd } from '@/api/http';
+import { postLogout, postSignup, postUniversityRequest } from '@/api/user';
 import { clearFromStorage, getFromStorage, saveToStorage } from '@/utils/storage';
 import { resetAnalytics, track } from '@/utils/analytics';
-import type { ApiRequestBody, ApiResponse } from '@/types/api';
+import type { ApiRequestBody } from '@/types/api';
 import type { SignupPromptReason, UniversityRequestData, UserRegisterData } from '@/types';
 import { isSupportedLocale } from '@/localisation/locale';
 
@@ -169,7 +170,7 @@ export const useAuthStore = defineStore('auth', () => {
     // the api session must end too, or its cookie keeps the browser on the account user.
     // a 401 here can't loop: isLoggingOut is already set
     try {
-      await basePostAxios<ApiResponse<'/user/logout', 'post'>>('/user/logout');
+      await postLogout();
     } catch (error) {
       // the ui is still emptied below, but the old cookie may map the browser to the account
       // until it expires
@@ -216,7 +217,7 @@ export const useAuthStore = defineStore('auth', () => {
     };
 
     try {
-      await basePostAxios<ApiResponse<'/user/signup', 'post'>>('/user/signup', body);
+      await postSignup(body);
       hasRegistered.value = true;
     } catch (error: any) {
       // RATE_LIMITED (429), KEYCLOAK_UNAVAILABLE (503), SIGNUP_DISABLED (500)
@@ -254,10 +255,7 @@ export const useAuthStore = defineStore('auth', () => {
     };
 
     try {
-      await basePostAxios<ApiResponse<'/user/university-request', 'post'>>(
-        '/user/university-request',
-        body
-      );
+      await postUniversityRequest(body);
       hasRequestedUniversity.value = true;
     } catch (error: any) {
       // RATE_LIMITED (429), EMAIL_UNAVAILABLE (503), EMAIL_DISABLED (500)
@@ -305,3 +303,6 @@ export const useAuthStore = defineStore('auth', () => {
     resetUniversityRequest
   };
 });
+
+// a 401, or a time-limited account whose access ended, logs out from the api layer
+onSessionEnd((reason) => useAuthStore().logout(reason));

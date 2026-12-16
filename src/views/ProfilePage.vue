@@ -10,7 +10,7 @@ import { useAuth } from '@/composables/useAuth';
 import { useAccountAccessStore } from '@/stores/accountAccess';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 import { isValidEmail } from '@/utils/validation';
-import EnvironmentalImpactCard from '@/components/environmentalImpact/EnvironmentalImpactCard.vue';
+import EnvironmentalImpactCard from '@/features/user/components/EnvironmentalImpactCard.vue';
 
 const { isAuthenticated, user, userName, login, logout } = useAuth();
 const router = useRouter();

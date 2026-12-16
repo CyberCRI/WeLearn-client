@@ -9,7 +9,7 @@ import { PENDING_SYLLABUS_KEY } from '@/utils/syllabusDownload';
 import { DRAFT_KEY } from '@/utils/courseDraft';
 import { clearProgress } from '@/learn/progress';
 import { clearSavedForms } from '@/composables/useEvalForms';
-import { useEnvironmentalImpactStore } from '@/stores/environmentalImpact';
+import { useEnvironmentalImpactStore } from '@/features/user/stores/environmentalImpact';
 
 export const useUserStore = defineStore('user', () => {
   // the previous user's history must not show up for the next one;

@@ -12,7 +12,9 @@ import {
   WHOLE_TEXT
 } from '@/__tests__/coursePathFixtures';
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 vi.mock('@/utils/syllabusDownload', () => ({ exportSyllabus: vi.fn() }));
 vi.mock('@/utils/analytics', () => ({ track: vi.fn() }));
 

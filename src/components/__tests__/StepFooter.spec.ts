@@ -7,7 +7,13 @@ import { useCourseStore } from '@/stores/course';
 import { useTutorStore } from '@/stores/tutor';
 import { seedReading } from '@/__tests__/coursePathFixtures';
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn(), getGuestQuota: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
+vi.mock('@/api/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/user')>()),
+  getGuestQuota: vi.fn()
+}));
 const auth = vi.hoisted(() => ({ isAuthenticated: false, isGuest: true, askToSignUp: vi.fn() }));
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => auth }));
 

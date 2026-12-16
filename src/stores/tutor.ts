@@ -11,7 +11,13 @@ import {
   type TutorSyllabus
 } from '@/types';
 import { courseFileError } from '@/utils/courseFiles';
-import { basePostAxios } from '@/utils/fetch';
+import {
+  createSyllabus,
+  extractFilesContent,
+  saveSyllabusUserUpdate,
+  searchExtracts,
+  sendSyllabusFeedback
+} from '@/api/syllabus';
 import i18n from '@/localisation/i18n';
 import { track } from '@/utils/analytics';
 import { useGuestQuotaStore } from '@/stores/guestQuota';
@@ -131,14 +137,7 @@ export const useTutorStore = defineStore('tutor', () => {
         formData.append('files', file);
       }
     });
-    const resp = await basePostAxios(
-      `/tutor/files/content?lang=${syllabusLanguage.value}`,
-      formData,
-      {
-        headers: { 'content-type': 'multipart/form-data' },
-        signal
-      }
-    );
+    const resp = await extractFilesContent(syllabusLanguage.value, formData, { signal });
     throwIfAborted(signal);
     if (resp.status === 204) {
       throw new Error('retry getFilesContent');
@@ -160,11 +159,7 @@ export const useTutorStore = defineStore('tutor', () => {
     const startedAt = Date.now();
 
     try {
-      const resp = await basePostAxios(
-        '/tutor/search_extracts',
-        { summaries: summaries.value },
-        { signal }
-      );
+      const resp = await searchExtracts(summaries.value, { signal });
       throwIfAborted(signal);
       if (resp.status === 204) {
         shouldRetryAction.value = true;
@@ -299,8 +294,8 @@ export const useTutorStore = defineStore('tutor', () => {
     const { signal } = startRequest();
     const startedAt = Date.now();
     try {
-      const resp = await basePostAxios(
-        `/tutor/syllabus?lang=${syllabusLanguage.value}`,
+      const resp = await createSyllabus(
+        syllabusLanguage.value,
         {
           ...tutorSearch.value,
           // nothing selected = no WeLearn resources, only the uploaded files
@@ -377,8 +372,7 @@ export const useTutorStore = defineStore('tutor', () => {
     const { signal } = startRequest();
 
     try {
-      const resp = await basePostAxios(
-        '/tutor/syllabus/feedback',
+      const resp = await sendSyllabusFeedback(
         {
           feedback: feedback,
           syllabus: [syllabi.value],
@@ -433,9 +427,7 @@ export const useTutorStore = defineStore('tutor', () => {
     }
 
     try {
-      await basePostAxios('/tutor/syllabus/user_update', {
-        syllabus: syllabi.value.content
-      });
+      await saveSyllabusUserUpdate(syllabi.value.content);
     } catch (error) {
       console.error('Error during syllabus update:', error);
     }

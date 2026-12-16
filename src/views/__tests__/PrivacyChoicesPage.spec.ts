@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import PrivacyChoicesPage from '../PrivacyChoicesPage.vue';
 import { useConsentStore } from '@/stores/consent';
-import { getConsents, postConsents } from '@/utils/fetch';
+import { getConsents, postConsents } from '@/api/user';
 import { PRIVACY_POLICY_VERSION } from '@/utils/privacyPolicy';
 import type { Environment } from '@/types';
 
@@ -12,7 +12,8 @@ vi.mock('@/utils/analytics', () => ({
   revokeAnalyticsConsent: vi.fn()
 }));
 
-vi.mock('@/utils/fetch', () => ({
+vi.mock('@/api/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/user')>()),
   getConsents: vi.fn(),
   postConsents: vi.fn()
 }));

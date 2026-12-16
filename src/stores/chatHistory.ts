@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref, type Ref } from 'vue';
 import type { ChatThread } from '@/types';
-import { deleteAllChatThreads, deleteChatThread, getChatThreads } from '@/utils/fetch';
+import { deleteAllChatThreads, deleteChatThread, getChatThreads } from '@/api/chat';
 import { isThreadNotFound, retryOnceIfRateLimited } from '@/utils/apiErrors';
 import { whenSessionReady } from '@/utils/auth';
 import { parseApiDate } from '@/utils/time';

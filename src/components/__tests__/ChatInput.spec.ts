@@ -5,13 +5,19 @@ import ChatInputVue from '../ChatInput.vue';
 import { createPinia, setActivePinia } from 'pinia';
 import { useChatStore, CHAT_STATUS } from '@/stores/chat';
 import { useGuestQuotaStore } from '@/stores/guestQuota';
-import { fetchStream } from '@/utils/fetch';
+import { fetchStream } from '@/api/requests';
 import SendIcon from '../icons/SendIcon.vue';
 
-vi.mock('@/utils/fetch', () => ({
+vi.mock('@/api/requests', () => ({
   baseGetAxios: vi.fn(),
-  deleteChatThread: vi.fn(),
-  fetchStream: vi.fn(),
+  fetchStream: vi.fn()
+}));
+vi.mock('@/api/chat', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/chat')>()),
+  deleteChatThread: vi.fn()
+}));
+vi.mock('@/api/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/user')>()),
   getGuestQuota: vi.fn()
 }));
 

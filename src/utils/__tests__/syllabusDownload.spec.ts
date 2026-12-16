@@ -10,14 +10,16 @@ import {
 import { planComplete, type CompleteLabels } from '@/utils/completeSyllabus';
 import type { AppendixLabels } from '@/utils/pedagogicalAppendix';
 import { convertMarkdownToDocx, downloadDocx } from '@/utils/md-to-docx';
-import { basePostAxios } from '@/utils/fetch';
+import { basePostAxios } from '@/api/requests';
 import { track } from '@/utils/analytics';
 import { getFromStorage, saveToStorage } from '@/utils/storage';
 import type { CourseToUpdate } from '@/types';
 import { approvedChange } from '@/__tests__/coursePathFixtures';
 
 vi.mock('@/utils/md-to-docx', () => ({ convertMarkdownToDocx: vi.fn(), downloadDocx: vi.fn() }));
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 vi.mock('@/utils/analytics', () => ({ track: vi.fn() }));
 const auth = vi.hoisted(() => ({ isGuest: false, askToSignUp: vi.fn() }));
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => auth }));

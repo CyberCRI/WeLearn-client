@@ -4,7 +4,9 @@ import { createPinia, setActivePinia } from 'pinia';
 import ChangesView from '@/components/tutor/updated/ChangesView.vue';
 import { proposal, seedAccepted, seedCourse } from '@/__tests__/coursePathFixtures';
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 
 describe('ChangesView', () => {
   beforeEach(() => {

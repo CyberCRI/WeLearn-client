@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useGuestQuotaStore } from '../guestQuota';
-import { StreamResponseError } from '@/utils/fetch';
+import { StreamResponseError } from '@/api/requests';
 import i18n from '@/localisation/i18n';
 
 const auth = vi.hoisted(() => ({ isGuest: true, askToSignUp: vi.fn() }));
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => auth }));
 
 const fetchMocks = vi.hoisted(() => ({ getGuestQuota: vi.fn() }));
-vi.mock('@/utils/fetch', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/utils/fetch')>()),
+vi.mock('@/api/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/user')>()),
   getGuestQuota: fetchMocks.getGuestQuota
 }));
 

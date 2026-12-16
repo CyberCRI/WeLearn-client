@@ -149,7 +149,6 @@ export const fr = {
   filteredBySDG: 'Filtré par l’ODD\u00a0: | Filtré par les ODD\u00a0:',
   loadingChat: 'Chargement de la conversation...',
   goToSources: 'Voir les sources',
-  goToTop: 'Retour en haut',
   gotIt: 'Compris\u00a0!',
 
   helpUser: {
@@ -485,8 +484,6 @@ export const fr = {
     'Saisissez ou collez un texte ici pour trouver des ressources similaires.\nUn texte plus long donnera de meilleurs résultats.',
   search_sdgs_in_query: 'ODD dans la requête',
   selectAll: 'Tout sélectionner',
-  selectSubject: 'Choisir une discipline',
-  selectSubjectInfo: 'Sélectionnez une discipline pour adapter les résultats à votre domaine.',
   selectedSource: 'Filtré par source\u00a0: | Filtré par sources\u00a0:',
   showFilters: 'Afficher les filtres',
   showMoreAuthors: 'Afficher plus',
@@ -1100,10 +1097,6 @@ export const fr = {
       cancel: 'Annuler'
     }
   },
-  microlearning: {
-    mainTitle: 'Choisissez un sujet :',
-    chooseSdg: "Choisissez l'ODD qui vous intéresse :"
-  },
   features: {
     title: 'Fonctionnalités',
     subtitle: 'Ce que cette version allume en {environment}, et ce que ce navigateur prévisualise.',
@@ -1150,8 +1143,6 @@ export const fr = {
     }
   },
   previous: 'Précédent',
-  previous_page: 'Page précédente',
-  next_page: 'Page suivante',
   edit: 'Modifier',
   save: 'Enregistrer',
   finish: 'Terminer',

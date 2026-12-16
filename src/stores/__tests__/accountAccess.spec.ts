@@ -10,7 +10,10 @@ const auth = vi.hoisted(() => ({
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => auth }));
 
 const fetchMocks = vi.hoisted(() => ({ getAccountAccess: vi.fn() }));
-vi.mock('@/utils/fetch', () => ({ getAccountAccess: fetchMocks.getAccountAccess }));
+vi.mock('@/api/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/user')>()),
+  getAccountAccess: fetchMocks.getAccountAccess
+}));
 
 const LIMITED = { limited: true, access_until: '2027-05-20', days_left: 184 };
 

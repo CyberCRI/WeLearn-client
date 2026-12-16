@@ -4,22 +4,24 @@ import { CHAT_STATUS, useChatStore } from '../chat';
 import { useFiltersStore } from '../filters';
 import { useGuestQuotaStore } from '../guestQuota';
 import { useChatHistoryStore } from '../chatHistory';
-import {
-  baseGetAxios,
-  deleteChatThread,
-  fetchStream,
-  getChatThreadDocs,
-  getGuestQuota
-} from '@/utils/fetch';
+import { baseGetAxios, fetchStream } from '@/api/requests';
+import { deleteChatThread, getChatThreadDocs } from '@/api/chat';
+import { getGuestQuota } from '@/api/user';
 import i18n from '@/localisation/i18n';
 import { track } from '@/utils/analytics';
 import type { Document } from '@/types';
 
-vi.mock('@/utils/fetch', () => ({
+vi.mock('@/api/requests', () => ({
   baseGetAxios: vi.fn(),
+  fetchStream: vi.fn()
+}));
+vi.mock('@/api/chat', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/chat')>()),
   deleteChatThread: vi.fn(),
-  fetchStream: vi.fn(),
-  getChatThreadDocs: vi.fn(),
+  getChatThreadDocs: vi.fn()
+}));
+vi.mock('@/api/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/user')>()),
   getGuestQuota: vi.fn()
 }));
 

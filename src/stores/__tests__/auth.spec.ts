@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useAuthStore } from '../auth';
 import { useChatStore } from '../chat';
 import i18n from '@/localisation/i18n';
-import { basePostAxios } from '@/utils/fetch';
+import { basePostAxios } from '@/api/requests';
 import { resetAnalytics, track } from '@/utils/analytics';
 import type { Environment } from '@/types';
 import { turnFeatureOff } from '@/__tests__/turnFeatureOff';
@@ -36,7 +36,9 @@ vi.mock('@/utils/env', () => ({
 
 vi.mock('@/utils/keycloak', () => ({ default: keycloak }));
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 vi.mock('@/utils/analytics', () => ({ resetAnalytics: vi.fn(), track: vi.fn() }));
 
 const authenticate = () => {

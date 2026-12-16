@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useUserStore } from '../user';
 import { useChatStore } from '../chat';
 import { useBookmarksStore } from '../bookmarks';
-import { useEnvironmentalImpactStore } from '../environmentalImpact';
+import { useEnvironmentalImpactStore } from '@/features/user/stores/environmentalImpact';
 import { identifyUser, resetAnalytics } from '@/utils/analytics';
 
 vi.mock('@/utils/analytics', () => ({
