@@ -3,8 +3,11 @@ import { isInPage } from '@/utils/urlsUtils';
 import { track } from '@/utils/analytics';
 import type { SourceOrigin } from '@/types';
 import { defineStore } from 'pinia';
+/* eslint-disable no-restricted-imports -- ponytail: reads the last chat or search message id. to
+   fix: the chat and search components pass that id when a source is clicked */
 import { useChatStore } from '@/features/chat/stores/chat';
 import { useSearchStore } from '@/features/search/stores/search';
+/* eslint-enable no-restricted-imports */
 
 const PAGE_TO_ORIGIN: [string, SourceOrigin][] = [
   ['q-and-a', 'chat'],
