@@ -20,7 +20,7 @@ import {
 } from '@/api/syllabus';
 import i18n from '@/localisation/i18n';
 import { track } from '@/utils/analytics';
-import { useGuestQuotaStore } from '@/stores/guestQuota';
+import { useGuestQuotaStore } from '@/features/user/stores/guestQuota';
 import { useConnectionsStore } from '@/features/syllabus/stores/connections';
 import { useCourseStore } from '@/features/syllabus/stores/course';
 import { useSyllabusEvalStore } from '@/features/syllabus/stores/syllabusEval';

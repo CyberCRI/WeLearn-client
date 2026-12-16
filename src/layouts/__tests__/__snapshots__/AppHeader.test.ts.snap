@@ -1,0 +1,12 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AppHeader > renders properly 1`] = `
+<router-link-stub
+  ariacurrentvalue="page"
+  class="app-header-link"
+  custom="false"
+  data-v-2fa330e0=""
+  replace="false"
+  to="/"
+/>
+`;

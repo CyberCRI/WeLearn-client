@@ -1,0 +1,14 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`UserAvatar > renders properly 1`] = `
+<div
+  class="avatar"
+  data-v-09b06377=""
+>
+  <img
+    alt="chat user avatar"
+    data-v-09b06377=""
+    src="/src/assets/user.png"
+  />
+</div>
+`;

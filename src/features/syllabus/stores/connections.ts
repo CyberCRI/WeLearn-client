@@ -8,7 +8,7 @@ import {
   insertionPoints as insertionPointsOf,
   planComplete
 } from '@/features/syllabus/utils/completeSyllabus';
-import { useGuestQuotaStore } from '@/stores/guestQuota';
+import { useGuestQuotaStore } from '@/features/user/stores/guestQuota';
 import { type CourseLanguage, useCourseStore } from '@/features/syllabus/stores/course';
 import type {
   AdaptationProposal,

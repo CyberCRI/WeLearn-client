@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useSourcesStore } from '@/stores/sources';
+import { useSourcesStore } from '@/features/search/stores/sources';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 import i18n from '@/localisation/i18n';
 import { idToLabel } from '@/utils/strings';

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeMount, ref, watch } from 'vue';
-import ColumnTemplate from '@/components/ColumnTemplate.vue';
-import { useChatStore, CHAT_STATUS } from '@/stores/chat';
-import ChatComponent from '@/components/ChatComponent.vue';
-import SourcesListComponentVue from '@/components/SourcesListComponent.vue';
-import ReformulatedQuery from '@/components/ReformulatedQuery.vue';
-import FiltersComponent from '@/components/FiltersComponent.vue';
-import { useChatHistoryStore } from '@/stores/chatHistory';
+import ColumnTemplate from '@/layouts/ColumnTemplate.vue';
+import { useChatStore, CHAT_STATUS } from '@/features/chat/stores/chat';
+import ChatComponent from '@/features/chat/components/ChatComponent.vue';
+import SourcesListComponentVue from '@/features/search/components/SourcesListComponent.vue';
+import ReformulatedQuery from '@/features/chat/components/ReformulatedQuery.vue';
+import FiltersComponent from '@/features/search/components/FiltersComponent.vue';
+import { useChatHistoryStore } from '@/features/chat/stores/chatHistory';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 import { citedUrls } from '@/utils/citations';
 

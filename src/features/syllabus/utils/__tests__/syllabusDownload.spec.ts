@@ -25,7 +25,7 @@ vi.mock('@/api/requests', () => ({
 }));
 vi.mock('@/utils/analytics', () => ({ track: vi.fn() }));
 const auth = vi.hoisted(() => ({ isGuest: false, askToSignUp: vi.fn() }));
-vi.mock('@/stores/auth', () => ({ useAuthStore: () => auth }));
+vi.mock('@/features/user/stores/auth', () => ({ useAuthStore: () => auth }));
 
 const COURSE: CourseToUpdate = {
   title: 'Gestion',

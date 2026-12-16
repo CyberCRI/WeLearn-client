@@ -2,7 +2,10 @@
 import { computed } from 'vue';
 import i18n from '@/localisation/i18n';
 import { renderMarkdown } from '@/utils/markdown';
-import { PRIVACY_POLICY_UPDATED_AT, PRIVACY_POLICY_VERSION } from '@/utils/privacyPolicy';
+import {
+  PRIVACY_POLICY_UPDATED_AT,
+  PRIVACY_POLICY_VERSION
+} from '@/features/user/utils/privacyPolicy';
 import { formatDay } from '@/utils/time';
 import termsEn from '/public/terms_en.md?raw';
 import termsFr from '/public/terms_fr.md?raw';

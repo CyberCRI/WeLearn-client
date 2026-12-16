@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import ButtonComponent from '@/components/ButtonComponent.vue';
-import ConsentPurposeList from '@/components/ConsentPurposeList.vue';
+import ConsentPurposeList from '@/features/user/components/ConsentPurposeList.vue';
 import i18n from '@/localisation/i18n';
-import { useConsentStore } from '@/stores/consent';
+import { useConsentStore } from '@/features/user/stores/consent';
 import { parseApiDate } from '@/utils/time';
 import type { DeviceConsentPurpose, RecordedConsentPurpose } from '@/types';
 

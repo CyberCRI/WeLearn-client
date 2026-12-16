@@ -5,7 +5,7 @@ import Bookmarks from '@/views/BookmarkdSources.vue';
 import Tutor from '@/views/TutorPage.vue';
 import NotFound from '@/views/NotFound.vue';
 import DisciplineModule from '@/views/DisciplineModule.vue';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/user/stores/auth';
 import { useFeatureFlipStore, type Feature } from '@/stores/featureFlip';
 import RegisterPage from '@/views/RegisterPage.vue';
 import { isLearnModule, isModuleVisible } from '@/learn/moduleList';

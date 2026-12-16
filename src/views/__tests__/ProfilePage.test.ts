@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import i18n from '@/localisation/i18n';
 import ProfilePage from '../ProfilePage.vue';
-import { useAccountAccessStore } from '@/stores/accountAccess';
+import { useAccountAccessStore } from '@/features/user/stores/accountAccess';
 import type { Environment } from '@/types';
 import { turnFeatureOff } from '@/__tests__/turnFeatureOff';
 
@@ -20,7 +20,7 @@ vi.mock('vue-router', async (importOriginal) => ({
   useRouter: () => ({ push })
 }));
 
-vi.mock('@/composables/useAuth', () => ({
+vi.mock('@/features/user/composables/useAuth', () => ({
   useAuth: () => ({ isAuthenticated, user, userName, login, logout })
 }));
 

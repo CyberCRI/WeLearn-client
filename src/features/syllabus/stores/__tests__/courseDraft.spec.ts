@@ -28,7 +28,7 @@ vi.mock('@/api/user', async (importOriginal) => ({
   getGuestQuota: vi.fn()
 }));
 const auth = vi.hoisted(() => ({ isAuthenticated: true, isGuest: false, askToSignUp: vi.fn() }));
-vi.mock('@/stores/auth', () => ({ useAuthStore: () => auth }));
+vi.mock('@/features/user/stores/auth', () => ({ useAuthStore: () => auth }));
 
 const CONFIRMED = { title: 'Macroeconomics' } as ConfirmedCourse;
 

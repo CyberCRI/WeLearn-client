@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { type Document } from '@/types';
-import CardSimpleComponent from '@/components/CardSimpleComponent.vue';
-import Card from '@/components/CardComponent.vue';
+import CardSimpleComponent from '@/features/search/components/CardSimpleComponent.vue';
+import Card from '@/features/search/components/CardComponent.vue';
 import ModalWrapper from '@/components/ModalWrapper.vue';
-import { useBookmarksStore } from '@/stores/bookmarks';
+import { useBookmarksStore } from '@/features/user/stores/bookmarks';
 import { sourceKey } from '@/features/syllabus/stores/tutor';
-import { useSourcesStore } from '@/stores/sources';
+import { useSourcesStore } from '@/features/search/stores/sources';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
 
 const props = defineProps<{

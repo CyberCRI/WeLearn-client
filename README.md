@@ -107,6 +107,7 @@ The project follows a standard Vue 3 application structure:
 
 - **`src/`**: All the source code of the web application.
   - `src/views/`: One view per page of the app.
+  - `src/layouts/`: The app shell (header, nav, footer) and page templates.
   - `src/features/<feature>/`: The code of one feature (components, stores, composables, utils), named like the API's features; `syllabus/` is the `/tutor` page.
   - `src/api/`: One module per API router.
   - `src/components/`: Shared Vue components (`icons/`, `modals/`, ...).

@@ -7,9 +7,9 @@ import { createPinia } from 'pinia';
 import App from './App.vue';
 import router from './router';
 import i18n from './localisation/i18n';
-import { useAuthStore } from './stores/auth';
+import { useAuthStore } from './features/user/stores/auth';
 import { useFeatureFlipStore } from './stores/featureFlip';
-import { useConsentStore } from './stores/consent';
+import { useConsentStore } from './features/user/stores/consent';
 import { allowReplayStart, initAnalytics, track } from './utils/analytics';
 import { clearLegacyKeys } from './utils/storage';
 

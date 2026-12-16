@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { computed, ref, watch, type Ref } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/user/stores/auth';
 import { useConnectionsStore } from '@/features/syllabus/stores/connections';
 import { useCourseStore } from '@/features/syllabus/stores/course';
 import { useTutorStore } from '@/features/syllabus/stores/tutor';

@@ -1,0 +1,14 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AssistantAvatar > renders properly 1`] = `
+<div
+  class="avatar"
+  data-v-734874b7=""
+>
+  <img
+    alt="chat assistant avatar"
+    data-v-734874b7=""
+    src="/src/assets/wl_logo.png"
+  />
+</div>
+`;

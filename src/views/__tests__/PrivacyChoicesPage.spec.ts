@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import PrivacyChoicesPage from '../PrivacyChoicesPage.vue';
-import { useConsentStore } from '@/stores/consent';
+import { useConsentStore } from '@/features/user/stores/consent';
 import { getConsents, postConsents } from '@/api/user';
-import { PRIVACY_POLICY_VERSION } from '@/utils/privacyPolicy';
+import { PRIVACY_POLICY_VERSION } from '@/features/user/utils/privacyPolicy';
 import type { Environment } from '@/types';
 
 vi.mock('@/utils/analytics', () => ({

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AiNotice from '@/components/AiNotice.vue';
-import GuestQuotaNotice from '@/components/GuestQuotaNotice.vue';
+import GuestQuotaNotice from '@/features/user/components/GuestQuotaNotice.vue';
 
 // under the steps bar of both syllabus paths: the AI notice and, for a guest, what is left today,
 // grouped in one quiet block

@@ -15,7 +15,7 @@ vi.mock('@/api/user', async (importOriginal) => ({
   getGuestQuota: vi.fn()
 }));
 const auth = vi.hoisted(() => ({ isAuthenticated: false, isGuest: true, askToSignUp: vi.fn() }));
-vi.mock('@/stores/auth', () => ({ useAuthStore: () => auth }));
+vi.mock('@/features/user/stores/auth', () => ({ useAuthStore: () => auth }));
 
 describe('StepFooter', () => {
   beforeEach(() => {
