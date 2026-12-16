@@ -147,7 +147,6 @@ export const en = {
   filteredBySDG: 'Filtered by SDG: | Filtered by SDGs:',
   loadingChat: 'Loading the conversation...',
   goToSources: 'View sources',
-  goToTop: 'Back to top',
   gotIt: 'Got it!',
 
   helpUser: {
@@ -456,8 +455,6 @@ export const en = {
   searchPlaceholder: 'Enter or paste text here.\nLonger texts yield better results.',
   search_sdgs_in_query: 'SDGs in query',
   selectAll: 'Select all',
-  selectSubject: 'Choose a discipline',
-  selectSubjectInfo: 'Select a discipline to tailor results to your field.',
   selectedSource: 'Filtered by source: | Filtered by sources:',
   showFilters: 'Show filters',
   showMoreAuthors: 'Show more',
@@ -1062,10 +1059,6 @@ export const en = {
       cancel: 'Cancel'
     }
   },
-  microlearning: {
-    mainTitle: 'Choose a subject:',
-    chooseSdg: 'Choose an SDG:'
-  },
   features: {
     title: 'Feature flags',
     subtitle: 'What this build turns on in {environment}, and what this browser previews.',
@@ -1113,8 +1106,6 @@ export const en = {
     }
   },
   previous: 'Previous',
-  previous_page: 'Previous page',
-  next_page: 'Next page',
   edit: 'Edit',
   save: 'Save',
   finish: 'Finish',
