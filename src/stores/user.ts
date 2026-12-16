@@ -5,8 +5,8 @@ import { useChatStore } from '@/stores/chat';
 import { useBookmarksStore } from '@/stores/bookmarks';
 import { useChatHistoryStore } from '@/stores/chatHistory';
 import { useSearchStore } from '@/stores/search';
-import { PENDING_SYLLABUS_KEY } from '@/utils/syllabusDownload';
-import { DRAFT_KEY } from '@/utils/courseDraft';
+import { PENDING_SYLLABUS_KEY } from '@/features/syllabus/utils/syllabusDownload';
+import { DRAFT_KEY } from '@/features/syllabus/utils/courseDraft';
 import { clearProgress } from '@/learn/progress';
 import { clearSavedForms } from '@/composables/useEvalForms';
 

@@ -3,17 +3,17 @@
 exports[`TutorPage > renders properly 1`] = `
 <div
   class="content-centered-wrapper"
-  data-v-6483a8ca=""
   data-v-8a8621cb=""
+  data-v-8dacfb71=""
 >
   <div
     class="steps-bar"
-    data-v-25f6b54b=""
-    data-v-6483a8ca=""
+    data-v-00e1f8f3=""
+    data-v-8dacfb71=""
   >
     <div
       class="progress-wrapper"
-      data-v-25f6b54b=""
+      data-v-00e1f8f3=""
       data-v-57498419=""
     >
       <div
@@ -121,14 +121,14 @@ exports[`TutorPage > renders properly 1`] = `
   </div>
   <div
     class="path-notices"
-    data-v-00fdc83a=""
-    data-v-6483a8ca=""
+    data-v-8dacfb71=""
+    data-v-dd789a27=""
   >
     <p
       class="ai-notice is-size-7"
       data-testid="ai-generated-notice"
-      data-v-00fdc83a=""
       data-v-21b11c16=""
+      data-v-dd789a27=""
     >
       aiNotice.syllabus
     </p>
@@ -139,7 +139,7 @@ exports[`TutorPage > renders properly 1`] = `
   <!--v-if-->
   <div
     class="layout-flex"
-    data-v-6483a8ca=""
+    data-v-8dacfb71=""
   >
     
     
@@ -147,7 +147,7 @@ exports[`TutorPage > renders properly 1`] = `
     
     <section
       class="step-section"
-      data-v-6483a8ca=""
+      data-v-8dacfb71=""
       id="target-1"
     >
       <!--v-if-->
@@ -155,48 +155,48 @@ exports[`TutorPage > renders properly 1`] = `
       <div
         class="wrapper"
         data-test="fist-step"
-        data-v-5582d651=""
-        data-v-6483a8ca=""
+        data-v-657ec05b=""
+        data-v-8dacfb71=""
       >
         <h1
           class="title is-4 is-size-5-mobile"
-          data-v-5582d651=""
+          data-v-657ec05b=""
         >
           tutor.documentsStep.title
         </h1>
         <p
           class="subtitle is-6"
-          data-v-5582d651=""
+          data-v-657ec05b=""
         >
           tutor.documentsStep.description
         </p>
         <label
           class="dropzone"
-          data-v-5582d651=""
-          data-v-8e439d67=""
+          data-v-3bd801d8=""
+          data-v-657ec05b=""
         >
           <input
             accept="application/pdf, text/plain, application/vnd.openxmlformats-officedocument.wordprocessingml.document, .pdf, .txt, .docx"
             class="is-sr-only"
             data-testid="file-input"
-            data-v-8e439d67=""
+            data-v-3bd801d8=""
             multiple=""
             type="file"
           />
           <span
-            data-v-8e439d67=""
+            data-v-3bd801d8=""
           >
             tutor.documentsStep.dropzone 
             <span
               class="browse"
-              data-v-8e439d67=""
+              data-v-3bd801d8=""
             >
               tutor.documentsStep.browse
             </span>
           </span>
           <span
             class="is-size-7 has-text-grey"
-            data-v-8e439d67=""
+            data-v-3bd801d8=""
           >
             tutor.documentsStep.limits
           </span>
@@ -205,19 +205,19 @@ exports[`TutorPage > renders properly 1`] = `
         <!--v-if-->
         <p
           class="is-size-7 has-text-grey mt-2"
-          data-v-5582d651=""
+          data-v-657ec05b=""
         >
           tutor.documentsStep.hint 
           <a
             class="example-link"
-            data-v-5582d651=""
+            data-v-657ec05b=""
             href="https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0206282&type=printable"
             target="_blank"
           >
             tutor.documentsStep.exampleLink 
             <div
               class="icon is-small"
-              data-v-5582d651=""
+              data-v-657ec05b=""
             >
               <!-- lucide v0.460.0 (ISC): external-link -->
               <svg
@@ -245,33 +245,33 @@ exports[`TutorPage > renders properly 1`] = `
         </p>
         <div
           class="field mt-5 language"
-          data-v-5582d651=""
+          data-v-657ec05b=""
         >
           <label
             class="label"
-            data-v-5582d651=""
+            data-v-657ec05b=""
             for="cursus-lang"
           >
             tutor.documentsStep.languageLabel
           </label>
           <div
             class="select"
-            data-v-5582d651=""
+            data-v-657ec05b=""
           >
             <select
-              data-v-5582d651=""
+              data-v-657ec05b=""
               id="cursus-lang"
               value="fr"
             >
               
               <option
-                data-v-5582d651=""
+                data-v-657ec05b=""
                 value="fr"
               >
                 lang.fr
               </option>
               <option
-                data-v-5582d651=""
+                data-v-657ec05b=""
                 value="en"
               >
                 lang.en
@@ -283,44 +283,44 @@ exports[`TutorPage > renders properly 1`] = `
         <!-- Course details: optional but they make the syllabus fit the course -->
         <div
           class="details box mt-5"
-          data-v-5582d651=""
+          data-v-657ec05b=""
         >
           <h2
             class="title is-5 mb-2 details-title"
-            data-v-5582d651=""
+            data-v-657ec05b=""
           >
             tutor.documentsStep.detailsTitle 
             <span
               class="tag is-primary is-light"
-              data-v-5582d651=""
+              data-v-657ec05b=""
             >
               tutor.documentsStep.recommended
             </span>
           </h2>
           <p
             class="mb-4"
-            data-v-5582d651=""
+            data-v-657ec05b=""
           >
             tutor.documentsStep.detailsWhy
           </p>
           <div
             class="cursus-details"
-            data-v-5582d651=""
+            data-v-657ec05b=""
           >
             <div
               class="field full"
-              data-v-5582d651=""
+              data-v-657ec05b=""
             >
               <label
                 class="label"
-                data-v-5582d651=""
+                data-v-657ec05b=""
                 for="cursus-title"
               >
                 tutor.documentsStep.titleLabel
               </label>
               <input
                 class="input"
-                data-v-5582d651=""
+                data-v-657ec05b=""
                 id="cursus-title"
                 placeholder="tutor.documentsStep.titlePlaceholder"
                 type="text"
@@ -329,18 +329,18 @@ exports[`TutorPage > renders properly 1`] = `
             </div>
             <div
               class="field"
-              data-v-5582d651=""
+              data-v-657ec05b=""
             >
               <label
                 class="label"
-                data-v-5582d651=""
+                data-v-657ec05b=""
                 for="cursus-level"
               >
                 tutor.documentsStep.levelLabel
               </label>
               <input
                 class="input"
-                data-v-5582d651=""
+                data-v-657ec05b=""
                 id="cursus-level"
                 placeholder="tutor.documentsStep.levelPlaceholder"
                 type="text"
@@ -349,18 +349,18 @@ exports[`TutorPage > renders properly 1`] = `
             </div>
             <div
               class="field"
-              data-v-5582d651=""
+              data-v-657ec05b=""
             >
               <label
                 class="label"
-                data-v-5582d651=""
+                data-v-657ec05b=""
                 for="cursus-duration"
               >
                 tutor.documentsStep.durationLabel
               </label>
               <input
                 class="input"
-                data-v-5582d651=""
+                data-v-657ec05b=""
                 id="cursus-duration"
                 placeholder="tutor.documentsStep.durationPlaceholder"
                 type="text"
@@ -370,18 +370,18 @@ exports[`TutorPage > renders properly 1`] = `
           </div>
           <div
             class="field"
-            data-v-5582d651=""
+            data-v-657ec05b=""
           >
             <label
               class="label"
-              data-v-5582d651=""
+              data-v-657ec05b=""
               for="cursus-description"
             >
               tutor.documentsStep.descriptionLabel
             </label>
             <textarea
               class="textarea"
-              data-v-5582d651=""
+              data-v-657ec05b=""
               id="cursus-description"
               placeholder="tutor.documentsStep.descriptionPlaceholder"
               rows="3"
@@ -393,18 +393,18 @@ exports[`TutorPage > renders properly 1`] = `
         <!--v-if-->
         <div
           class="step-footer"
-          data-v-5582d651=""
+          data-v-657ec05b=""
         >
           <span
             class="has-text-grey is-size-7"
-            data-v-5582d651=""
+            data-v-657ec05b=""
           >
             tutor.documentsStep.noFile
           </span>
           <button
             class="button is-primary"
             data-testid="tutor-next-button"
-            data-v-5582d651=""
+            data-v-657ec05b=""
             disabled=""
           >
             tutor.documentsStep.action → 

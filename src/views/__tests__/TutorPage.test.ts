@@ -2,16 +2,16 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import TutorPage from '../TutorPage.vue';
-import ScratchWizard from '@/components/tutor/ScratchWizard.vue';
-import ExistingCourseFlow from '@/components/tutor/ExistingCourseFlow.vue';
-import PathChoice from '@/components/tutor/PathChoice.vue';
+import ScratchWizard from '@/features/syllabus/components/ScratchWizard.vue';
+import ExistingCourseFlow from '@/features/syllabus/components/ExistingCourseFlow.vue';
+import PathChoice from '@/features/syllabus/components/PathChoice.vue';
 import GuestQuotaNotice from '@/components/GuestQuotaNotice.vue';
 import AutoEvaluationStart from '@/components/learn/discipline/AutoEvaluationStart.vue';
-import { useTutorStore } from '@/stores/tutor';
-import { downloadPendingSyllabus } from '@/utils/syllabusDownload';
+import { useTutorStore } from '@/features/syllabus/stores/tutor';
+import { downloadPendingSyllabus } from '@/features/syllabus/utils/syllabusDownload';
 
 // the page only starts the download a guest kept; the download itself has its own spec
-vi.mock('@/utils/syllabusDownload', () => ({
+vi.mock('@/features/syllabus/utils/syllabusDownload', () => ({
   PENDING_SYLLABUS_KEY: 'pendingSyllabus',
   exportSyllabus: vi.fn(),
   downloadPendingSyllabus: vi.fn()
