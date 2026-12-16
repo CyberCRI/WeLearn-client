@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { getUserAndSession } from '../auth';
-import { basePostAxios } from '@/utils/fetch';
+import { basePostAxios } from '@/api/requests';
 
-vi.mock('@/utils/fetch', () => ({
+vi.mock('@/api/requests', () => ({
   basePostAxios: vi.fn()
 }));
 

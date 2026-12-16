@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import i18n from '@/localisation/i18n';
 import { useAuthStore } from '@/stores/auth';
-import { getAccountAccess } from '@/utils/fetch';
+import { getAccountAccess } from '@/api/user';
 import { getFromStorage, saveToStorage } from '@/utils/storage';
 import { formatDay } from '@/utils/time';
 import type { ApiSchema } from '@/types/api';

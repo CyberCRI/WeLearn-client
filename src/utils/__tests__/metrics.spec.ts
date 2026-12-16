@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { addTheConversationTrackerScript, updateClickedDocument } from '../metrics';
-import { basePostAxios } from '@/utils/fetch';
+import { basePostAxios } from '@/api/requests';
 
-vi.mock('@/utils/fetch', () => ({
+vi.mock('@/api/requests', () => ({
   basePostAxios: vi.fn()
 }));
 

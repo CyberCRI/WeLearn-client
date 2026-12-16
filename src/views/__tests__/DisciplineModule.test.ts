@@ -15,7 +15,9 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() })
 }));
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 vi.mock('@/utils/analytics', () => ({ track: vi.fn() }));
 vi.mock('@/utils/navigation', () => ({ scrollToAnchor: vi.fn(), scrollToTop: vi.fn() }));
 

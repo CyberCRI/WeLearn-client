@@ -12,7 +12,9 @@ import {
   text
 } from '@/__tests__/coursePathFixtures';
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 vi.mock('@/utils/syllabusDownload', () => ({ exportSyllabus: vi.fn() }));
 
 const TOPIC = proposal({ kind: 'topic', original: 'GDP', suggested: 'Add the footprint.' });

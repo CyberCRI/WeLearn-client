@@ -1,23 +1,17 @@
 import axios from 'axios';
-import http from '../api';
+import http, { onSessionEnd } from '../http';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   baseDeleteAxios,
   baseGetAxios,
   basePostAxios,
-  deleteAllBookmarks,
-  deleteAllChatThreads,
-  deleteBookmark,
-  deleteChatThread,
-  exportBibliography,
   fetchStream,
-  getBookmarks,
-  getChatThreadDocs,
-  getSDGsFromQuery,
-  getSearch,
-  postBookmark,
   StreamResponseError
-} from '../fetch';
+} from '@/api/requests';
+import { deleteAllChatThreads, deleteChatThread, getChatThreadDocs } from '@/api/chat';
+import { getSDGsFromQuery, getSearch } from '@/api/search';
+import { deleteAllBookmarks, deleteBookmark, getBookmarks, postBookmark } from '@/api/user';
+import { exportBibliography } from '@/api/bibliography';
 
 const keycloakMock = vi.hoisted(() => ({
   authenticated: false as boolean,
@@ -27,7 +21,8 @@ const keycloakMock = vi.hoisted(() => ({
 const { logout } = vi.hoisted(() => ({ logout: vi.fn() }));
 
 vi.mock('@/utils/keycloak', () => ({ default: keycloakMock }));
-vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ logout }) }));
+
+onSessionEnd(logout);
 
 const mockResolved = {
   status: 200

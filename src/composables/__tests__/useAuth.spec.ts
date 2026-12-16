@@ -17,7 +17,9 @@ vi.mock('@/utils/keycloak', () => ({
 }));
 
 // logout ends the api session first, keep it off the network
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 
 describe('useAuth', () => {
   beforeEach(() => {

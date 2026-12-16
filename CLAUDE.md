@@ -53,6 +53,8 @@ src/
   main.ts            # creates the app, then waits for authStore.init() (Keycloak) before mounting
   App.vue            # layout + boot calls: sources, corpus info, user/session (then latest chat thread, guest quota), bookmarks, account access
   router/index.ts    # routes + auth guard + query-param carry-over
+  api/               # one file per API router (chat = /qna, search, syllabus = /tutor, user, metric, bibliography),
+                     # on top of http.ts (axios instance, auth headers) and requests.ts (baseGetAxios..., fetchStream)
   views/             # one per route
   components/        # shared UI; feature subfolders: chat/ (history panel), tutor/ (draft/, review/, updated/, development/), learn/ (steps/, discipline/), nav/, dropdowns/, icons/, modals/
   learn/             # Learn hub: modules list (moduleList.ts), progress, per-module structure (modules/<id>.ts)
@@ -60,7 +62,7 @@ src/
                      # syllabusEval (syllabus v2), bookmarks, sources, filters, user, auth, accountAccess, guestQuota, consent, metrics,
                      # featureFlip
   composables/       # useAuth, useChatHistory (the chat history panel), useDisciplineModule (screen state machine), useEvalForms, useOpenAll, useSyllabusExport
-  utils/             # api.ts (axios instance), fetch.ts (API helpers), storage.ts, md-to-docx/, ...
+  utils/             # storage.ts, apiErrors.ts, md-to-docx/, ...
   localisation/      # en.ts / fr.ts (+ authentication/, learn/ sub-namespaces); learn/content/ holds the learn module text, outside vue-i18n
   types/             # shared types; learn/ has the learn modules' (discipline.ts, modules.ts)
 e2e/                 # Playwright specs; e2e/base.ts mocks every API route
@@ -92,7 +94,7 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
 
 ## Conventions
 
-- **API calls:** always go through `@/utils/fetch` (`baseGetAxios`, `basePostAxios`, `baseDeleteAxios`) or the `http` axios instance in `utils/api.ts`. These already add the `X-API-Key`, `X-Session-Id` and Bearer token, refresh the token and log out on 401. Use `fetchStream` only for streaming endpoints. Don't call `fetch`/`axios` directly for the WeLearn API.
+- **API calls:** every call to the WeLearn API is a function in `src/api/<router>.ts`, the file named after the API router it calls (`api/chat.ts` holds the `/qna` calls, `api/syllabus.ts` the `/tutor` ones). Stores, composables and components import those functions and never write an endpoint path themselves. The functions are built on `src/api/requests.ts` (`baseGetAxios`, `basePostAxios`, `baseDeleteAxios`, `fetchStream` for streaming endpoints) and the `http` axios instance in `src/api/http.ts`, which add the `X-API-Key`, `X-Session-Id` and Bearer token, refresh the token and end the session on a 401 (the auth store registers its logout with `onSessionEnd`: `src/api/` never imports a store). Don't call `fetch`/`axios` directly for the WeLearn API. In tests, mock `@/api/requests` to check the endpoint and body, or mock one function of an API module with `importOriginal` so its other functions stay real.
 - **Store pattern:** async actions live in the store. Track state with `isLoading`, error flags such as `hasXError` / `shouldRetryAction` and an `errorCode` from `error.response.data.detail.code`. Stores expose `$reset()` when they persist state.
 - **Analytics:** track product events with `track('Event Name', props)` from `@/utils/analytics`, never by importing `mixpanel-browser` directly. Declare each event and its props in `AnalyticsEvents` (`src/types/index.ts`). Send only counts, lengths, enums and ids, never free text, file content, names or emails. When you add an event, update the Mixpanel section of `public/terms_*.md` if the kind of data changes. The heatmap clicks send the `aria-label` and `title` of the clicked element and its parents: give the class `mp-sensitive` to any element whose label or title holds the user's own text (their name, a file name, a course title or excerpt).
 - **Persistence:** use `saveToStorage` / `getFromStorage` / `clearFromStorage` (localStorage) or `saveToSessionStorage` / `getFromSessionStorage` / `clearFromSessionStorage` (sessionStorage, gone when the tab closes) from `utils/storage.ts`, which handle JSON for you. Stores that survive a reload initialize from storage (`ref(getFromStorage('chatSubject') || undefined)`). Keep as little as possible: no chat text in storage, search text only in sessionStorage, and what belongs to a user is cleared on logout or user change (`clearUserData`). A new key must also be listed in the browser-storage part of `public/terms_*.md`.

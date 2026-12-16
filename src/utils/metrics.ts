@@ -1,4 +1,4 @@
-import { basePostAxios } from '@/utils/fetch';
+import { postClickedDocument } from '@/api/metric';
 
 export const updateClickedDocument = async (
   doc_id: string,
@@ -17,7 +17,7 @@ export const updateClickedDocument = async (
     message_id: message_id.trim()
   };
 
-  const res = await basePostAxios('/metric/clicked_document', body);
+  const res = await postClickedDocument(body);
   return res.data;
 };
 

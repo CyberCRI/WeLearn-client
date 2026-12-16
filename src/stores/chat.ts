@@ -1,7 +1,13 @@
 import { defineStore } from 'pinia';
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue';
 import type { Document, ChatMessage, ChatProcessingMetadata } from '@/types';
-import { baseGetAxios, deleteChatThread, fetchStream, getChatThreadDocs } from '@/utils/fetch';
+import {
+  deleteChatThread,
+  getChatHistory,
+  getChatThreadDocs,
+  getLatestChatThread,
+  streamChatAnswer
+} from '@/api/chat';
 import { getQueryParamValue } from '@/utils/urlsUtils';
 import {
   getFromStorage,
@@ -20,7 +26,6 @@ import { useGuestQuotaStore } from '@/stores/guestQuota';
 import { useAuthStore } from '@/stores/auth';
 import { useChatHistoryStore } from '@/stores/chatHistory';
 import { isThreadNotFound } from '@/utils/apiErrors';
-import type { ApiResponse } from '@/types/api';
 
 // CHAT STATUSES
 export const CHAT_STATUS = {
@@ -198,9 +203,7 @@ export const useChatStore = defineStore('chat', () => {
 
     try {
       // each answer comes with its count of removed citations, shown under it
-      const chatThread = await baseGetAxios<ApiResponse<'/qna/chat/history'>>(
-        `/qna/chat/history?thread_id=${encodeURIComponent(threadId)}`
-      );
+      const chatThread = await getChatHistory(threadId);
       if (startedGeneration !== generation) {
         return;
       }
@@ -336,20 +339,17 @@ export const useChatStore = defineStore('chat', () => {
 
     const { sdgFilters, sourcesFilters: selectedCorpus } = useFiltersStore();
     const openStream = () =>
-      fetchStream(
-        '/qna/chat/agent_stream',
+      streamChatAnswer(
         {
-          bodyContent: JSON.stringify({
-            query: userMsg,
-            ...(storedThreadId.value && { thread_id: storedThreadId.value }),
-            corpora: selectedCorpus,
-            sdg_filter: sdgFilters
-          })
+          query: userMsg,
+          ...(storedThreadId.value && { thread_id: storedThreadId.value }),
+          corpora: selectedCorpus,
+          sdg_filter: sdgFilters
         },
         { signal }
       );
 
-    let stream: Awaited<ReturnType<typeof fetchStream>>;
+    let stream: Awaited<ReturnType<typeof streamChatAnswer>>;
     try {
       stream = await openStream();
     } catch (error) {
@@ -782,9 +782,7 @@ export const useChatStore = defineStore('chat', () => {
     const startedGeneration = generation;
 
     try {
-      const { thread_id: threadId } = await baseGetAxios<ApiResponse<'/qna/chat/threads/latest'>>(
-        '/qna/chat/threads/latest'
-      );
+      const { thread_id: threadId } = await getLatestChatThread();
       // not saved on an error, so the next boot tries again
       saveToStorage(RESTORED_FOR_KEY, userId);
       // the user may have asked something meanwhile

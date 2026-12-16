@@ -5,7 +5,9 @@ import ConnectionDevelopment from '@/components/tutor/development/ConnectionDeve
 import type { Development } from '@/stores/connections';
 import { exists, seedConnection, seedCourse, text } from '@/__tests__/coursePathFixtures';
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 
 const mountWith = (dev: Partial<Development> = {}) => {
   const store = seedConnection(dev);

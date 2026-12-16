@@ -16,7 +16,13 @@ import {
 } from '@/__tests__/coursePathFixtures';
 import type { ConfirmedCourse } from '@/types';
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn(), getGuestQuota: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
+vi.mock('@/api/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/user')>()),
+  getGuestQuota: vi.fn()
+}));
 const auth = vi.hoisted(() => ({ isAuthenticated: true, isGuest: false, askToSignUp: vi.fn() }));
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => auth }));
 

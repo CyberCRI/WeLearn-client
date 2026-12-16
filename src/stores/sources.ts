@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia';
-import { baseGetAxios } from '@/utils/fetch';
+import { getCollections } from '@/api/search';
+import { getInfoPerCorpus as fetchInfoPerCorpus } from '@/api/metric';
 import { type Ref, ref } from 'vue';
 import type { Corpus, Document } from '@/types';
 import type { ApiResponse } from '@/types/api';
-import { exportBibliography } from '@/utils/fetch';
+import { exportBibliography } from '@/api/bibliography';
 import { track } from '@/utils/analytics';
 import { useAuthStore } from '@/stores/auth';
 import { isAccountRequired } from '@/utils/apiErrors';
@@ -23,7 +24,7 @@ export const useSourcesStore = defineStore('sources', () => {
     }
 
     try {
-      const fetchedCorpus = await baseGetAxios<Corpus[]>('/search/collections');
+      const fetchedCorpus = await getCollections();
       fetchedCorpus.sort((a, b) => a.name.localeCompare(b.name));
 
       // a corpus without category lands under "null", as it always has
@@ -59,9 +60,7 @@ export const useSourcesStore = defineStore('sources', () => {
       return;
     }
     try {
-      const response = await baseGetAxios<ApiResponse<'/metric/nb_docs_info_per_corpus'>>(
-        '/metric/nb_docs_info_per_corpus'
-      );
+      const response = await fetchInfoPerCorpus();
       infoPerCorpus.value = response;
       const totalDocsInQdrant = response.reduce((acc, curr) => {
         acc = acc + curr.qty_in_qdrant;

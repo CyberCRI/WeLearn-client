@@ -6,7 +6,7 @@ import {
   deleteBookmark,
   getBookmarks as getAllBookmarks,
   deleteAllBookmarks
-} from '@/utils/fetch';
+} from '@/api/user';
 import { track } from '@/utils/analytics';
 import { useAuthStore } from '@/stores/auth';
 import { apiErrorCode, isAccountRequired, retryOnceIfRateLimited } from '@/utils/apiErrors';

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { type Ref, computed, ref } from 'vue';
 import i18n from '@/localisation/i18n';
-import { basePostAxios } from '@/utils/fetch';
+import { readCourseFile } from '@/api/syllabus';
 import { track } from '@/utils/analytics';
 import { apiErrorCode, isAborted, isUnreachable } from '@/utils/apiErrors';
 import { editField, restoreField } from '@/utils/courseCheck';
@@ -29,7 +29,6 @@ import type {
   ObjectiveGroup,
   TeachingContext
 } from '@/types';
-import type { ApiResponse } from '@/types/api';
 
 export type CourseLanguage = 'fr' | 'en';
 export type ReadingPhase = 'idle' | 'sending' | 'reading';
@@ -227,15 +226,7 @@ export const useCourseStore = defineStore('course', () => {
     formData.append('lang', language.value);
     if (courseTitle) formData.append('focus', courseTitle);
     try {
-      const resp = await basePostAxios<ApiResponse<'/tutor/course/read', 'post'>>(
-        '/tutor/course/read',
-        formData,
-        {
-          headers: { 'content-type': 'multipart/form-data' },
-          signal,
-          onUploadProgress: trackUpload
-        }
-      );
+      const resp = await readCourseFile(formData, { signal, onUploadProgress: trackUpload });
       if (signal.aborted) return;
       // another course (a new file, or another one of the document): the connections and changes
       // found for the former one don't apply to it

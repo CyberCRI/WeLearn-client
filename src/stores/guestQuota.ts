@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { apiErrorDetail } from '@/utils/apiErrors';
-import { getGuestQuota } from '@/utils/fetch';
+import { getGuestQuota } from '@/api/user';
 import { clearFromStorage } from '@/utils/storage';
 import type { ApiSchema } from '@/types/api';
 import type { GuestQuotaFeature } from '@/types';

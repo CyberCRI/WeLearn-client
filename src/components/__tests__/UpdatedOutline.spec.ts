@@ -5,7 +5,9 @@ import UpdatedOutline from '@/components/tutor/updated/UpdatedOutline.vue';
 import { approvedChange } from '@/__tests__/coursePathFixtures';
 import { exists, seedCourse } from '@/__tests__/coursePathFixtures';
 
-vi.mock('@/utils/fetch', () => ({ basePostAxios: vi.fn() }));
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
 
 const CHANGES = [
   approvedChange(1, {

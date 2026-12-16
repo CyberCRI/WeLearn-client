@@ -6,12 +6,16 @@ import { MAX_COURSE_FILE_SIZE } from '@/utils/courseFiles';
 import { useGuestQuotaStore } from '../guestQuota';
 import { useTutorStore } from '../tutor';
 import { useConnectionsStore } from '../connections';
-import { basePostAxios, getGuestQuota } from '@/utils/fetch';
+import { basePostAxios } from '@/api/requests';
+import { getGuestQuota } from '@/api/user';
 import { track } from '@/utils/analytics';
 import type { CourseReadResponse } from '@/types';
 
-vi.mock('@/utils/fetch', () => ({
-  basePostAxios: vi.fn(),
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn()
+}));
+vi.mock('@/api/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/user')>()),
   getGuestQuota: vi.fn()
 }));
 

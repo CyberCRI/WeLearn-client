@@ -22,8 +22,11 @@ const { t } = i18n.global;
 vi.mock('@/utils/navigation', () => ({ scrollToAnchor: vi.fn() }));
 
 // the connections are asked for on screen 3; they never answer here
-vi.mock('@/utils/fetch', () => ({
-  basePostAxios: vi.fn(() => new Promise(() => {})),
+vi.mock('@/api/requests', () => ({
+  basePostAxios: vi.fn(() => new Promise(() => {}))
+}));
+vi.mock('@/api/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/user')>()),
   getGuestQuota: vi.fn()
 }));
 
