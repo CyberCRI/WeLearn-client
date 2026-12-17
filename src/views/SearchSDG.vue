@@ -111,6 +111,7 @@ const expandSearch = async () => {
             "
             hideRefIndicator
             :sourcesList="store.searchResults || []"
+            :messageId="store.lastMessageId"
             :isSourcesError="store.hasSourcesError"
             :isFetchingSources="store.isFetchingSources"
             :shouldDisplayScore="store.shouldDisplayScore"

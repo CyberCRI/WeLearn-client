@@ -35,7 +35,12 @@ const props = defineProps<{
   numbers?: number[];
   // chat: the source a citation chip asked to see, scrolled to and highlighted for a moment
   focusedSource?: { url: string } | null;
+  // the answer or the search these sources came from, sent with a clicked source
+  messageId?: string | null;
 }>();
+
+const recordClick = (docId: string) =>
+  metricsStore.recordClickedDocument(docId, props.messageId ?? null);
 
 const HIGHLIGHT_DURATION = 2500;
 const listElement = ref<HTMLElement | null>(null);
@@ -129,7 +134,7 @@ const ChosenCard = Cards[props.cardType || 'default'];
         :slice="doc.payload.slice_content"
         :id="doc.payload.document_id"
         :externalId="doc.payload.document_external_id"
-        :docMetrics="metricsStore.recordClickedDocumentFromchat"
+        :docMetrics="recordClick"
       >
         <template #modal="scope">
           <ModalWrapper :key="`modal-${doc.id}`" :isOpen="scope.isOpen" :onClose="scope.onClose">
