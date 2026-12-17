@@ -147,4 +147,30 @@ describe('CardComponent title link', () => {
 
     expect(docMetrics).toHaveBeenCalledWith('doc-1');
   });
+
+  it('records the document metrics when the title is opened with a middle click', async () => {
+    const docMetrics = vi.fn().mockResolvedValue(undefined);
+    const wrapper = mount(CardComponent, {
+      props: {
+        title: 'Article',
+        corpus: 'hal',
+        description: 'Article description',
+        url: 'https://example.org',
+        sdg: [],
+        details: { authors: [] },
+        toggleBookmark: () => undefined,
+        isBookmarked: false,
+        id: 'doc-1',
+        docMetrics
+      }
+    });
+    const title = wrapper.get('.card-header-title a');
+
+    // a right click only opens the menu
+    await title.trigger('auxclick', { button: 2 });
+    expect(docMetrics).not.toHaveBeenCalled();
+
+    await title.trigger('auxclick', { button: 1 });
+    expect(docMetrics).toHaveBeenCalledWith('doc-1');
+  });
 });

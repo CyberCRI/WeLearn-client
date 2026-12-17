@@ -89,6 +89,7 @@ const handleModalOpen = () => {
             :aria-label="$t('cardArticle.openArticle')"
             @click.stop
             @click="docMetrics && id && docMetrics(id)"
+            @auxclick.middle="docMetrics && id && docMetrics(id)"
           >
             <OpenUrlIcon class="icon is-small" />
             <TooltipComponent class="tltip" :tooltipText="$t('cardArticle.openArticle')" />

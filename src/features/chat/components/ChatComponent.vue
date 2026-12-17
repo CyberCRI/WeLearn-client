@@ -22,6 +22,7 @@ import { useFeatureFlipStore } from '@/stores/featureFlip';
 import { useChatHistory } from '@/features/chat/composables/useChatHistory';
 import CitationCard from '@/features/chat/components/CitationCard.vue';
 import { sourceCard, type SourceCard } from '@/utils/citations';
+import { useMetricsStore } from '@/stores/metrics';
 
 const store = useChatStore();
 const historyStore = useChatHistoryStore();
@@ -78,6 +79,14 @@ const handleCiteOpen = (url: string, chip: DOMRect) => {
   }
   showCard(url, chip);
   isCardPinned = true;
+};
+
+// a document opened from an answer counts like one opened from the sources panel; other links
+// of the answer are not sources
+const metricsStore = useMetricsStore();
+const handleSourceOpen = (url: string) => {
+  const documentId = store.sourcesByUrl[url]?.payload.document_id;
+  if (documentId) metricsStore.recordClickedDocument(documentId, store.lastMessageId);
 };
 
 const confirmClear = ref(false);
@@ -160,6 +169,7 @@ const clearChat = () => {
             @citePreview="handleCitePreview"
             @citeLeave="handleCiteLeave"
             @citeOpen="handleCiteOpen"
+            @sourceOpen="handleSourceOpen"
           />
         </div>
         <!-- until the history is in: the sources then load in the sources list -->

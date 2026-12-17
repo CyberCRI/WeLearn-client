@@ -82,6 +82,38 @@ describe('ChatBubble citations', () => {
     expect(wrapper.emitted('citeOpen')?.[0][0]).toBe(URL);
   });
 
+  it('tells the chat a source was opened by a ctrl-click or a middle click on its chip', async () => {
+    const wrapper = mountBubble(answer);
+    const chip = wrapper.find('a.cite-chip');
+    await chip.trigger('click');
+    expect(wrapper.emitted('sourceOpen')).toBeUndefined();
+
+    await chip.trigger('click', { ctrlKey: true });
+    await chip.trigger('click', { metaKey: true });
+    await chip.trigger('auxclick', { button: 1 });
+    expect(wrapper.emitted('sourceOpen')?.map(([url]) => url)).toEqual([URL, URL, URL]);
+
+    // a right click only opens the menu
+    await chip.trigger('auxclick', { button: 2 });
+    expect(wrapper.emitted('sourceOpen')).toHaveLength(3);
+  });
+
+  it('tells the chat a link of the answer was opened', async () => {
+    const wrapper = mountBubble('See [paper](https://example.org) and **this**.');
+    const link = wrapper.find('.chat-bubble-content a');
+    await link.trigger('click');
+    await link.trigger('auxclick', { button: 1 });
+    expect(wrapper.emitted('sourceOpen')?.map(([url]) => url)).toEqual([
+      'https://example.org',
+      'https://example.org'
+    ]);
+    expect(wrapper.emitted('citeOpen')).toBeUndefined();
+
+    // the rest of the answer opens nothing
+    await wrapper.find('.chat-bubble-content strong').trigger('click');
+    expect(wrapper.emitted('sourceOpen')).toHaveLength(2);
+  });
+
   it('leaves the citations of a user message as typed', () => {
     expect(mountBubble(answer, true).find('a.cite-chip').exists()).toBe(false);
   });

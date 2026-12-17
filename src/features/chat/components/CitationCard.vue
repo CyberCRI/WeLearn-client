@@ -59,6 +59,7 @@ onBeforeUnmount(() => {
         target="_blank"
         rel="noopener noreferrer"
         @click="handleOpen"
+        @auxclick.middle="handleOpen"
       >
         {{ card.title }}
       </a>
@@ -71,6 +72,7 @@ onBeforeUnmount(() => {
         target="_blank"
         rel="noopener noreferrer"
         @click="handleOpen"
+        @auxclick.middle="handleOpen"
       >
         {{ $t('citation.openSource') }}
       </a>

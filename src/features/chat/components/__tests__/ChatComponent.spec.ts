@@ -8,6 +8,7 @@ import ChatBubble from '@/features/chat/components/ChatBubble.vue';
 import { useChatStore, CHAT_STATUS } from '@/features/chat/stores/chat';
 import { useChatHistoryStore } from '@/features/chat/stores/chatHistory';
 import { useFeatureFlipStore } from '@/stores/featureFlip';
+import { useMetricsStore } from '@/stores/metrics';
 import { track } from '@/utils/analytics';
 import { turnFeatureOff } from '@/__tests__/turnFeatureOff';
 
@@ -126,6 +127,19 @@ describe('ChatComponent', () => {
       await wrapper.vm.$nextTick();
       expect(store.focusedSource).toEqual({ url: NEW });
       expect(card()).toBeNull();
+    });
+
+    it('records a source opened from an answer, with the id of the last answer', () => {
+      const record = vi.spyOn(useMetricsStore(), 'recordClickedDocument').mockResolvedValue();
+      store.lastMessageId = 'message-2';
+      const wrapper = mountChat();
+
+      lastBubble(wrapper).vm.$emit('sourceOpen', NEW);
+      expect(record).toHaveBeenCalledWith(`id-${NEW}`, 'message-2');
+
+      // a link to a page that is not a source
+      lastBubble(wrapper).vm.$emit('sourceOpen', 'https://elsewhere.org');
+      expect(record).toHaveBeenCalledTimes(1);
     });
 
     it("keeps the card of an earlier answer's source open, until it is closed", async () => {

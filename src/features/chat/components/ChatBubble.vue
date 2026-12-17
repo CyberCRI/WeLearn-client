@@ -26,6 +26,8 @@ const emit = defineEmits<{
   citePreview: [url: string, chip: DOMRect];
   citeLeave: [];
   citeOpen: [url: string, chip: DOMRect];
+  // a link of the answer opened in a new tab: a chip by a ctrl/⌘ or middle click, or a plain link
+  sourceOpen: [url: string];
 }>();
 
 const citationLabel = (number: number) => i18n.global.t('citation.chipLabel', { number });
@@ -44,12 +46,24 @@ const handleCitePreview = (event: Event) => {
 const handleCiteLeave = (event: Event) => {
   if (chipOf(event)) emit('citeLeave');
 };
-const handleCiteClick = (event: MouseEvent) => {
-  const chip = chipOf(event);
+const linkOf = (event: Event) =>
+  (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]') ?? null;
+const linkUrl = (link: HTMLAnchorElement) =>
+  link.dataset.citeUrl ?? link.getAttribute('href') ?? '';
+const handleLinkClick = (event: MouseEvent) => {
+  const link = linkOf(event);
+  if (!link) return;
   // ctrl/⌘-click still opens the document in a new tab
-  if (!chip || event.ctrlKey || event.metaKey) return;
-  event.preventDefault();
-  emit('citeOpen', chip.dataset.citeUrl ?? '', chip.getBoundingClientRect());
+  if (link.classList.contains('cite-chip') && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault();
+    emit('citeOpen', linkUrl(link), link.getBoundingClientRect());
+    return;
+  }
+  emit('sourceOpen', linkUrl(link));
+};
+const handleLinkMiddleClick = (event: MouseEvent) => {
+  const link = linkOf(event);
+  if (link) emit('sourceOpen', linkUrl(link));
 };
 
 const copyMessage = (msg: string) => {
@@ -75,7 +89,8 @@ const copyMessage = (msg: string) => {
       <p
         class="chat-bubble-content"
         v-html="answerHtml"
-        @click="handleCiteClick"
+        @click="handleLinkClick"
+        @auxclick.middle="handleLinkMiddleClick"
         @mouseover="handleCitePreview"
         @mouseout="handleCiteLeave"
         @focusin="handleCitePreview"
