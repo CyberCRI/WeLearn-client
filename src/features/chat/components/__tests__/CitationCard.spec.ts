@@ -52,6 +52,15 @@ describe('CitationCard', () => {
     expect(record).toHaveBeenCalledWith('doc-1', 'message-1');
   });
 
+  it('records a source opened with a middle click', () => {
+    useChatStore().lastMessageId = 'message-1';
+    mountCard();
+    const record = vi.spyOn(useMetricsStore(), 'recordClickedDocument').mockResolvedValue();
+    const title = cardElement()!.querySelector<HTMLElement>('.citation-card__title')!;
+    title.dispatchEvent(new MouseEvent('auxclick', { button: 1, bubbles: true }));
+    expect(record).toHaveBeenCalledWith('doc-1', 'message-1');
+  });
+
   it('closes with its button, Escape or a scroll of the page', async () => {
     const wrapper = mountCard();
     await wrapper.findComponent(CloseButton).trigger('click');
