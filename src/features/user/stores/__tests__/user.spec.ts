@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useUserStore } from '../user';
-import { useChatStore } from '../../../chat/stores/chat';
 import { useBookmarksStore } from '../bookmarks';
 import { identifyUser, resetAnalytics } from '@/utils/analytics';
 
@@ -25,20 +24,14 @@ describe('user store', () => {
   describe('syncUserId', () => {
     const stored = (key: string) => JSON.parse(localStorage.getItem(key) || 'null');
     const USER_DATA_KEYS = [
-      'chatThreadId',
-      'pendingSyllabus',
-      'courseDraft',
-      'learnProgress',
       'evalForm:syllabus_v2_pre',
       'evalForm:math_microlearning_post',
       // the self-evaluation keys of older versions
       'history_microlearning_pre'
     ];
-    const TAB_KEYS = ['searchInput', 'searchResults'];
 
     beforeEach(() => {
       USER_DATA_KEYS.forEach((key) => localStorage.setItem(key, JSON.stringify(`old-${key}`)));
-      TAB_KEYS.forEach((key) => sessionStorage.setItem(key, JSON.stringify(`old-${key}`)));
       localStorage.setItem('language', 'fr');
       localStorage.setItem('sessionId', JSON.stringify('session-1'));
     });
@@ -66,9 +59,28 @@ describe('user store', () => {
 
       expect(stored('userId')).toBe('user-2');
       USER_DATA_KEYS.forEach((key) => expect(localStorage.getItem(key)).toBeNull());
-      TAB_KEYS.forEach((key) => expect(sessionStorage.getItem(key)).toBeNull());
       expect(localStorage.getItem('language')).toBe('fr');
       expect(resetAnalytics).toHaveBeenCalled();
+    });
+
+    it('runs the resets the features registered when the user changes', () => {
+      localStorage.setItem('userId', JSON.stringify('user-1'));
+      const reset = vi.fn();
+      useUserStore().registerUserDataReset(reset);
+
+      useUserStore().syncUserId('user-2', 'session-2');
+
+      expect(reset).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not run the registered resets when the same user comes back', () => {
+      localStorage.setItem('userId', JSON.stringify('user-1'));
+      const reset = vi.fn();
+      useUserStore().registerUserDataReset(reset);
+
+      useUserStore().syncUserId('user-1', 'session-2');
+
+      expect(reset).not.toHaveBeenCalled();
     });
 
     it('identifies the user for analytics', () => {
@@ -107,7 +119,6 @@ describe('user store', () => {
     beforeEach(() => {
       localStorage.setItem('userId', JSON.stringify('user-1'));
       localStorage.setItem('sessionId', JSON.stringify('session-1'));
-      localStorage.setItem('chatThreadId', 'thread-1');
       localStorage.setItem('language', 'fr');
     });
 
@@ -118,16 +129,25 @@ describe('user store', () => {
       expect(localStorage.getItem('sessionId')).toBeNull();
     });
 
-    it('empties the chat but keeps the device preferences', () => {
-      const chat = useChatStore();
-      chat.chatMessagesList = [{ role: 'user', content: 'q' }];
+    it('runs the registered resets but keeps the device preferences', () => {
+      const reset = vi.fn();
+      useUserStore().registerUserDataReset(reset);
 
       useUserStore().forgetUser();
 
-      expect(chat.chatMessagesList).toEqual([]);
-      expect(localStorage.getItem('chatThreadId')).toBeNull();
+      expect(reset).toHaveBeenCalledTimes(1);
       expect(localStorage.getItem('language')).toBe('fr');
       expect(resetAnalytics).toHaveBeenCalled();
+    });
+
+    it('runs a reset registered twice only once', () => {
+      const reset = vi.fn();
+      useUserStore().registerUserDataReset(reset);
+      useUserStore().registerUserDataReset(reset);
+
+      useUserStore().forgetUser();
+
+      expect(reset).toHaveBeenCalledTimes(1);
     });
 
     it("empties the previous user's bookmarks", () => {

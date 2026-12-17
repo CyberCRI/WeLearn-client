@@ -2,9 +2,9 @@
 require('@rushstack/eslint-patch/modern-module-resolution');
 
 // imports go one way, as in the API: shared ← api ← user ← search ← chat, syllabus ← views,
-// layouts. learn stands alone. each folder lists what it may not import; import other folders
-// with `@/`
-const TOP = ['@/views/**', '@/layouts/**', '@/App.vue', '@/router/**'];
+// layouts, userDataResets. learn stands alone. each folder lists what it may not import; import
+// other folders with `@/`
+const TOP = ['@/views/**', '@/layouts/**', '@/App.vue', '@/router/**', '@/userDataResets'];
 const FEATURES = ['@/features/**'];
 const forbid = (group, message) => ({
   'no-restricted-imports': ['error', { patterns: [{ group, message }] }]

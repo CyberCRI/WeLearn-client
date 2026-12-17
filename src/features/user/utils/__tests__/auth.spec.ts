@@ -49,14 +49,14 @@ describe('getUserAndSession', () => {
   it("clears the previous user's data when the user changed", async () => {
     localStorage.setItem('userId', JSON.stringify('user-1'));
     localStorage.setItem('sessionId', JSON.stringify('session-1'));
-    sessionStorage.setItem('searchInput', JSON.stringify('old query'));
+    localStorage.setItem('evalForm:syllabus_v2_pre', JSON.stringify({ answered: true }));
     vi.mocked(basePostAxios).mockResolvedValue({
       data: { session_id: 'session-2', user_id: 'user-2', message: 'ok' }
     } as PostResponse);
 
     await getUserAndSession();
 
-    expect(sessionStorage.getItem('searchInput')).toBeNull();
+    expect(localStorage.getItem('evalForm:syllabus_v2_pre')).toBeNull();
     expect(localStorage.getItem('sessionId')).toBe('"session-2"');
     expect(localStorage.getItem('userId')).toBe('"user-2"');
   });
