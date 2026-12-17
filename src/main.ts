@@ -12,6 +12,7 @@ import { useFeatureFlipStore } from './stores/featureFlip';
 import { useConsentStore } from './features/user/stores/consent';
 import { allowReplayStart, initAnalytics, track } from './utils/analytics';
 import { clearLegacyKeys } from './utils/storage';
+import { registerUserDataResets } from './userDataResets';
 
 // what older versions kept in this browser and this one no longer does
 clearLegacyKeys();
@@ -20,6 +21,8 @@ const pinia = createPinia();
 const app = createApp(App);
 
 app.use(pinia).use(router).use(i18n);
+
+registerUserDataResets();
 
 // mixpanel only starts once the user accepts in the consent banner; left off, every call no-ops
 if (useFeatureFlipStore().isFeatureEnabled('analytics')) initAnalytics();
