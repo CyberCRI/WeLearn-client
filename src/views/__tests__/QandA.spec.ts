@@ -93,6 +93,16 @@ describe('QandA sources panel', () => {
     expect(wrapper.find('[data-testid="nothing-cited"]').exists()).toBe(false);
   });
 
+  it('gives the sources panel the id of the last answer, sent with a clicked source', async () => {
+    const { store, wrapper } = mountWithAnswer('x [[Doc 1]](https://a.org)');
+    store.lastMessageId = 'message-1';
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.findComponent({ name: 'SourcesListComponent' }).props('messageId')).toBe(
+      'message-1'
+    );
+  });
+
   it('says so when the answer cites nothing', () => {
     const { wrapper } = mountWithAnswer('An answer without a source.');
     expect(listedUrls(wrapper)).toEqual([]);

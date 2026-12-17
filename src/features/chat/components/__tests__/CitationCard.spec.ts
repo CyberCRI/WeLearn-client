@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import CitationCard from '@/features/chat/components/CitationCard.vue';
 import CloseButton from '@/components/CloseButton.vue';
 import { useMetricsStore } from '@/stores/metrics';
+import { useChatStore } from '@/features/chat/stores/chat';
 import type { SourceCard } from '@/utils/citations';
 
 const CARD: SourceCard = {
@@ -40,16 +41,15 @@ describe('CitationCard', () => {
     expect(card.querySelector('.citation-card__open')?.getAttribute('href')).toBe('https://a.org');
   });
 
-  it('records an opened source like one from the sources panel', () => {
+  it('records an opened source with the id of the last answer', () => {
+    useChatStore().lastMessageId = 'message-1';
     mountCard();
-    const record = vi
-      .spyOn(useMetricsStore(), 'recordClickedDocumentFromchat')
-      .mockResolvedValue(undefined);
+    const record = vi.spyOn(useMetricsStore(), 'recordClickedDocument').mockResolvedValue();
     const link = cardElement()!.querySelector<HTMLElement>('.citation-card__open')!;
     // jsdom does not navigate
     link.addEventListener('click', (event) => event.preventDefault());
     link.click();
-    expect(record).toHaveBeenCalledWith('doc-1');
+    expect(record).toHaveBeenCalledWith('doc-1', 'message-1');
   });
 
   it('closes with its button, Escape or a scroll of the page', async () => {

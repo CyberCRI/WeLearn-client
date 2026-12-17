@@ -3,6 +3,7 @@
 import { onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import CloseButton from '@/components/CloseButton.vue';
 import { useMetricsStore } from '@/stores/metrics';
+import { useChatStore } from '@/features/chat/stores/chat';
 import type { SourceCard } from '@/utils/citations';
 
 const props = defineProps<{ card: SourceCard; top: number; left: number }>();
@@ -10,10 +11,13 @@ const emit = defineEmits<{ close: []; mouseenter: []; mouseleave: [] }>();
 
 const titleId = useId();
 const metricsStore = useMetricsStore();
+const chatStore = useChatStore();
 
 // an open source counts like one opened from the sources panel
 const handleOpen = () => {
-  if (props.card.documentId) metricsStore.recordClickedDocumentFromchat(props.card.documentId);
+  if (props.card.documentId) {
+    metricsStore.recordClickedDocument(props.card.documentId, chatStore.lastMessageId);
+  }
 };
 
 // placed once: a scroll would leave it away from its chip

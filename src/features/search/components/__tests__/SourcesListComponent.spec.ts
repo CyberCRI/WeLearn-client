@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import SourcesListComponent from '@/features/search/components/SourcesListComponent.vue';
+import { useMetricsStore } from '@/stores/metrics';
 import type { Document } from '@/types';
 
 const mountList = (props: { sourcesList: Document[]; isLoadingSources?: boolean }) =>
@@ -92,6 +93,34 @@ describe('SourcesListComponent in the chat', () => {
     await wrapper.setProps({ focusedSource: { url: 'https://c.org' } });
     expect(scrollIntoView).toHaveBeenCalledTimes(2);
     vi.useRealTimers();
+    wrapper.unmount();
+  });
+
+  it('records a clicked source with the id of the message the sources came from', () => {
+    const record = vi.spyOn(useMetricsStore(), 'recordClickedDocument').mockResolvedValue();
+    const wrapper = mount(SourcesListComponent, {
+      props: {
+        isSourcesError: false,
+        isFetchingSources: false,
+        cardType: 'simple',
+        sourcesList: SOURCES,
+        messageId: 'message-1'
+      },
+      global: { stubs: { CardSimpleComponent: true } }
+    });
+
+    wrapper.findComponent({ name: 'CardSimpleComponent' }).props('docMetrics')('https://a.org');
+
+    expect(record).toHaveBeenCalledWith('https://a.org', 'message-1');
+  });
+
+  it('records a clicked source without a message id when it has none (bookmarks)', () => {
+    const record = vi.spyOn(useMetricsStore(), 'recordClickedDocument').mockResolvedValue();
+    const wrapper = mountChatList();
+
+    wrapper.findComponent({ name: 'CardSimpleComponent' }).props('docMetrics')('https://a.org');
+
+    expect(record).toHaveBeenCalledWith('https://a.org', null);
     wrapper.unmount();
   });
 });

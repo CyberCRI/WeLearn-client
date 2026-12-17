@@ -3,8 +3,6 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useMetricsStore } from '../metrics';
 import { updateClickedDocument } from '@/utils/metrics';
 import { track } from '@/utils/analytics';
-import { useChatStore } from '../../features/chat/stores/chat';
-import { useSearchStore } from '../../features/search/stores/search';
 
 vi.mock('@/utils/metrics', () => ({
   updateClickedDocument: vi.fn()
@@ -23,49 +21,21 @@ describe('metrics store', () => {
     window.history.pushState({}, '', '/');
   });
 
-  it('on the chat sends the id of the last answer', async () => {
-    window.history.pushState({}, '', '/q-and-a');
-    useChatStore().lastMessageId = 'message-1';
-    useSearchStore().lastMessageId = 'message-2';
-
-    await useMetricsStore().recordClickedDocumentFromchat('doc-1');
+  it('records the clicked document with the message it came from', async () => {
+    await useMetricsStore().recordClickedDocument('doc-1', 'message-1');
 
     expect(updateClickedDocument).toHaveBeenCalledWith('doc-1', 'message-1');
   });
 
-  it('on the search sends the id of the last search', async () => {
-    window.history.pushState({}, '', '/search');
-    useChatStore().lastMessageId = 'message-1';
-    useSearchStore().lastMessageId = 'message-2';
-
-    await useMetricsStore().recordClickedDocumentFromchat('doc-1');
-
-    expect(updateClickedDocument).toHaveBeenCalledWith('doc-1', 'message-2');
-  });
-
-  // the syllabus has no message id to send
-  it.each(['/bookmarks', '/tutor'])('does nothing on %s', async (path) => {
-    window.history.pushState({}, '', path);
-    useChatStore().lastMessageId = 'message-1';
-
-    await useMetricsStore().recordClickedDocumentFromchat('doc-1');
-
-    expect(updateClickedDocument).not.toHaveBeenCalled();
-  });
-
+  // bookmarks and the syllabus have no message id to send
   it('does nothing without a message id', async () => {
-    window.history.pushState({}, '', '/q-and-a');
-
-    await useMetricsStore().recordClickedDocumentFromchat('doc-1');
+    await useMetricsStore().recordClickedDocument('doc-1', null);
 
     expect(updateClickedDocument).not.toHaveBeenCalled();
   });
 
   it('does nothing without a document id', async () => {
-    window.history.pushState({}, '', '/q-and-a');
-    useChatStore().lastMessageId = 'message-1';
-
-    await useMetricsStore().recordClickedDocumentFromchat('');
+    await useMetricsStore().recordClickedDocument('', 'message-1');
 
     expect(updateClickedDocument).not.toHaveBeenCalled();
   });
@@ -79,7 +49,7 @@ describe('metrics store', () => {
   ])('tracks a source opened on %s as %s', async (path, origin) => {
     window.history.pushState({}, '', path);
 
-    await useMetricsStore().recordClickedDocumentFromchat('doc-1');
+    await useMetricsStore().recordClickedDocument('doc-1', null);
 
     expect(track).toHaveBeenLastCalledWith('Source Opened', { origin });
   });
