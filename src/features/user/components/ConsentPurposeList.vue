@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CheckboxCompnent from '@/components/CheckboxCompnent.vue';
+import CheckboxComponent from '@/components/CheckboxComponent.vue';
 import type { DeviceConsentPurpose } from '@/types';
 
 const PURPOSES: DeviceConsentPurpose[] = ['audience', 'replay'];
@@ -16,7 +16,7 @@ const update = (value: DeviceConsentPurpose[]) => {
 <template>
   <ul class="consent-purposes">
     <li v-for="purpose in PURPOSES" :key="purpose" class="mb-3">
-      <CheckboxCompnent
+      <CheckboxComponent
         :id="`consent-${purpose}`"
         name="consent-purposes"
         :value="purpose"

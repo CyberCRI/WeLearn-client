@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CheckboxCompnentVue from '@/components/CheckboxCompnent.vue';
+import ChatQueuesPills from '@/components/CheckboxComponent.vue';
 import ChevronDownIcon from '@/components/icons/ChevronDown.vue';
 import ChevronUpIcon from '@/components/icons/ChevronUp.vue';
 import LineIcon from '@/components/icons/LineIcon.vue';
@@ -20,7 +20,7 @@ const folded = filters.foldedCategories;
 <template>
   <div v-for="(sources, category) in availableSources" :key="category" class="category">
     <div class="category-row">
-      <CheckboxCompnentVue
+      <ChatQueuesPills
         class="category-checkbox"
         :name="`all-${category}`"
         :id="`all-${category}`"
@@ -36,7 +36,7 @@ const folded = filters.foldedCategories;
           <LineIcon class="category-icon" :name="`${category}`" />
           <span class="category-name">{{ $t(`categories.${category}`) }}</span>
         </template>
-      </CheckboxCompnentVue>
+      </ChatQueuesPills>
       <span class="count">{{ selectedCount(sources) }}/{{ sources.length }}</span>
       <button
         class="fold"
@@ -51,7 +51,7 @@ const folded = filters.foldedCategories;
 
     <div v-show="!folded[category]" class="category-sources">
       <div v-for="source in sources" :key="source.name">
-        <CheckboxCompnentVue
+        <ChatQueuesPills
           :name="source.name"
           :id="source.name"
           v-model="filters.sourcesFilters"
@@ -60,7 +60,7 @@ const folded = filters.foldedCategories;
           :checked="filters.sourcesFilters.includes(source.name)"
           isCapitalized
         >
-        </CheckboxCompnentVue>
+        </ChatQueuesPills>
       </div>
     </div>
   </div>

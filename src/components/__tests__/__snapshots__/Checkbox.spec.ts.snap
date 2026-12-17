@@ -1,17 +1,17 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`CheckboxCompnentVue > renders properly 1`] = `
+exports[`CheckboxComponent > renders properly 1`] = `
 <label
   aria-label="i am a value"
   class="container"
-  data-v-7932c334=""
+  data-v-d50e76cd=""
 >
   <div
     class="checkbox-label"
-    data-v-7932c334=""
+    data-v-d50e76cd=""
   >
     <p
-      data-v-7932c334=""
+      data-v-d50e76cd=""
     >
       i am a label
     </p>
@@ -20,14 +20,14 @@ exports[`CheckboxCompnentVue > renders properly 1`] = `
   </div>
   <input
     checked=""
-    data-v-7932c334=""
+    data-v-d50e76cd=""
     id="i am an id"
     type="checkbox"
     value="i am a value"
   />
   <span
     class="checkmark"
-    data-v-7932c334=""
+    data-v-d50e76cd=""
   />
 </label>
 `;

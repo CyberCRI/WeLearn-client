@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CheckboxCompnentVue from '@/components/CheckboxCompnent.vue';
+import ChatQueuesPills from '@/components/CheckboxComponent.vue';
 import { useFiltersStore } from '@/features/search/stores/filters';
 
 defineProps<{ isUp?: boolean; context?: string; availableLanguages: Record<string, string>[] }>();
@@ -8,7 +8,7 @@ const filters = useFiltersStore();
 <template>
   <div class="is-flex">
     <div :key="lang.value" class="mx-2 mt-2" v-for="lang in availableLanguages">
-      <CheckboxCompnentVue
+      <ChatQueuesPills
         :name="lang.value"
         :id="lang.value"
         v-model="filters.languageFilters"
@@ -16,7 +16,7 @@ const filters = useFiltersStore();
         :label="$t(`lang.${lang.value}`)"
         :checked="filters.languageFilters.includes(lang.value)"
       >
-      </CheckboxCompnentVue>
+      </ChatQueuesPills>
     </div>
   </div>
 </template>

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import ChatBuble from '@/features/chat/components/ChatBuble.vue';
+import ChatBubble from '@/features/chat/components/ChatBubble.vue';
 
 const mountBubble = (message: string, isUSer = false, citationsRemoved?: number) =>
-  mount(ChatBuble, {
+  mount(ChatBubble, {
     props: { message, isUSer, isLast: false, shouldDisable: false, citationsRemoved }
   });
 
-describe('ChatBuble', () => {
+describe('ChatBubble', () => {
   it('renders the answer markdown', () => {
     const wrapper = mountBubble('**bold** answer');
     expect(wrapper.find('.chat-bubble-content strong').text()).toBe('bold');
@@ -49,7 +49,7 @@ describe('ChatBuble', () => {
   });
 });
 
-describe('ChatBuble citations', () => {
+describe('ChatBubble citations', () => {
   const URL = "https://fr.wikipedia.org/wiki/Agence_de_l'eau_(France)";
   const answer = `Water agencies fund it [[Doc 3]](${URL}).`;
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import ButtonComponent from '@/components/ButtonComponent.vue';
-import CheckboxCompnent from '@/components/CheckboxCompnent.vue';
+import CheckboxComponent from '@/components/CheckboxComponent.vue';
 
 // one word download: the complete syllabus when its text is verified, the outline otherwise.
 // the pedagogical appendix is off unless asked for, and offered only when a change has notes.
@@ -29,7 +29,7 @@ const withAppendix = () => appendixChoice.value.includes('notes');
       {{ isCompleteReady ? $t('tutor.updated.complete.download') : $t('tutor.updated.download') }}
     </ButtonComponent>
     <div v-if="hasNotes" class="appendix-choice" data-testid="appendix-choice">
-      <CheckboxCompnent
+      <CheckboxComponent
         id="pedagogical-appendix"
         v-model="appendixChoice"
         name="pedagogical-appendix"

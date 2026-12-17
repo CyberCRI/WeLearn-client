@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import ChatQueuesPills from '../ChatQueuesPills.vue';
 
-describe('CheckboxCompnentVue', () => {
+describe('ChatQueuesPills', () => {
   it('renders properly', () => {
     const wrapper = mount(ChatQueuesPills, {
       propsData: {

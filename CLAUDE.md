@@ -117,7 +117,7 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
     - Buttons: `ButtonComponent`, `DeleteButton`, `CloseButton` (the × of modals and panels)
     - Modals: `ModalWrapper`, `ModalComponent`
     - Pills and tags: `PillComponent`, `GenericPillComponent`
-    - Form inputs: `CheckboxCompnent`, `TextInputComponent`, `TextAreaComponent`
+    - Form inputs: `CheckboxComponent`, `TextInputComponent`, `TextAreaComponent`
     - Cards: `CardComponent`, `CardSimpleComponent`
     - Feedback: `TooltipComponent`, `ToasterComponent`
     - Loading and errors: `LoadingComponent`, `ErrorComponent`
@@ -133,7 +133,7 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
   - **Prefixes:** composables are `useXxx` in `composables/useXxx.ts`. Stores are `useXxxStore`. Booleans start with `is` / `has` / `should` (`isLoading`, `hasSearchError`, `shouldRetryAction`). Event handlers are `handleXxx`.
   - **UPPER_SNAKE_CASE:** module-level constants and constant maps (`MAX_FILES`, `RELEVANCE_FACTOR`, `CHAT_STATUS`).
   - **snake_case:** only for API payload/response fields, so they match the backend (`thread_id`, `sdg_filter`, `document_id`). Don't carry it into local variable names.
-  - **Legacy names:** some existing names don't follow these rules (`current_disc`, `CheckboxCompnent.vue`). Don't copy them, and don't rename them unless the user asks, because renaming touches imports and snapshots.
+  - **Legacy names:** some existing names don't follow these rules (`current_disc`). Don't copy them, and don't rename them unless the user asks, because renaming touches imports and snapshots.
 - **Typing:** shared domain types (`Document`, `ChatMessage`, `TutorSyllabus`, ...) live in `src/types/index.ts`. Add new ones there. `@typescript-eslint/no-unused-vars` is set to error.
 - **API types come from the API contract:**
   - The source of truth is `openapi.json` in WeLearn-api. `yarn gen:api` turns it into `src/types/generated/openapi.ts` (reads `openapi.json` from WeLearn-api `main` on GitHub; set `OPENAPI_SCHEMA=<path or url>` to use a local file or another branch). **Never edit `src/types/generated/`**; regenerate it and commit the result.
@@ -143,7 +143,7 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
 
 ## Tests
 
-- Unit tests sit in `__tests__/` next to the code (`*.spec.ts` or `*.test.ts`). Component tests mount with `@vue/test-utils`, call `setActivePinia(createPinia())` in `beforeEach`, and often use snapshots. Update snapshots on purpose (`-u`) and never blindly.
+- Unit tests sit in `__tests__/` next to the code, named `*.spec.ts`. Component tests mount with `@vue/test-utils`, call `setActivePinia(createPinia())` in `beforeEach`, and often use snapshots. Update snapshots on purpose (`-u`) and never blindly.
 - `$t` is mocked globally and returns the key, so assertions compare against i18n keys, not text.
 - Pure logic in `utils/` and exported helpers (for example `cleanSyllabus` in `features/syllabus/stores/tutor.ts`) should get plain unit tests.
 - E2E: extend `test` from `e2e/base.ts`, which mocks the `/user`, `/search`, ... routes. Add mocks there for new endpoints. The `test` build has the features of prod (auth and guest limits included): a test that needs an account uses `test.use({ loggedIn: true })`.
