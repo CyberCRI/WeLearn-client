@@ -6,11 +6,11 @@ import {
   isModuleVisible,
   nextModule,
   visibleModules
-} from '@/learn/modules';
+} from '@/features/learn/modules';
 import type { Feature } from '@/stores/featureFlip';
-import { clearProgress, getProgress, saveProgress } from '@/learn/progress';
-import { SOURCES } from '@/learn/sources';
-import { emptySort, placeCard, isSortDone, firstTryCount, shuffled } from '@/learn/sort';
+import { clearProgress, getProgress, saveProgress } from '@/features/learn/progress';
+import { SOURCES } from '@/features/learn/sources';
+import { emptySort, placeCard, isSortDone, firstTryCount, shuffled } from '@/features/learn/sort';
 import type { Cite, ModuleId } from '@/types/learn/modules';
 
 // shape of a content tree with every string replaced by a marker: EN and FR must match exactly

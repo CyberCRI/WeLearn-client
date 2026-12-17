@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { GreenCompStep } from '@/types/learn/modules';
 import SourceChip from './SourceChip.vue';
-import NumberedCard from '@/components/learn/NumberedCard.vue';
-import { useOpenAll } from '@/composables/useOpenAll';
+import NumberedCard from '@/features/learn/components/NumberedCard.vue';
+import { useOpenAll } from '@/features/learn/composables/useOpenAll';
 
 // the 4 GreenComp areas × 3 competences, drawn by us (adapted from the CC BY 4.0 framework, credited below)
 const props = defineProps<{ step: GreenCompStep }>();

@@ -5,7 +5,7 @@
 //   missing or extra id in one language fails type-check
 // buildModule (src/learn/modules.ts) merges them into the `ModuleContent` the components read.
 // components and state only use ids, never translated text
-import type { SourceId } from '@/learn/sources';
+import type { SourceId } from '@/features/learn/sources';
 
 // modules run by LearnModule.vue from typed steps
 export type ModuleId = 'foundations' | 'frameworks';

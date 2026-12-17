@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import NumberedCard from '@/components/learn/NumberedCard.vue';
+import NumberedCard from '@/features/learn/components/NumberedCard.vue';
 import type { FlipStep } from '@/types/learn/discipline';
 
 const props = defineProps<{

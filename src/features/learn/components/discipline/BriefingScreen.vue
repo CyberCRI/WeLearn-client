@@ -41,7 +41,7 @@
 <script setup lang="ts">
 import LineIcon from '@/components/icons/LineIcon.vue';
 import type { DisciplineMeta } from '@/types/learn/discipline';
-import TrailNavigation from '../TrailNavigation.vue';
+import TrailNavigation from '../../../../components/TrailNavigation.vue';
 
 const obj = ['understand', 'identify', 'discover'];
 defineProps<{

@@ -1,5 +1,5 @@
 // text of the learn module "Sustainability frameworks" in French, keyed by the ids of its structure
-import type { FRAMEWORKS } from '@/learn/modules/frameworks';
+import type { FRAMEWORKS } from '@/features/learn/modules/frameworks';
 import type { ModuleText } from '@/types/learn/modules';
 
 export const frameworks: ModuleText<typeof FRAMEWORKS> = {

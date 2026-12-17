@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import i18n from '@/localisation/i18n';
-import { SOURCES, sourceUrl } from '@/learn/sources';
+import { SOURCES, sourceUrl } from '@/features/learn/sources';
 import type { Cite } from '@/types/learn/modules';
 import { track } from '@/utils/analytics';
 

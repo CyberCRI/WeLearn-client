@@ -15,8 +15,8 @@
 </template>
 
 <script setup lang="ts">
-import LikertScale from '@/components/learn/discipline/LikertScale.vue';
-import YesMaybeNotScale from '@/components/learn/discipline/YesMaybeNotScale.vue';
+import LikertScale from '@/components/evaluation/LikertScale.vue';
+import YesMaybeNotScale from '@/components/evaluation/YesMaybeNotScale.vue';
 
 defineProps<{
   question: string;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { ModuleId, SortStep } from '@/types/learn/modules';
-import { emptySort, firstTryCount, isSortDone, placeCard, shuffled } from '@/learn/sort';
+import { emptySort, firstTryCount, isSortDone, placeCard, shuffled } from '@/features/learn/sort';
 import { track } from '@/utils/analytics';
 import SourceChip from './SourceChip.vue';
 

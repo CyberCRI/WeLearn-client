@@ -112,7 +112,6 @@ The project follows a standard Vue 3 application structure:
   - `src/api/`: One module per API router.
   - `src/components/`: Shared Vue components (`icons/`, `modals/`, ...).
   - `src/stores/`: Shared Pinia stores.
-  - `src/learn/`: The Learn hub's module list, progress and module structures.
   - `src/composables/`: Shared composition functions.
   - `src/utils/`: Storage and other shared utilities.
   - `src/localisation/`: English and French translations.

@@ -7,7 +7,7 @@ import CursusInfo from '@/features/syllabus/components/CursusInfo.vue';
 import SummariesStep from '@/features/syllabus/components/SummariesStep.vue';
 import ResourcesStep from '@/features/syllabus/components/ResourcesStep.vue';
 import EditableSyllabus from '@/features/syllabus/components/ThirdStep.vue';
-import AutoEvaluationEnd from '@/components/learn/discipline/AutoEvaluationEnd.vue';
+import AutoEvaluationEnd from '@/components/evaluation/AutoEvaluationEnd.vue';
 import TutorStepsBar from '@/features/syllabus/components/TutorStepsBar.vue';
 import StepRecap from '@/features/syllabus/components/StepRecap.vue';
 import PathNotices from '@/features/syllabus/components/PathNotices.vue';

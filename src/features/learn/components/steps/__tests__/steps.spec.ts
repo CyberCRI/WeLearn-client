@@ -8,7 +8,7 @@ import TimelineStep from '../TimelineStep.vue';
 import SdgMap from '../SdgMap.vue';
 import GreenCompMap from '../GreenCompMap.vue';
 import WorkedExample from '../WorkedExample.vue';
-import { getModuleContent } from '@/learn/modules';
+import { getModuleContent } from '@/features/learn/modules';
 import type { ModuleId, SortStep } from '@/types/learn/modules';
 import { track } from '@/utils/analytics';
 

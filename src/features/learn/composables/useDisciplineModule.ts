@@ -10,7 +10,7 @@ import type {
   FlipStep
 } from '@/types/learn/discipline';
 import { ScreensEnum } from '@/types/learn/discipline';
-import { DATA } from '@/learn/modules/discipline';
+import { DATA } from '@/features/learn/modules/discipline';
 import i18n from '@/localisation/i18n';
 import { scrollToTop } from '@/utils/navigation';
 import { calculateProgress } from '@/utils/progress';

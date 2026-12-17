@@ -14,103 +14,103 @@ exports[`TutorPage > renders properly 1`] = `
     <div
       class="progress-wrapper"
       data-v-00e1f8f3=""
-      data-v-57498419=""
+      data-v-84df1bb9=""
     >
       <div
         class="progress-track"
-        data-v-57498419=""
+        data-v-84df1bb9=""
       >
         <div
           class="progress-fill"
-          data-v-57498419=""
+          data-v-84df1bb9=""
           style="width: 5%;"
         />
       </div>
       <div
         class="steps"
-        data-v-57498419=""
+        data-v-84df1bb9=""
       >
         
         <div
           class="step active"
-          data-v-57498419=""
+          data-v-84df1bb9=""
         >
           <div
             class="circle"
-            data-v-57498419=""
+            data-v-84df1bb9=""
           >
             <span
-              data-v-57498419=""
+              data-v-84df1bb9=""
             >
               1
             </span>
           </div>
           <span
             class="label"
-            data-v-57498419=""
+            data-v-84df1bb9=""
           >
             Documents
           </span>
         </div>
         <div
           class="step"
-          data-v-57498419=""
+          data-v-84df1bb9=""
         >
           <div
             class="circle"
-            data-v-57498419=""
+            data-v-84df1bb9=""
           >
             <span
-              data-v-57498419=""
+              data-v-84df1bb9=""
             >
               2
             </span>
           </div>
           <span
             class="label"
-            data-v-57498419=""
+            data-v-84df1bb9=""
           >
             Résumé
           </span>
         </div>
         <div
           class="step"
-          data-v-57498419=""
+          data-v-84df1bb9=""
         >
           <div
             class="circle"
-            data-v-57498419=""
+            data-v-84df1bb9=""
           >
             <span
-              data-v-57498419=""
+              data-v-84df1bb9=""
             >
               3
             </span>
           </div>
           <span
             class="label"
-            data-v-57498419=""
+            data-v-84df1bb9=""
           >
             Ressources
           </span>
         </div>
         <div
           class="step"
-          data-v-57498419=""
+          data-v-84df1bb9=""
         >
           <div
             class="circle"
-            data-v-57498419=""
+            data-v-84df1bb9=""
           >
             <span
-              data-v-57498419=""
+              data-v-84df1bb9=""
             >
               4
             </span>
           </div>
           <span
             class="label"
-            data-v-57498419=""
+            data-v-84df1bb9=""
           >
             Syllabus
           </span>

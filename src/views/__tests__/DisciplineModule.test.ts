@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import DisciplineModule from '../DisciplineModule.vue';
-import { DATA } from '@/learn/modules/discipline';
+import { DATA } from '@/features/learn/modules/discipline';
 import type { FlipStep } from '@/types/learn/discipline';
 
 const routing = vi.hoisted(() => ({

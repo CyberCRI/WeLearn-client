@@ -62,12 +62,14 @@ src/
                      #   chat/      stores chat, chatHistory; the chat components, history panel, citation cards
                      #   syllabus/  the /tutor page (tutor is being renamed syllabus): stores tutor (wizard), course,
                      #              connections, courseDraft, syllabusEval; md-to-docx
+                     #   learn/     the Learn hub: moduleList.ts, progress.ts, modules/<id>.ts (structure), components
+                     #              (steps/, discipline/), useDisciplineModule (screen state machine), useOpenAll
   api/               # one file per API router (chat = /qna, search, syllabus = /tutor, user, metric, bibliography),
                      # on top of http.ts (axios instance, auth headers) and requests.ts (baseGetAxios..., fetchStream)
-  components/        # shared UI (buttons, modals, pills, inputs, icons/); learn/ (steps/, discipline/) is not moved yet
-  learn/             # Learn hub (not moved yet): modules list (moduleList.ts), progress, per-module structure (modules/<id>.ts)
+  components/        # shared UI (buttons, modals, pills, inputs, ProgressBar, icons/); evaluation/ = the self-evaluation
+                     # screens that Learn and the syllabus both ask (AutoEvaluationStart/End, their questions and scales)
   stores/            # shared stores: featureFlip, metrics
-  composables/       # shared: useEvalForms; learn's useDisciplineModule (screen state machine) and useOpenAll (not moved yet)
+  composables/       # shared: useEvalForms (which self-evaluation forms are done)
   utils/             # shared: storage.ts, apiErrors.ts, analytics.ts, keycloak.ts, citations.ts, markdown.ts, ...
   localisation/      # en.ts / fr.ts (+ authentication/, learn/ sub-namespaces); learn/content/ holds the learn module text, outside vue-i18n
   types/             # shared types; learn/ has the learn modules' (discipline.ts, modules.ts)
@@ -91,7 +93,7 @@ tests/unit.setup.ts  # global $t mock → returns the key
 
    The syllabus code is in `src/features/syllabus/` (stores: `tutor` for the wizard, `course`, `connections`, `courseDraft`, `syllabusEval`). Where `syllabusV2` is on (`dev`, `staging`), the page first asks a self-evaluation (`syllabusEval` store, first time only), then the path (`PathChoice.vue`): "from scratch" runs the same wizard, "I have a course" runs `ExistingCourseFlow.vue` (one course file → review the course → sustainability additions → updated syllabus; `course` and `connections` stores). A logged-in teacher can keep a draft of that path in the browser (`courseDraft` store).
 
-5. **`/learn` (Learn / Se former):** a hub of short modules listed in `src/learn/moduleList.ts`, each behind its own feature flip (`learnFoundations` and `learnFrameworks` on `dev` and `staging` only, `learnDiscipline` everywhere); the hub lists and numbers only the enabled ones. `foundations` and `frameworks` run in `LearnModule.vue` from typed steps, with progress through `src/learn/progress.ts`. Module content stays in the front, in two parts: the structure (`src/learn/modules/<id>.ts`: ids, order, answers, the same in every language) and one text file per language (`src/localisation/learn/content/<id>.<lang>.ts`, typed from the structure's ids, not in vue-i18n). `buildModule` merges them, and components only read content through `getModuleContent` / `useModuleContent`. UI labels (buttons, kickers, tags) go in vue-i18n under `learn.module.*` / `learn.discipline.*`, never in the content. `/learn/discipline` (old `/microlearning`, which redirects) is the discipline module: a screen state machine in `useDisciplineModule` (welcome → briefing → self-eval before → trail of steps → self-eval after → complete). Its content follows the same split: `DISCIPLINES` and `buildDiscipline` in `src/learn/modules/discipline.ts`, the text in `src/localisation/learn/content/discipline.<lang>.ts`. The self-evaluation answers are sent once each to `/metric/form_data` (`useEvalForms`, which keeps in localStorage which forms are done); the other answers stay in memory.
+5. **`/learn` (Learn / Se former):** a hub of short modules listed in `src/features/learn/moduleList.ts`, each behind its own feature flip (`learnFoundations` and `learnFrameworks` on `dev` and `staging` only, `learnDiscipline` everywhere); the hub lists and numbers only the enabled ones. `foundations` and `frameworks` run in `LearnModule.vue` from typed steps, with progress through `src/features/learn/progress.ts`. Module content stays in the front, in two parts: the structure (`src/features/learn/modules/<id>.ts`: ids, order, answers, the same in every language) and one text file per language (`src/localisation/learn/content/<id>.<lang>.ts`, typed from the structure's ids, not in vue-i18n). `buildModule` merges them, and components only read content through `getModuleContent` / `useModuleContent`. UI labels (buttons, kickers, tags) go in vue-i18n under `learn.module.*` / `learn.discipline.*`, never in the content. `/learn/discipline` (old `/microlearning`, which redirects) is the discipline module: a screen state machine in `useDisciplineModule` (welcome → briefing → self-eval before → trail of steps → self-eval after → complete). Its content follows the same split: `DISCIPLINES` and `buildDiscipline` in `src/features/learn/modules/discipline.ts`, the text in `src/localisation/learn/content/discipline.<lang>.ts`. The self-evaluation answers are sent once each to `/metric/form_data` (`useEvalForms`, which keeps in localStorage which forms are done); the other answers stay in memory.
 6. **`/search`:** document similarity search (the query needs >5 words or >50 chars) plus SDG detection (`/search/sdg_classify`: the API calls an external classifier, VU Amsterdam's Aurora, so the browser never does).
 7. **`/bookmarks`:** the saved documents, with a bibliography export.
 8. Other routes: `/profile` (accounts only), `/mes-choix` (privacy choices, where `analytics` is on), `/about`, `/terms`, `/register` and `/request-university` (reached from the Keycloak login, no header or nav: `meta.hideTemplate`), `/login` (back from the account set-up email) and the hidden `/features`.
@@ -120,7 +122,7 @@ The nav entries and routes are gated by `featureFlip` store flags (see Conventio
     - Feedback: `TooltipComponent`, `ToasterComponent`
     - Loading and errors: `LoadingComponent`, `ErrorComponent`
     - Layout: `ColumnTemplate`
-    - Progress: `learn/ProgressBar`
+    - Progress: `ProgressBar`, and the self-evaluation screens in `evaluation/`
     - Icons: anything in `icons/`
   - If an existing component is close but not quite right, extend it with a prop or slot without breaking current usages. Don't fork it. If you really must fork, add a `// ponytail:` comment explaining why.
   - Views in `src/views/` should mostly compose components and wire stores. Don't hand-code buttons, modals, inputs or inline SVGs in a page.
