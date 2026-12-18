@@ -717,6 +717,10 @@ export interface paths {
      * Record the user's privacy choices
      * @description Record each choice as a new row, kept as proof; a refusal too. Answers the
      *     choices in force afterwards, as GET /consents does.
+     *
+     *     A research choice with `invite_code` joins the study of that invitation
+     *     link: it needs an account logged in through one of the study's identity
+     *     providers while the study is open.
      */
     post: operations['user-add_user_consents'];
     delete?: never;
@@ -780,6 +784,29 @@ export interface paths {
      *     without a session.
      */
     post: operations['user-logout'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/user/research-invites/{code}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Whether the caller can join the study of an invitation link
+     * @description Not eligible, with the reason, for an unknown code, a study that is over, a
+     *     guest (no bearer token) or a login through another identity provider than
+     *     the study's. `answered` tells whether the account has already made a
+     *     research choice for this study.
+     */
+    get: operations['user-get_user_research_invite'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1479,6 +1506,8 @@ export interface components {
     ConsentsRequest: {
       /** Choices */
       choices: components['schemas']['ConsentChoice'][];
+      /** Invite Code */
+      invite_code?: string | null;
       /** Policy Version */
       policy_version: string;
       source: components['schemas']['ConsentSource'];
@@ -1587,9 +1616,14 @@ export interface components {
       doc_id: string;
       /**
        * Message Id
-       * Format: uuid
+       * @description The answer or search that returned the document.
        */
-      message_id: string;
+      message_id?: string | null;
+      /**
+       * Thread Id
+       * @description The chat thread of the click. Used when message_id is missing or is not the message that returned the document: the click then goes to the latest answer of the thread that returned it.
+       */
+      thread_id?: string | null;
     };
     /** DocumentIDs */
     DocumentIDs: {
@@ -1893,6 +1927,36 @@ export interface components {
       form_name: string;
       /** Question */
       question: string;
+    };
+    /**
+     * ResearchInviteRefusal
+     * @description Why an invitation link cannot enrol the caller in its study.
+     * @enum {string}
+     */
+    ResearchInviteRefusal:
+      | 'INVITE_NOT_FOUND'
+      | 'STUDY_OVER'
+      | 'ACCOUNT_REQUIRED'
+      | 'WRONG_IDENTITY_PROVIDER';
+    /**
+     * ResearchInviteResponse
+     * @description Whether the caller can join the study of an invitation link. `label` (the
+     *     group) and `identity_providers` (the logins the study accepts, empty: any)
+     *     are set once the code exists and its study is open.
+     */
+    ResearchInviteResponse: {
+      /**
+       * Answered
+       * @default false
+       */
+      answered: boolean;
+      /** Eligible */
+      eligible: boolean;
+      /** Identity Providers */
+      identity_providers?: string[];
+      /** Label */
+      label?: string | null;
+      reason?: components['schemas']['ResearchInviteRefusal'] | null;
     };
     /** RowCorpusQtyDocInfo */
     RowCorpusQtyDocInfo: {
@@ -4156,7 +4220,7 @@ export interface operations {
           'application/json': components['schemas']['ConsentsResponse'];
         };
       };
-      /** @description No session cookie or bearer token, or invalid or expired token */
+      /** @description No session cookie or bearer token, invalid or expired token, or an `invite_code` sent by a guest (code ACCOUNT_REQUIRED) */
       401: {
         headers: {
           [name: string]: unknown;
@@ -4165,7 +4229,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse'];
         };
       };
-      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      /** @description The access of a time-limited account has ended (code ACCESS_EXPIRED), or the `invite_code` cannot be used: INVITE_NOT_FOUND, STUDY_OVER or WRONG_IDENTITY_PROVIDER */
       403: {
         headers: {
           [name: string]: unknown;
@@ -4308,6 +4372,64 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['LogoutResponse'];
+        };
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  'user-get_user_research_invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ResearchInviteResponse'];
+        };
+      };
+      /** @description Invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The access of a time-limited account (Google or email/password login) has ended (code ACCESS_EXPIRED) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Keycloak unavailable, or bearer tokens not accepted because Keycloak is not configured (code AUTH_NOT_CONFIGURED) */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error */

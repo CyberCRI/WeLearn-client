@@ -37,10 +37,12 @@ const props = defineProps<{
   focusedSource?: { url: string } | null;
   // the answer or the search these sources came from, sent with a clicked source
   messageId?: string | null;
+  // chat: the thread of the answer, sent too, as the message id is lost on a reload
+  threadId?: string | null;
 }>();
 
 const recordClick = (docId: string) =>
-  metricsStore.recordClickedDocument(docId, props.messageId ?? null);
+  metricsStore.recordClickedDocument(docId, props.messageId ?? null, props.threadId ?? null);
 
 const HIGHLIGHT_DURATION = 2500;
 const listElement = ref<HTMLElement | null>(null);

@@ -15,8 +15,10 @@ describe('updateClickedDocument', () => {
     await expect(updateClickedDocument('', 'message')).rejects.toThrow('Document ID is required');
   });
 
-  it('requires a message id', async () => {
-    await expect(updateClickedDocument('doc', '')).rejects.toThrow('Message ID is required');
+  it('requires a message or a thread id', async () => {
+    await expect(updateClickedDocument('doc', '', null)).rejects.toThrow(
+      'Message or thread ID is required'
+    );
   });
 
   it('posts the trimmed ids and returns the response data', async () => {
@@ -24,13 +26,32 @@ describe('updateClickedDocument', () => {
       ReturnType<typeof basePostAxios>
     >);
 
-    const result = await updateClickedDocument(' doc ', ' message ');
+    const result = await updateClickedDocument(' doc ', ' message ', ' thread ');
 
     expect(basePostAxios).toHaveBeenCalledWith('/metric/clicked_document', {
       doc_id: 'doc',
-      message_id: 'message'
+      message_id: 'message',
+      thread_id: 'thread'
     });
     expect(result).toBe('ok');
+  });
+
+  it('sends only the ids it has', async () => {
+    vi.mocked(basePostAxios).mockResolvedValue({ data: 'ok' } as Awaited<
+      ReturnType<typeof basePostAxios>
+    >);
+
+    await updateClickedDocument('doc', null, 'thread');
+    await updateClickedDocument('doc', 'message');
+
+    expect(basePostAxios).toHaveBeenNthCalledWith(1, '/metric/clicked_document', {
+      doc_id: 'doc',
+      thread_id: 'thread'
+    });
+    expect(basePostAxios).toHaveBeenNthCalledWith(2, '/metric/clicked_document', {
+      doc_id: 'doc',
+      message_id: 'message'
+    });
   });
 });
 

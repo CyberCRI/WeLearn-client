@@ -62,6 +62,7 @@ onBeforeMount(() => {
         :numbers="citedSources.map(({ number }) => number)"
         :focusedSource="chatstore.focusedSource"
         :messageId="chatstore.lastMessageId"
+        :threadId="chatstore.currentThreadId"
         :isSourcesError="computedStatus === CHAT_STATUS.ERROR"
         :isFetchingSources="computedStatus === CHAT_STATUS.SEARCHING"
         :isLoadingSources="chatstore.isLoadingSources"

@@ -1,8 +1,8 @@
 // calls to the API's metric router (/metric)
-import type { ApiResponse } from '@/types/api';
+import type { ApiRequestBody, ApiResponse } from '@/types/api';
 import { baseGetAxios, basePostAxios } from './requests';
 
-export const postClickedDocument = (body: { doc_id: string; message_id: string }) =>
+export const postClickedDocument = (body: ApiRequestBody<'/metric/clicked_document'>) =>
   basePostAxios('/metric/clicked_document', body);
 
 export const postSyllabusDownloaded = () => basePostAxios('/metric/syllabus_downloaded');

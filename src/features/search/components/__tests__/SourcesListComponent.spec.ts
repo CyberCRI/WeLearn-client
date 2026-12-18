@@ -49,7 +49,10 @@ describe('SourcesListComponent in the chat', () => {
     setActivePinia(createPinia());
   });
 
-  const mountChatList = (focusedSource: { url: string } | null = null) =>
+  const mountChatList = (
+    focusedSource: { url: string } | null = null,
+    ids: { messageId?: string | null; threadId?: string | null } = {}
+  ) =>
     mount(SourcesListComponent, {
       props: {
         isSourcesError: false,
@@ -57,7 +60,8 @@ describe('SourcesListComponent in the chat', () => {
         cardType: 'simple',
         sourcesList: SOURCES,
         numbers: [2, 5],
-        focusedSource
+        focusedSource,
+        ...ids
       },
       global: { stubs: { CardSimpleComponent: true } },
       attachTo: document.body
@@ -112,7 +116,7 @@ describe('SourcesListComponent in the chat', () => {
 
     wrapper.findComponent({ name: 'CardSimpleComponent' }).props('docMetrics')('https://a.org');
 
-    expect(record).toHaveBeenCalledWith('https://a.org', 'message-1');
+    expect(record).toHaveBeenCalledWith('https://a.org', 'message-1', null);
   });
 
   it('records a source opened from its details popup', async () => {
@@ -133,7 +137,7 @@ describe('SourcesListComponent in the chat', () => {
     expect(popupCard.props('id')).toBe('https://a.org');
     popupCard.props('docMetrics')!('https://a.org');
 
-    expect(record).toHaveBeenCalledWith('https://a.org', 'message-1');
+    expect(record).toHaveBeenCalledWith('https://a.org', 'message-1', null);
     wrapper.unmount();
   });
 
@@ -143,7 +147,17 @@ describe('SourcesListComponent in the chat', () => {
 
     wrapper.findComponent({ name: 'CardSimpleComponent' }).props('docMetrics')('https://a.org');
 
-    expect(record).toHaveBeenCalledWith('https://a.org', null);
+    expect(record).toHaveBeenCalledWith('https://a.org', null, null);
+    wrapper.unmount();
+  });
+
+  it('records a clicked source of the chat with its thread', () => {
+    const record = vi.spyOn(useMetricsStore(), 'recordClickedDocument').mockResolvedValue();
+    const wrapper = mountChatList(null, { messageId: null, threadId: 'thread-1' });
+
+    wrapper.findComponent({ name: 'CardSimpleComponent' }).props('docMetrics')('https://a.org');
+
+    expect(record).toHaveBeenCalledWith('https://a.org', null, 'thread-1');
     wrapper.unmount();
   });
 });
