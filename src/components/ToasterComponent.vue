@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import CloseButton from '@/components/CloseButton.vue';
+
 defineProps({
   title: {
     type: String,
@@ -16,14 +18,26 @@ defineProps({
   headingTag: {
     type: String,
     default: 'h1'
+  },
+  // an app-wide message (App.vue): fixed at the bottom of the screen
+  isFloating: {
+    type: Boolean,
+    default: false
+  },
+  // a close button, which emits close
+  isClosable: {
+    type: Boolean,
+    default: false
   }
 });
+const emit = defineEmits<{ close: [] }>();
 </script>
 <template>
-  <div class="toaster" :class="level">
+  <div class="toaster" :class="[level, { 'is-floating': isFloating, 'is-closable': isClosable }]">
     <component :is="headingTag" class="header">{{ title }}</component>
     <p v-if="description" class="body">{{ description }}</p>
     <slot></slot>
+    <CloseButton v-if="isClosable" class="close" @click="emit('close')" />
   </div>
 </template>
 <style scoped>
@@ -59,5 +73,29 @@ defineProps({
 .body {
   width: 100%;
   padding: 1rem 0;
+}
+
+.toaster.is-floating {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(32rem, calc(100% - 2rem));
+}
+
+.toaster.is-closable {
+  position: relative;
+  padding-right: 3rem;
+}
+
+.toaster.is-floating.is-closable {
+  position: fixed;
+}
+
+.close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
 }
 </style>

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import BookmarkErrorNotice from '../BookmarkErrorNotice.vue';
+import CloseButton from '@/components/CloseButton.vue';
 import { useBookmarksStore } from '@/features/user/stores/bookmarks';
 
 describe('BookmarkErrorNotice', () => {
@@ -33,7 +34,7 @@ describe('BookmarkErrorNotice', () => {
     store.errorCode = 'UNKNOWN_ERROR';
     const wrapper = mount(BookmarkErrorNotice);
 
-    await wrapper.find('[data-testid="closeBookmarkError"]').trigger('click');
+    await wrapper.findComponent(CloseButton).trigger('click');
 
     expect(store.hasBookmarkError).toBe(false);
     expect(store.errorCode).toBe('');

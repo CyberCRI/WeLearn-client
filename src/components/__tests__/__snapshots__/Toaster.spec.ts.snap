@@ -19,5 +19,6 @@ exports[`ToasterComponent > renders properly 1`] = `
   </p>
   
   
+  <!--v-if-->
 </div>
 `;

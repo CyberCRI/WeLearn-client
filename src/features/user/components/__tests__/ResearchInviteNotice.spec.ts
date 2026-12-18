@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import ResearchInviteNotice from '../ResearchInviteNotice.vue';
+import CloseButton from '@/components/CloseButton.vue';
 import { useResearchInviteStore } from '@/features/user/stores/researchInvite';
 
 describe('ResearchInviteNotice', () => {
@@ -23,7 +24,7 @@ describe('ResearchInviteNotice', () => {
     expect(notice.text()).toContain('researchInvite.ended.title');
     expect(notice.text()).toContain('researchInvite.ended.description');
 
-    await wrapper.get('[data-testid="research-invite-ended-close"]').trigger('click');
+    await wrapper.findComponent(CloseButton).trigger('click');
     expect(store.isEndedNoticeOpen).toBe(false);
     expect(wrapper.find('[data-testid="research-invite-ended"]').exists()).toBe(false);
   });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ClosableToast from '@/components/ClosableToast.vue';
+import ToasterComponent from '@/components/ToasterComponent.vue';
 import { useResearchInviteStore } from '@/features/user/stores/researchInvite';
 
 const researchInvite = useResearchInviteStore();
@@ -7,12 +7,15 @@ const researchInvite = useResearchInviteStore();
 
 <template>
   <!-- in App.vue: the kept code of a study link is checked at each start, on any page -->
-  <ClosableToast
+  <ToasterComponent
     v-if="researchInvite.isEndedNoticeOpen"
+    headingTag="h2"
+    role="status"
+    data-testid="research-invite-ended"
     :title="$t('researchInvite.ended.title')"
     :description="$t('researchInvite.ended.description')"
-    data-testid="research-invite-ended"
-    closeTestId="research-invite-ended-close"
+    isFloating
+    isClosable
     @close="researchInvite.closeEndedNotice"
   />
 </template>
