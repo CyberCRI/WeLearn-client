@@ -130,6 +130,13 @@ const router = createRouter({
       // no accounts outside dev
       beforeEnter: () => (useAuthStore().shouldAuthenticate ? true : '/')
     },
+    // a research study's invitation link: open to guests, who are asked to log in there
+    {
+      path: '/etude/:code',
+      name: 'researchInvite',
+      component: () => import('@/views/ResearchInvitePage.vue'),
+      meta: { isHidden: true }
+    },
     // the privacy choices of guests and accounts alike; the purposes asked there need analytics.
     // reached from the footer or the profile, never where a disabled page sends the user
     {

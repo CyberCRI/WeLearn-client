@@ -254,7 +254,7 @@ The WeLearn platform uses trackers (mainly your browser's local storage) that ar
 - your progress in the Learn modules;
 - if you choose to, the draft of your course (logged-in accounts only);
 - for a guest, the syllabus waiting to be downloaded during the login, for 24 hours at most;
-- your consent choices;
+- if you open the invitation link of a research study, its code, until you answer the study's consent request;
 - the last known number of documents in WeLearn, shown if it cannot be loaded.
 
 The text of your conversations and searches is not kept from one tab to another. Our login service (Keycloak) also sets, on its own domain, the cookies needed for your login.
