@@ -21,6 +21,8 @@ vi.mock('@/features/user/stores/auth', () => ({ useAuthStore: () => auth }));
 
 const corpus = (name: string, category: string | null) => ({ name, category }) as Corpus;
 const doc = (id: string) => ({ payload: { document_id: id } }) as Document;
+// a server error is not tried again, unlike a request refused with no response
+const serverError = () => Object.assign(new Error('status 500'), { response: { status: 500 } });
 
 describe('sources store', () => {
   beforeEach(() => {
@@ -73,9 +75,30 @@ describe('sources store', () => {
 
     it('rethrows a request error', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.mocked(baseGetAxios).mockRejectedValue(new Error('Network Error'));
+      vi.mocked(baseGetAxios).mockRejectedValue(serverError());
 
-      await expect(useSourcesStore().getSourcesList()).rejects.toThrow('Network Error');
+      await expect(useSourcesStore().getSourcesList()).rejects.toThrow('status 500');
+    });
+
+    // the burst of calls after a login goes over the api's rate limit: refused without cors
+    // headers, with no response to read
+    it('tries once more when the request is refused', async () => {
+      vi.useFakeTimers();
+      try {
+        vi.mocked(baseGetAxios)
+          .mockRejectedValueOnce(new Error('Network Error'))
+          .mockResolvedValue([corpus('ted', 'video')]);
+        const store = useSourcesStore();
+
+        const loading = store.getSourcesList();
+        await vi.runAllTimersAsync();
+        await loading;
+
+        expect(baseGetAxios).toHaveBeenCalledTimes(2);
+        expect(store.sourcesList).toEqual({ video: [corpus('ted', 'video')] });
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
@@ -99,7 +122,7 @@ describe('sources store', () => {
 
     it('keeps an empty list when the request fails', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.mocked(baseGetAxios).mockRejectedValue(new Error('Network Error'));
+      vi.mocked(baseGetAxios).mockRejectedValue(serverError());
       const store = useSourcesStore();
 
       await store.getInfoPerCorpus();
@@ -114,7 +137,7 @@ describe('sources store', () => {
       await useSourcesStore().getInfoPerCorpus();
 
       setActivePinia(createPinia());
-      vi.mocked(baseGetAxios).mockRejectedValue(new Error('Network Error'));
+      vi.mocked(baseGetAxios).mockRejectedValue(serverError());
       const store = useSourcesStore();
       await store.getInfoPerCorpus();
 

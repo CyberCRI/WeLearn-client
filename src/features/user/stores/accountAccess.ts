@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import i18n from '@/localisation/i18n';
 import { useAuthStore } from '@/features/user/stores/auth';
 import { getAccountAccess } from '@/api/user';
+import { retryOnceIfRateLimited } from '@/utils/apiErrors';
 import { getFromStorage, saveToStorage } from '@/utils/storage';
 import { formatDay } from '@/utils/time';
 import type { ApiSchema } from '@/types/api';
@@ -72,7 +73,7 @@ export const useAccountAccessStore = defineStore('accountAccess', () => {
       return;
     }
     try {
-      access.value = await getAccountAccess();
+      access.value = await retryOnceIfRateLimited(getAccountAccess);
     } catch (error) {
       // a 403 ACCESS_EXPIRED already logs the user out
       console.error('Failed to fetch the account access:', error);

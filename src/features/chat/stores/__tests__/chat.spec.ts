@@ -239,7 +239,7 @@ describe('chat store', () => {
     it('keeps the chat on screen and the thread when the history cannot be loaded', async () => {
       const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
       localStorage.setItem('chatThreadId', 'thread-1');
-      vi.mocked(baseGetAxios).mockRejectedValue(new Error('network'));
+      vi.mocked(baseGetAxios).mockRejectedValue(apiError(500, 'INTERNAL_ERROR'));
       const store = useChatStore();
       store.chatMessagesList = [{ role: 'user', content: 'hi' }];
       store.chatStatus = CHAT_STATUS.DONE;
@@ -1613,9 +1613,36 @@ describe('chat store', () => {
       ]);
     });
 
+    // the burst of calls after a login goes over the api's rate limit: refused without cors
+    // headers, with no response to read
+    it('tries once more when the calls after a login are refused', async () => {
+      vi.useFakeTimers();
+      try {
+        // the latest thread and its history are each refused once
+        const refused = new Set<string>();
+        vi.mocked(baseGetAxios).mockImplementation(async (url: string) => {
+          if (!refused.has(url)) {
+            refused.add(url);
+            throw new Error('Network Error');
+          }
+          return url === LATEST ? { thread_id: 'thread-1' } : HISTORY;
+        });
+        const store = useChatStore();
+
+        const restoring = store.restoreLatestThread();
+        await vi.runAllTimersAsync();
+        await restoring;
+
+        expect(store.chatMessagesList).toEqual(HISTORY);
+        expect(restoredFor()).toBe(ACCOUNT);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('only logs an error', async () => {
       const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.mocked(baseGetAxios).mockRejectedValue(new Error('network'));
+      vi.mocked(baseGetAxios).mockRejectedValue(apiError(500, 'INTERNAL_ERROR'));
       const store = useChatStore();
 
       await expect(store.restoreLatestThread()).resolves.toBeUndefined();

@@ -163,7 +163,9 @@ describe('account access store', () => {
   });
 
   it('keeps quiet when the call fails', async () => {
-    fetchMocks.getAccountAccess.mockRejectedValue(new Error('403'));
+    fetchMocks.getAccountAccess.mockRejectedValue(
+      Object.assign(new Error('403'), { response: { status: 403 } })
+    );
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const store = useAccountAccessStore();
 

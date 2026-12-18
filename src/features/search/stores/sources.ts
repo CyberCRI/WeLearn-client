@@ -7,7 +7,7 @@ import type { ApiResponse } from '@/types/api';
 import { exportBibliography } from '@/api/bibliography';
 import { track } from '@/utils/analytics';
 import { useAuthStore } from '@/features/user/stores/auth';
-import { isAccountRequired } from '@/utils/apiErrors';
+import { isAccountRequired, retryOnceIfRateLimited } from '@/utils/apiErrors';
 import { getFromStorage, saveToStorage } from '@/utils/storage';
 
 export const useSourcesStore = defineStore('sources', () => {
@@ -24,7 +24,7 @@ export const useSourcesStore = defineStore('sources', () => {
     }
 
     try {
-      const fetchedCorpus = await getCollections();
+      const fetchedCorpus = await retryOnceIfRateLimited(getCollections);
       fetchedCorpus.sort((a, b) => a.name.localeCompare(b.name));
 
       // a corpus without category lands under "null", as it always has
@@ -60,7 +60,7 @@ export const useSourcesStore = defineStore('sources', () => {
       return;
     }
     try {
-      const response = await fetchInfoPerCorpus();
+      const response = await retryOnceIfRateLimited(fetchInfoPerCorpus);
       infoPerCorpus.value = response;
       const totalDocsInQdrant = response.reduce((acc, curr) => {
         acc = acc + curr.qty_in_qdrant;

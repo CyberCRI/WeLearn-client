@@ -88,6 +88,7 @@ describe('retryOnceIfRateLimited', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('answers at once when the request goes through', async () => {
@@ -98,6 +99,7 @@ describe('retryOnceIfRateLimited', () => {
   });
 
   it('tries once more a second after a rate limited request', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
     const request = vi.fn().mockRejectedValueOnce(rateLimited()).mockResolvedValue('ok');
 
     const answer = retryOnceIfRateLimited(request);
@@ -107,6 +109,19 @@ describe('retryOnceIfRateLimited', () => {
 
     expect(await answer).toBe('ok');
     expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  // the requests of one burst, retried at the same time, would go over the limit again
+  it('spreads the retries of a burst over two more seconds', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const request = vi.fn().mockRejectedValueOnce(rateLimited()).mockResolvedValue('ok');
+
+    const answer = retryOnceIfRateLimited(request);
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(request).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect(await answer).toBe('ok');
   });
 
   it('waits what the api asks, five seconds at most', async () => {
