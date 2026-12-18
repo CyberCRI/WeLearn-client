@@ -51,7 +51,7 @@ CI (`.github/workflows/ci.yml`) runs `yarn lint:check`, `yarn format:check`, `ya
 ```
 src/
   main.ts            # creates the app, then waits for authStore.init() (Keycloak) before mounting
-  App.vue            # layout + boot calls: sources, corpus info, user/session (then latest chat thread, guest quota), bookmarks, account access
+  App.vue            # layout + boot calls: user/session first, then latest chat thread, guest quota, sources, corpus info, bookmarks, account access
   router/index.ts    # routes + auth guard + query-param carry-over
   views/             # one per route: assembles the features' components
   layouts/           # app shell and page templates: AppLayout, AppHeader, nav/, FooterComponent, ColumnTemplate, AuthPageLayout
@@ -79,7 +79,7 @@ tests/unit.setup.ts  # global $t mock → returns the key
 
 ## User flow
 
-1. **Boot:** `main.ts` → `authStore.init()` (Keycloak `check-sso`) → mount. `App.vue` then calls `/user/user_and_session` (guests get a session too; it stores `sessionId` in localStorage, and that value is sent as the `X-Session-Id` header), then restores the latest chat thread and the guest quota (`guestQuota` store). It also loads the source/corpus lists, the bookmarks (accounts only) and, for a logged-in user, `/user/access` (`accountAccess` store: a Google or email login is limited in time).
+1. **Boot:** `main.ts` → `authStore.init()` (Keycloak `check-sso`) → mount. `App.vue` first calls `/user/user_and_session` and waits for it (guests get a session too; it stores `sessionId` in localStorage, and that value is sent as the `X-Session-Id` header, so every later call carries it). Then, in parallel: the latest chat thread, the guest quota (`guestQuota` store) and the privacy choices, the source/corpus lists, the bookmarks (accounts only) and, for a logged-in user, `/user/access` (`accountAccess` store: a Google or email login is limited in time). When the session can't be made (no answer or a 5xx), `ErrorComponent` asks to reload.
 2. **Auth:** a route with `meta.requiresAuth` sends a guest to the Keycloak login, or opens the sign-up prompt when it also has `meta.signupPromptReason` (`/bookmarks`). `/register` is the sign-up form: `authStore.register` posts to `/user/signup` and Keycloak emails a link to set the password. Auth is enforced where the `auth` feature flip is on (`auth` in `src/featureEnvironments.json` → `authStore.shouldAuthenticate`): every environment today, the `test` build included. Where it is off, the guard lets everything through.
 3. `/` redirects to **`/q-and-a` (Chat)**. The user asks a question with optional SDG/corpus filters (`filters` store). The answer is streamed from `/qna/chat/agent_stream` through `fetchStream`, and `chatStatus` moves through the `CHAT_STATUS` states. Cited sources can be bookmarked.
 4. **`/tutor` (Syllabus):** where `syllabusV2` is off (`test`, `prod`), `TutorPage.vue` only shows `ScratchWizard.vue`, a 4-step wizard driven by `tutor` store `step`:

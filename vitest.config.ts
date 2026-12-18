@@ -25,10 +25,10 @@ export default mergeConfig(
         ],
         reporter: ['text-summary', 'html'],
         // floor a little under the current coverage, raise it as tests are added
-        statements: 96,
+        statements: 98,
         branches: 94,
         functions: 94,
-        lines: 96
+        lines: 98
       }
     }
   })

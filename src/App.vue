@@ -11,6 +11,7 @@ import SessionExpiredModal from '@/features/user/components/modals/SessionExpire
 import AccessEndedModal from '@/features/user/components/modals/AccessEndedModal.vue';
 import LimitedAccessModal from '@/features/user/components/modals/LimitedAccessModal.vue';
 import BookmarkErrorNotice from '@/features/user/components/BookmarkErrorNotice.vue';
+import ErrorComponent from '@/components/ErrorComponent.vue';
 import { useSourcesStore } from '@/features/search/stores/sources';
 import { useBookmarksStore } from '@/features/user/stores/bookmarks';
 import { getQueryParamValue } from '@/utils/urlsUtils';
@@ -32,19 +33,33 @@ const fetchError = ref(false);
 
 const authStore = useAuthStore();
 
-// guests get a session too: the API links their anonymous user to the account when they sign up
+// no answer, or a server error: the app can't work without a session. a rate-limited guest gets
+// the sign-up prompt, and a 401 or an ended access logs out with its own message
+const isBootFailure = (error: unknown) => {
+  const status = (error as { response?: { status?: number } })?.response?.status;
+  return status === undefined || status >= 500;
+};
+
+// guests get a session too: the API links their anonymous user to the account when they sign up.
+// the session comes first, so every other call carries its id (the research data needs it)
 async function initCalls() {
+  let hasSession = true;
+  try {
+    await getUserAndSession(getQueryParamValue('referer') || '');
+  } catch (error) {
+    hasSession = false;
+    if (isBootFailure(error)) fetchError.value = true;
+  }
+
   try {
     await Promise.all([
       getInfoPerCorpus(),
       getSourcesList(),
-      // once the session belongs to the account (a guest who logged in gets the account's user):
-      // its latest chat is looked up through that session
-      // the guest quota is counted per session user, so it is read once the session exists,
-      // and so are the privacy choices the API records for that user
-      getUserAndSession(getQueryParamValue('referer') || '').then(() =>
-        Promise.all([chatStore.restoreLatestThread(), guestQuota.refresh(), consent.syncWithApi()])
-      ),
+      // answered for the session's user (a guest who logged in gets the account's user): the
+      // latest chat, the guest quota and the privacy choices the API records
+      ...(hasSession
+        ? [chatStore.restoreLatestThread(), guestQuota.refresh(), consent.syncWithApi()]
+        : []),
       // bookmarks need an account
       ...(authStore.isGuest ? [] : [getBookmarks()]),
       // a Google or email login is limited in time: says so once, the profile shows what is left
@@ -55,13 +70,9 @@ async function initCalls() {
   }
 }
 
-onMounted(async () => {
+onMounted(() => {
   dropExpiredPendingSyllabus();
-  try {
-    await initCalls();
-  } catch (error) {
-    fetchError.value = true;
-  }
+  void initCalls();
 });
 </script>
 
@@ -73,6 +84,7 @@ onMounted(async () => {
     <AccessEndedModal />
     <LimitedAccessModal />
     <BookmarkErrorNotice />
+    <ErrorComponent v-if="fetchError" />
 
     <AppLayout>
       <template #header v-if="!$route.meta.hideTemplate">
