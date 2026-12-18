@@ -139,12 +139,14 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  function login(redirectUri?: string): void {
+  // idpHint: the alias of an identity provider keycloak sends to straight away (a research study's)
+  function login(redirectUri?: string, idpHint?: string): void {
     track('Login Clicked', {});
     saveToStorage(LOGIN_PENDING_KEY, true);
     keycloak.login({
       redirectUri: redirectUri || window.location.origin,
-      locale: i18n.global.locale.value
+      locale: i18n.global.locale.value,
+      ...(idpHint && { idpHint })
     });
   }
 
@@ -156,10 +158,12 @@ export const useAuthStore = defineStore('auth', () => {
   // isExpired / isAccessEnded: the app ends the session itself, not the user, so it explains why
   // after the redirect. an options object, so a click event passed by `@click="logout"` can't
   // turn them on
+  // redirectUri: the page to come back to, the app's home by default
   async function logout({
     isExpired = false,
-    isAccessEnded = false
-  }: { isExpired?: boolean; isAccessEnded?: boolean } = {}): Promise<void> {
+    isAccessEnded = false,
+    redirectUri = window.location.origin
+  }: { isExpired?: boolean; isAccessEnded?: boolean; redirectUri?: string } = {}): Promise<void> {
     if (isLoggingOut || !keycloak.authenticated) return;
 
     isLoggingOut = true;
@@ -178,9 +182,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
     useUserStore().forgetUser();
     try {
-      await keycloak.logout({
-        redirectUri: window.location.origin
-      });
+      await keycloak.logout({ redirectUri });
     } catch (error) {
       isLoggingOut = false;
       clearFromStorage(SESSION_EXPIRED_KEY);

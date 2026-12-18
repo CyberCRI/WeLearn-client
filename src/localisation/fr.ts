@@ -540,6 +540,39 @@ export const fr = {
       recordError: "Votre choix n'a pas pu être enregistré. Réessayez plus tard."
     }
   },
+  researchInvite: {
+    page: {
+      title: 'Étude de recherche',
+      group: 'Groupe : {label}',
+      checking: 'Vérification de votre invitation…',
+      intro:
+        "Vous êtes invité·e à participer à une étude de recherche sur l'usage de WeLearn. Connectez-vous avec votre compte universitaire : une fenêtre vous demandera ensuite votre accord.",
+      login: 'Me connecter avec mon compte universitaire',
+      wrongProvider:
+        "Vous êtes connecté·e avec un autre compte que celui demandé par l'étude. Déconnectez-vous, puis reconnectez-vous avec votre compte universitaire.",
+      logout: 'Me déconnecter',
+      asking: 'Répondez dans la fenêtre pour participer ou non à l’étude.',
+      error: "Votre invitation n'a pas pu être vérifiée. Réessayez dans un instant.",
+      retry: 'Réessayer'
+    },
+    ended: {
+      title: "Ce lien d'étude n'est plus valable",
+      description:
+        "Cette étude est terminée ou ce lien n'est plus valable. Vous pouvez continuer à utiliser WeLearn comme d'habitude."
+    },
+    // ponytail: the text of the CY study (DPO draft, 18/12); another study needs its own text
+    consent: {
+      title: 'Étude de recherche WeLearn × CY Cergy',
+      intro:
+        "Vous avez rejoint WeLearn par l'invitation d'Esra Çaki (Learning Planet Institute), qui étudie l'usage de WeLearn par les étudiants, du 15 janvier au 15 mars 2027.",
+      kept: "Si vous acceptez, nous conservons pour cette étude : vos questions et les réponses du chat, les documents proposés et ceux que vous ouvrez, vos recherches, et les heures d'utilisation. Ces données sont transmises à l'équipe de recherche sans votre nom ni votre email. Elles sont conservées [durée], même si vous supprimez une conversation.",
+      choice:
+        "Votre choix n'a aucun effet sur votre accès à WeLearn. Vous pouvez retirer votre accord à tout moment dans « Mes choix ».",
+      accept: "J'accepte",
+      refuse: 'Je refuse',
+      sendError: "Votre choix n'a pas pu être enregistré. Réessayez dans un instant."
+    }
+  },
   subjects: {
     Anthropology: 'Anthropologie',
     Arts: 'Arts',

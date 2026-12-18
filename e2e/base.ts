@@ -62,6 +62,17 @@ export const test = base.extend<Fixtures>({
             syllabus: { limit: 1, remaining: 1, resets_in: 0 }
           }
         });
+      } else if (url.includes('user/research-invites')) {
+        // no study behind the code; e2e/researchInvite.spec.ts answers its own
+        await route.fulfill({
+          json: {
+            eligible: false,
+            answered: false,
+            reason: 'INVITE_NOT_FOUND',
+            label: null,
+            identity_providers: []
+          }
+        });
       } else if (url.includes('user/consents')) {
         // nothing recorded yet; a recorded choice is answered with the same state
         await route.fulfill({

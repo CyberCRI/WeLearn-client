@@ -530,6 +530,39 @@ export const en = {
       recordError: 'Your choice could not be recorded. Please try again later.'
     }
   },
+  researchInvite: {
+    page: {
+      title: 'Research study',
+      group: 'Group: {label}',
+      checking: 'Checking your invitation…',
+      intro:
+        'You are invited to take part in a research study on how WeLearn is used. Log in with your university account: a window will then ask for your consent.',
+      login: 'Log in with my university account',
+      wrongProvider:
+        'You are logged in with another account than the one the study asks for. Log out, then log in again with your university account.',
+      logout: 'Log out',
+      asking: 'Answer in the window to take part in the study or not.',
+      error: 'Your invitation could not be checked. Try again in a moment.',
+      retry: 'Try again'
+    },
+    ended: {
+      title: 'This study link is no longer valid',
+      description:
+        'This study is over or this link is no longer valid. You can keep using WeLearn as usual.'
+    },
+    // ponytail: the text of the CY study (DPO draft, 18/12); another study needs its own text
+    consent: {
+      title: 'WeLearn × CY Cergy research study',
+      intro:
+        'You joined WeLearn through the invitation of Esra Çaki (Learning Planet Institute), who studies how students use WeLearn, from 15 January to 15 March 2027.',
+      kept: 'If you accept, we keep for this study: your questions and the chat answers, the documents suggested and those you open, your searches, and the times you use WeLearn. This data is passed to the research team without your name or email. It is kept [duration], even if you delete a conversation.',
+      choice:
+        'Your choice has no effect on your access to WeLearn. You can withdraw your consent at any time in "My choices".',
+      accept: 'I accept',
+      refuse: 'I refuse',
+      sendError: 'Your choice could not be recorded. Try again in a moment.'
+    }
+  },
   subjects: {
     Anthropology: 'Anthropology',
     Arts: 'Arts',

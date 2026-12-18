@@ -11,6 +11,7 @@ import { useChatStore } from '@/features/chat/stores/chat';
 import { useGuestQuotaStore } from '@/features/user/stores/guestQuota';
 import { useAccountAccessStore } from '@/features/user/stores/accountAccess';
 import { useConsentStore } from '@/features/user/stores/consent';
+import { useResearchInviteStore } from '@/features/user/stores/researchInvite';
 
 vi.mock('@/features/user/utils/auth', () => ({ getUserAndSession: vi.fn() }));
 vi.mock('@/features/syllabus/utils/syllabusDownload', () => ({
@@ -35,7 +36,8 @@ const spyBootCalls = () => ({
   accessRefresh: vi.spyOn(useAccountAccessStore(), 'refresh').mockResolvedValue(undefined),
   restoreLatestThread: vi.spyOn(useChatStore(), 'restoreLatestThread').mockResolvedValue(),
   quotaRefresh: vi.spyOn(useGuestQuotaStore(), 'refresh').mockResolvedValue(undefined),
-  syncWithApi: vi.spyOn(useConsentStore(), 'syncWithApi').mockResolvedValue(undefined)
+  syncWithApi: vi.spyOn(useConsentStore(), 'syncWithApi').mockResolvedValue(undefined),
+  researchCheck: vi.spyOn(useResearchInviteStore(), 'check').mockResolvedValue()
 });
 
 const mountApp = () => shallowMount(App, { global: { mocks: { $route: { meta: {} } } } });
@@ -98,6 +100,7 @@ describe('App boot', () => {
     // the calls made for the session's user are skipped, the sources still load
     expect(calls.restoreLatestThread).not.toHaveBeenCalled();
     expect(calls.syncWithApi).not.toHaveBeenCalled();
+    expect(calls.researchCheck).not.toHaveBeenCalled();
     expect(calls.getSourcesList).toHaveBeenCalledOnce();
   });
 

@@ -10,6 +10,8 @@ import SignupPromptModal from '@/features/user/components/modals/SignupPromptMod
 import SessionExpiredModal from '@/features/user/components/modals/SessionExpiredModal.vue';
 import AccessEndedModal from '@/features/user/components/modals/AccessEndedModal.vue';
 import LimitedAccessModal from '@/features/user/components/modals/LimitedAccessModal.vue';
+import ResearchConsentModal from '@/features/user/components/modals/ResearchConsentModal.vue';
+import ResearchInviteNotice from '@/features/user/components/ResearchInviteNotice.vue';
 import BookmarkErrorNotice from '@/features/user/components/BookmarkErrorNotice.vue';
 import ErrorComponent from '@/components/ErrorComponent.vue';
 import { useSourcesStore } from '@/features/search/stores/sources';
@@ -21,6 +23,7 @@ import { useChatStore } from '@/features/chat/stores/chat';
 import { useGuestQuotaStore } from '@/features/user/stores/guestQuota';
 import { useAccountAccessStore } from '@/features/user/stores/accountAccess';
 import { useConsentStore } from '@/features/user/stores/consent';
+import { useResearchInviteStore } from '@/features/user/stores/researchInvite';
 import { dropExpiredPendingSyllabus } from '@/features/syllabus/utils/syllabusDownload';
 
 const { getSourcesList, getInfoPerCorpus } = useSourcesStore();
@@ -29,6 +32,7 @@ const chatStore = useChatStore();
 const guestQuota = useGuestQuotaStore();
 const accountAccess = useAccountAccessStore();
 const consent = useConsentStore();
+const researchInvite = useResearchInviteStore();
 const fetchError = ref(false);
 
 const authStore = useAuthStore();
@@ -56,9 +60,15 @@ async function initCalls() {
       getInfoPerCorpus(),
       getSourcesList(),
       // answered for the session's user (a guest who logged in gets the account's user): the
-      // latest chat, the guest quota and the privacy choices the API records
+      // latest chat, the guest quota, the privacy choices the API records, and the study of a
+      // kept invitation link (its consent is asked on any page)
       ...(hasSession
-        ? [chatStore.restoreLatestThread(), guestQuota.refresh(), consent.syncWithApi()]
+        ? [
+            chatStore.restoreLatestThread(),
+            guestQuota.refresh(),
+            consent.syncWithApi(),
+            researchInvite.check()
+          ]
         : []),
       // bookmarks need an account
       ...(authStore.isGuest ? [] : [getBookmarks()]),
@@ -83,6 +93,8 @@ onMounted(() => {
     <SessionExpiredModal />
     <AccessEndedModal />
     <LimitedAccessModal />
+    <ResearchConsentModal />
+    <ResearchInviteNotice />
     <BookmarkErrorNotice />
     <ErrorComponent v-if="fetchError" />
 

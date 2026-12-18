@@ -57,6 +57,12 @@ export const getAccountAccess = () => baseGetAxios<ApiResponse<'/user/access'>>(
 // the user's privacy choices in force, and whether this site collects research data now
 export const getConsents = () => baseGetAxios<ApiResponse<'/user/consents'>>('/user/consents');
 
+// whether the caller can join the study of a research invitation link, and has answered it
+export const getResearchInvite = (code: string) =>
+  baseGetAxios<ApiResponse<'/user/research-invites/{code}'>>(
+    `/user/research-invites/${encodeURIComponent(code)}`
+  );
+
 // each choice is recorded as proof, a refusal too
 export const postConsents = (body: ApiRequestBody<'/user/consents'>) =>
   basePostAxios<ApiResponse<'/user/consents', 'post'>>('/user/consents', body);

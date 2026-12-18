@@ -395,6 +395,25 @@ describe('auth store', () => {
       });
     });
 
+    // a research study's link sends its participants straight to the study's identity provider
+    it('logs in through an identity provider when asked', () => {
+      i18n.global.locale.value = 'fr';
+      useAuthStore().login('https://app.test/etude/cy-1', 'CY-Cergy');
+
+      expect(keycloak.login).toHaveBeenLastCalledWith({
+        redirectUri: 'https://app.test/etude/cy-1',
+        locale: 'fr',
+        idpHint: 'CY-Cergy'
+      });
+    });
+
+    it('logs out back to a given page', async () => {
+      keycloak.authenticated = true;
+      await useAuthStore().logout({ redirectUri: 'https://app.test/etude/cy-1' });
+
+      expect(keycloak.logout).toHaveBeenCalledWith({ redirectUri: 'https://app.test/etude/cy-1' });
+    });
+
     it('logs out back to the app', async () => {
       keycloak.authenticated = true;
       await useAuthStore().logout();
