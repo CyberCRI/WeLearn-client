@@ -86,7 +86,9 @@ const handleCiteOpen = (url: string, chip: DOMRect) => {
 const metricsStore = useMetricsStore();
 const handleSourceOpen = (url: string) => {
   const documentId = store.sourcesByUrl[url]?.payload.document_id;
-  if (documentId) metricsStore.recordClickedDocument(documentId, store.lastMessageId);
+  if (documentId) {
+    metricsStore.recordClickedDocument(documentId, store.lastMessageId, store.currentThreadId);
+  }
 };
 
 const confirmClear = ref(false);

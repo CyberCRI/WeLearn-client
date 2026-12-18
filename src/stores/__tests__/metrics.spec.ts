@@ -24,12 +24,25 @@ describe('metrics store', () => {
   it('records the clicked document with the message it came from', async () => {
     await useMetricsStore().recordClickedDocument('doc-1', 'message-1');
 
-    expect(updateClickedDocument).toHaveBeenCalledWith('doc-1', 'message-1');
+    expect(updateClickedDocument).toHaveBeenCalledWith('doc-1', 'message-1', null);
   });
 
-  // bookmarks and the syllabus have no message id to send
-  it('does nothing without a message id', async () => {
-    await useMetricsStore().recordClickedDocument('doc-1', null);
+  it('records a chat click with its thread', async () => {
+    await useMetricsStore().recordClickedDocument('doc-1', 'message-1', 'thread-1');
+
+    expect(updateClickedDocument).toHaveBeenCalledWith('doc-1', 'message-1', 'thread-1');
+  });
+
+  // a chat reopened from the history or after a reload knows its thread, not its messages
+  it('records a chat click by its thread alone', async () => {
+    await useMetricsStore().recordClickedDocument('doc-1', null, 'thread-1');
+
+    expect(updateClickedDocument).toHaveBeenCalledWith('doc-1', null, 'thread-1');
+  });
+
+  // bookmarks and the syllabus have no message or thread to send
+  it('does nothing without a message or a thread id', async () => {
+    await useMetricsStore().recordClickedDocument('doc-1', null, null);
 
     expect(updateClickedDocument).not.toHaveBeenCalled();
   });

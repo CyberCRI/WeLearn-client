@@ -27,6 +27,7 @@ describe('CitationCard', () => {
 
   afterEach(() => {
     document.body.innerHTML = '';
+    localStorage.clear();
   });
 
   it('shows the source under its chip, named by its title', () => {
@@ -41,7 +42,8 @@ describe('CitationCard', () => {
     expect(card.querySelector('.citation-card__open')?.getAttribute('href')).toBe('https://a.org');
   });
 
-  it('records an opened source with the id of the last answer', () => {
+  it('records an opened source with the id of the last answer and the thread', () => {
+    localStorage.setItem('chatThreadId', 'thread-1');
     useChatStore().lastMessageId = 'message-1';
     mountCard();
     const record = vi.spyOn(useMetricsStore(), 'recordClickedDocument').mockResolvedValue();
@@ -49,7 +51,7 @@ describe('CitationCard', () => {
     // jsdom does not navigate
     link.addEventListener('click', (event) => event.preventDefault());
     link.click();
-    expect(record).toHaveBeenCalledWith('doc-1', 'message-1');
+    expect(record).toHaveBeenCalledWith('doc-1', 'message-1', 'thread-1');
   });
 
   it('records a source opened with a middle click', () => {
@@ -58,7 +60,7 @@ describe('CitationCard', () => {
     const record = vi.spyOn(useMetricsStore(), 'recordClickedDocument').mockResolvedValue();
     const title = cardElement()!.querySelector<HTMLElement>('.citation-card__title')!;
     title.dispatchEvent(new MouseEvent('auxclick', { button: 1, bubbles: true }));
-    expect(record).toHaveBeenCalledWith('doc-1', 'message-1');
+    expect(record).toHaveBeenCalledWith('doc-1', 'message-1', null);
   });
 
   it('closes with its button, Escape or a scroll of the page', async () => {

@@ -1,20 +1,24 @@
 import { postClickedDocument } from '@/api/metric';
 
+// the api marks the row of the message, or else the latest answer of the thread that returned
+// the document
 export const updateClickedDocument = async (
-  doc_id: string,
-  message_id: string
+  docId: string,
+  messageId: string | null,
+  threadId: string | null = null
 ): Promise<string> => {
-  if (!doc_id) {
+  if (!docId) {
     throw new Error('Document ID is required');
   }
 
-  if (!message_id) {
-    throw new Error('Message ID is required');
+  if (!messageId && !threadId) {
+    throw new Error('Message or thread ID is required');
   }
 
   const body = {
-    doc_id: doc_id.trim(),
-    message_id: message_id.trim()
+    doc_id: docId.trim(),
+    ...(messageId && { message_id: messageId.trim() }),
+    ...(threadId && { thread_id: threadId.trim() })
   };
 
   const res = await postClickedDocument(body);

@@ -20,8 +20,13 @@ export const useMetricsStore = defineStore('metrics', () => {
 
   // move this to a utils file this does not use any state from the store and is only a wrapper around the updateClickedDocument util function
   // messageId: the answer or the search the clicked source came from, known only until a reload;
-  // null where there is none (bookmarks, syllabus)
-  const recordClickedDocument = async (docId: string, messageId: string | null) => {
+  // threadId: the chat thread, known after a reload too; both null where there is none
+  // (bookmarks, syllabus)
+  const recordClickedDocument = async (
+    docId: string,
+    messageId: string | null,
+    threadId: string | null = null
+  ) => {
     const origin = PAGE_TO_ORIGIN.find(([page]) => isInPage(page))?.[1] ?? 'other';
     track('Source Opened', { origin });
 
@@ -30,12 +35,11 @@ export const useMetricsStore = defineStore('metrics', () => {
       return;
     }
 
-    if (!messageId || !docId) {
+    if (!docId || (!messageId && !threadId)) {
       return;
     }
 
-    // Logic to add clicked document
-    await updateClickedDocument(docId, messageId);
+    await updateClickedDocument(docId, messageId, threadId);
   };
 
   return {

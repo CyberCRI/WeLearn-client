@@ -77,6 +77,7 @@ describe('ChatComponent', () => {
 
     beforeEach(() => {
       vi.useFakeTimers();
+      localStorage.setItem('chatThreadId', 'thread-1');
       store = useChatStore();
       // an earlier answer cites a document of an earlier search
       store.sourcesList = [doc(OLD)] as unknown as typeof store.sourcesList;
@@ -129,13 +130,13 @@ describe('ChatComponent', () => {
       expect(card()).toBeNull();
     });
 
-    it('records a source opened from an answer, with the id of the last answer', () => {
+    it('records a source opened from an answer, with the id of the last answer and the thread', () => {
       const record = vi.spyOn(useMetricsStore(), 'recordClickedDocument').mockResolvedValue();
       store.lastMessageId = 'message-2';
       const wrapper = mountChat();
 
       lastBubble(wrapper).vm.$emit('sourceOpen', NEW);
-      expect(record).toHaveBeenCalledWith(`id-${NEW}`, 'message-2');
+      expect(record).toHaveBeenCalledWith(`id-${NEW}`, 'message-2', 'thread-1');
 
       // a link to a page that is not a source
       lastBubble(wrapper).vm.$emit('sourceOpen', 'https://elsewhere.org');

@@ -16,7 +16,11 @@ const chatStore = useChatStore();
 // an open source counts like one opened from the sources panel
 const handleOpen = () => {
   if (props.card.documentId) {
-    metricsStore.recordClickedDocument(props.card.documentId, chatStore.lastMessageId);
+    metricsStore.recordClickedDocument(
+      props.card.documentId,
+      chatStore.lastMessageId,
+      chatStore.currentThreadId
+    );
   }
 };
 
