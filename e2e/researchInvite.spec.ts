@@ -27,6 +27,20 @@ const answerInvite = (page: Page, forAccount: Answer) =>
 const keptCode = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('researchInvite') ?? 'null'));
 
+// right after a login, the burst of start-up calls goes over the api's rate limit. the ingress's
+// 429 has no cors header, so the browser only sees a network error. refuses an account's first
+// call to `url` that way, then lets the next ones through
+const refuseOnceAfterLogin = (page: Page, url: string) => {
+  let isRefused = false;
+  return page.route(url, async (route) => {
+    if (!isRefused && (await route.request().headerValue('authorization'))) {
+      isRefused = true;
+      return route.abort('failed');
+    }
+    return route.fallback();
+  });
+};
+
 const isResearchChoice = (request: Request) =>
   request.url().includes('/user/consents') &&
   request.method() === 'POST' &&
@@ -48,6 +62,34 @@ test.describe('research invitation', () => {
 
       await expect(page.getByTestId('research-consent')).toBeVisible();
       expect(await keptCode(page)).toBe(CODE);
+    });
+
+    test("logs in, answers, and lands on the account's latest chat even if the burst is refused", async ({ page }) => {
+      await answerInvite(page, 'eligible');
+      await page.route('**/qna/chat/threads/latest', (route) =>
+        route.fulfill({ json: { thread_id: 'account-thread' } })
+      );
+      await page.route('**/qna/chat/history**', (route) =>
+        route.fulfill({
+          json: [
+            { role: 'user', content: 'A question asked on another device' },
+            { role: 'assistant', content: 'Its answer' }
+          ]
+        })
+      );
+      await refuseOnceAfterLogin(page, '**/search/collections');
+      await refuseOnceAfterLogin(page, '**/qna/chat/threads/latest');
+      await page.goto(`/etude/${CODE}`);
+      await page.getByTestId('research-invite-login').click();
+      await signInOnKeycloak(page);
+
+      await page.getByTestId('research-accept').click();
+
+      await expect(page).toHaveURL(/\/q-and-a/);
+      await expect(
+        page.locator('.bubbles-wrapper').getByText('A question asked on another device')
+      ).toBeVisible();
+      await expect(page.locator('#fake-collection')).toBeAttached();
     });
 
     test('is sent to the app, with a message, when the study is over', async ({ page }) => {
@@ -98,6 +140,34 @@ test.describe('research invitation', () => {
         invite_code: CODE
       });
       await expect(page).toHaveURL(/\/q-and-a/);
+    });
+
+    test("lands on the account's latest chat and the sources even if the burst is refused", async ({ page }) => {
+      await answerInvite(page, 'eligible');
+      await page.route('**/qna/chat/threads/latest', (route) =>
+        route.fulfill({ json: { thread_id: 'account-thread' } })
+      );
+      await page.route('**/qna/chat/history**', (route) =>
+        route.fulfill({
+          json: [
+            { role: 'user', content: 'A question asked on another device' },
+            { role: 'assistant', content: 'Its answer' }
+          ]
+        })
+      );
+      await refuseOnceAfterLogin(page, '**/search/collections');
+      await refuseOnceAfterLogin(page, '**/qna/chat/threads/latest');
+      // a device this account never logged in on
+      await page.evaluate(() => localStorage.removeItem('chatRestoredFor'));
+      await page.goto(`/etude/${CODE}`);
+
+      await page.getByTestId('research-accept').click();
+
+      await expect(page).toHaveURL(/\/q-and-a/);
+      await expect(
+        page.locator('.bubbles-wrapper').getByText('A question asked on another device')
+      ).toBeVisible();
+      await expect(page.locator('#fake-collection')).toBeAttached();
     });
 
     test('is asked on any page when a code was kept before logging in', async ({ page }) => {

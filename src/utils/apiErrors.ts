@@ -63,6 +63,8 @@ export const isRateLimited = (error: unknown): boolean => {
 // a rate limited request waits this long before its one retry, unless the api says how long
 const RATE_LIMIT_WAIT_S = 1;
 const RATE_LIMIT_MAX_WAIT_S = 5;
+// plus up to this, at random: the requests of one burst retrying together would go over again
+const RATE_LIMIT_SPREAD_S = 2;
 
 const waitBeforeRetry = (seconds: number, signal?: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
@@ -88,7 +90,11 @@ export const retryOnceIfRateLimited = async <T>(
     return await request();
   } catch (error) {
     if (!isRateLimited(error)) throw error;
-    const seconds = Math.min(apiRetryAfter(error) ?? RATE_LIMIT_WAIT_S, RATE_LIMIT_MAX_WAIT_S);
+    const retryAfter = apiRetryAfter(error);
+    const seconds =
+      retryAfter === null
+        ? RATE_LIMIT_WAIT_S + Math.random() * RATE_LIMIT_SPREAD_S
+        : Math.min(retryAfter, RATE_LIMIT_MAX_WAIT_S);
     await waitBeforeRetry(seconds, signal);
     return request();
   }

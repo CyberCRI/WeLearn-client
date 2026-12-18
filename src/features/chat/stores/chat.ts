@@ -25,7 +25,7 @@ import { track } from '@/utils/analytics';
 import { useGuestQuotaStore } from '@/features/user/stores/guestQuota';
 import { useAuthStore } from '@/features/user/stores/auth';
 import { useChatHistoryStore } from '@/features/chat/stores/chatHistory';
-import { isThreadNotFound } from '@/utils/apiErrors';
+import { isThreadNotFound, retryOnceIfRateLimited } from '@/utils/apiErrors';
 
 // CHAT STATUSES
 export const CHAT_STATUS = {
@@ -203,7 +203,7 @@ export const useChatStore = defineStore('chat', () => {
 
     try {
       // each answer comes with its count of removed citations, shown under it
-      const chatThread = await getChatHistory(threadId);
+      const chatThread = await retryOnceIfRateLimited(() => getChatHistory(threadId));
       if (startedGeneration !== generation) {
         return;
       }
@@ -782,7 +782,7 @@ export const useChatStore = defineStore('chat', () => {
     const startedGeneration = generation;
 
     try {
-      const { thread_id: threadId } = await getLatestChatThread();
+      const { thread_id: threadId } = await retryOnceIfRateLimited(getLatestChatThread);
       // not saved on an error, so the next boot tries again
       saveToStorage(RESTORED_FOR_KEY, userId);
       // the user may have asked something meanwhile
