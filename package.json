@@ -26,7 +26,7 @@
     "gen:api": "openapi-typescript ${OPENAPI_SCHEMA:-https://raw.githubusercontent.com/CyberCRI/WeLearn-api/main/openapi.json} -o src/types/generated/openapi.ts && prettier --write src/types/generated"
   },
   "dependencies": {
-    "axios": "^1.21.0",
+    "axios": "^1.22.0",
     "bulma": "1.0.4",
     "docx": "^9.15.1",
     "dompurify": "^3.5.0",
